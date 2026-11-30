@@ -33,8 +33,8 @@ class EducationalFreshnessNovember16Test extends TestCase
      * @var array<string, array{0: int, 1: string}>
      */
     private const EXPECTED = [
-        'compounded-vs-ruo-peptides' => [3379, '15 Min Read'],
-        'peptide-legality-fda-ruo-compounding' => [7040, '31 Min Read'],
+        'compounded-vs-ruo-peptides' => [3701, '17 Min Read'],
+        'peptide-legality-fda-ruo-compounding' => [8818, '39 Min Read'],
         'bpc-157-vs-tb-500-evidence' => [4348, '19 Min Read'],
         'retatrutide-side-effects-trial-data' => [4717, '21 Min Read'],
         'retatrutide-vs-semaglutide' => [4181, '19 Min Read'],
@@ -223,8 +223,8 @@ class EducationalFreshnessNovember16Test extends TestCase
     public function test_compounded_guide_faq_matches_the_publisher_and_json_ld(): void
     {
         $slug = 'compounded-vs-ruo-peptides';
-        // Date moved to 23 Nov 2026 by 2026_11_23_200000.
-        $answer = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 23 Nov 2026 [2][10] [primary].';
+        // Date moved to 30 Nov 2026 by 2026_11_30_200000.
+        $answer = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].';
         $markdown = (string) file_get_contents(resource_path('content/educational/'.$slug.'.md'));
         $this->assertStringContainsString("### Is the policy final?\n\n".$answer, $markdown);
         $this->assertStringContainsString("['Is the policy final?', '".$answer."'],", (string) file_get_contents(app_path('Content/EducationalContentPublisher.php')));

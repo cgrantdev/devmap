@@ -14,7 +14,9 @@ use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 /**
- * 2026_11_23_200000 state-enforcement update of two guides. The fixture
+ * 2026_11_23_200000 state-enforcement update of two guides. Word counts,
+ * read times and dated lines are pinned to the 30 Nov 2026 catalog
+ * (2026_11_30_200000), which syncOnly publishes. The fixture
  * under tests/fixtures holds the 6fd0905a publisher renders (equal to the
  * live content read on 23 Nov 2026), used only as the guard's old values.
  */
@@ -30,11 +32,11 @@ class EducationalStateEnforcementNovember23Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [7040, '31 Min Read'],
-        self::COMPOUNDED => [3379, '15 Min Read'],
+        self::LEGALITY => [8818, '39 Min Read'],
+        self::COMPOUNDED => [3701, '17 Min Read'],
     ];
 
-    private const FAQ_ANSWER = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 23 Nov 2026 [2][10] [primary].';
+    private const FAQ_ANSWER = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].';
 
     /** @var list<array{level: string, message: string}> */
     private array $logged = [];
@@ -237,7 +239,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         $markdown = (string) file_get_contents(resource_path('content/educational/'.self::LEGALITY.'.md'));
         $html = html_entity_decode((string) $this->get('/guides/'.self::LEGALITY)->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $this->assertSame(1, substr_count($markdown, "\n## State actions on the draft HHS policy (as of 23 November 2026)\n"));
+        $this->assertSame(1, substr_count($markdown, "\n## State actions on the draft HHS policy (as of 30 November 2026)\n"));
         $this->assertSame(1, substr_count($markdown, "\n## Outside the U.S.: Australia (as of 23 November 2026)\n"));
         // Section order: state actions sit before the October reports; Australia follows Health Canada.
         $this->assertLessThan(strpos($markdown, '## Enforcement-related reports'), strpos($markdown, '## State actions on the draft HHS policy'));
@@ -254,9 +256,9 @@ class EducationalStateEnforcementNovember23Test extends TestCase
             'These predate the HHS notice and do not mention it.',
             'Disclaimers that a product is for ‘research use only’ or ‘not for human use’ do not change whether a product is regulated as a therapeutic good.',
             '“1,180 presentations to NSW emergency departments associated with peptide use between 1 July 2025 and 30 September 2026,”',
-            'As of **23 November 2026**, no final or revised version had been published',
-            '### Pending vs in force (as of 29 October 2026; HHS notice row updated 23 November 2026)',
-            'Not finalized as of 23 November 2026.',
+            'As of **30 November 2026**, no final or revised version had been published',
+            '### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026)',
+            'Not finalized as of 30 November 2026.',
             '8. **State boards answer separately.**',
         ] as $needle) {
             $this->assertSame(1, substr_count($markdown, $needle), $needle);
@@ -277,8 +279,8 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         ] as $url) {
             $this->assertStringContainsString(htmlspecialchars($url, ENT_QUOTES), (string) $this->row(self::LEGALITY)->content, $url);
         }
-        $this->assertStringContainsString('State actions on the draft HHS policy (as of 23 November 2026)', $html);
-        $this->assertStringContainsString('31 Min Read', $html);
+        $this->assertStringContainsString('State actions on the draft HHS policy (as of 30 November 2026)', $html);
+        $this->assertStringContainsString('39 Min Read', $html);
     }
 
     public function test_compounded_guide_kentucky_and_stakeholder_lines(): void
@@ -299,10 +301,10 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         $this->assertStringContainsString('[18] [advocacy report]', $stakeholders);
         $this->assertLessThan(strpos($stakeholders, 'ASHP'), strpos($stakeholders, 'American Medical Association'));
 
-        // Sources run 1..20 with no gaps, and 17-20 are each cited in the body.
+        // Sources run 1..22 with no gaps (21-22 added 30 Nov 2026), and 17-20 are each cited in the body.
         $sources = $this->section($markdown, '## Sources');
         preg_match_all('/^(\d+)\. /m', $sources, $m);
-        $this->assertSame(range(1, 20), array_map('intval', $m[1]));
+        $this->assertSame(range(1, 22), array_map('intval', $m[1]));
         $body = substr($markdown, 0, strpos($markdown, "\n## Sources"));
         foreach ([17, 18, 19, 20] as $n) {
             $this->assertStringContainsString('['.$n.']', $body, (string) $n);
@@ -313,7 +315,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         $this->assertStringNotContainsString('citizen.org', $stored);
         $this->assertStringContainsString('19 Nov 2026 (not linked). [advocacy report]', $stored);
         $this->assertStringContainsString('Kentucky Board of Pharmacy', $html);
-        $this->assertStringContainsString('15 Min Read', $html);
+        $this->assertStringContainsString('17 Min Read', $html);
     }
 
     public function test_rendered_pages_pass_the_content_gates(): void
@@ -326,7 +328,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
             'Prime Sciences', 'USAPeptide', 'Olympia', 'OPS International', 'Ways2Well', 'Buhler', 'Brecka',
             'Finnrick', 'Janoshik', 'PeptideMeter', 'TRM Labs',
             // Claims not confirmed from a primary source on 23 Nov 2026.
-            'parliamentary inquiry', 'Mark Butler', '4 Nov 2026', '4 November 2026',
+            'parliamentary inquiry', 'Mark Butler',
             // Secondary sources kept out of the copy.
             'abc.net.au', 'natlawreview', 'a4pc.org', 'peptidebureau', 'vialaudit',
             // Comparative and publisher-voice gates.
@@ -335,10 +337,13 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         foreach (array_keys(Nov23::PAGES) as $slug) {
             $this->get('/guides/'.$slug)->assertOk();
             $html = html_entity_decode((string) $this->row($slug)->content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $this->assertStringContainsString('As of 23 ', $html, $slug);
+            $this->assertStringContainsString('As of 30 ', $html, $slug);
             foreach ($forbidden as $needle) {
                 $this->assertStringNotContainsStringIgnoringCase($needle, $html, $slug.' '.$needle);
             }
+            // No Mississippi 4 Nov action. Word-boundary match, so the 24 Nov
+            // 2026 CBC date added on 30 Nov 2026 does not trip it.
+            $this->assertDoesNotMatchRegularExpression('/(?<!\d)4 Nov(ember)? 2026/', $html, $slug);
             // Product codes from the Victorian alert.
             $this->assertDoesNotMatchRegularExpression('/\bR-(10|20)\b/', $html, $slug);
             $this->assertDoesNotMatchRegularExpression('/\d\s?mg\b/i', strip_tags((string) $this->row($slug)->content), $slug);

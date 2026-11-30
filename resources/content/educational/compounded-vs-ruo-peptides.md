@@ -26,7 +26,7 @@ The documents say this is **not**:
 - **Irrevocable.** "HHS may revisit application of this interim policy (in whole or in part) if, among other things, a safety signal or product quality issue arises" [1][2] [primary].
 - **A safety or efficacy finding.** The documents contain no determination that any of the six is safe or effective. Appendix B records that for each peptide "CDER recommended against listing" and that the PCAC, which met 23–24 Jul 2026 [4], voted in favour [1] [primary]. The draft was reviewed by OIRA from 14 Oct to 27 Oct 2026 under the title "Interim Access Policy for Compounding Using Certain Peptides" [3] [primary]. NPR reports that FDA's own scientists recommended against unwinding the restrictions [5] [press].
 
-The comment window was "2 weeks after date of publication in the Federal Register," through regulations.gov on docket HHS-OASH-2026-0496 [2] [primary]. It closed on 13 Nov 2026 at 11:59 pm Eastern Time, and the Federal Register page now says comments are no longer being accepted [2][10] [primary]. As of 23 Nov 2026 neither the Federal Register nor the docket showed a final or revised version [2][10] [primary].
+The comment window was "2 weeks after date of publication in the Federal Register," through regulations.gov on docket HHS-OASH-2026-0496 [2] [primary]. It closed on 13 Nov 2026 at 11:59 pm Eastern Time, and the Federal Register page now says comments are no longer being accepted [2][10] [primary]. As of 30 Nov 2026 neither the Federal Register nor the docket showed a final or revised version [2][10] [primary].
 
 ## Scope: forms, listed routes and single ingredient
 
@@ -78,6 +78,14 @@ RUO ("research use only") products are sold with a label saying they are not for
 
 HHS's stated rationale refers to RUO directly. The Secretary "has determined that this limited enforcement-discretion policy will discourage the continued, widespread use of certain research-use-only peptides supplied by foreign manufacturers that pose a safety risk to US patients" [1] [primary]. That is HHS's framing. The draft does not cover, authorise or legitimise RUO sales.
 
+## Compounded does not mean sterile: a November 2026 recall
+
+On 20 Nov 2026 FDA posted a company announcement in which a 503A compounding pharmacy in Texas said it is voluntarily recalling specific lots of compounded sterile products, including some it compounded for another pharmacy, "due to a potential lack of sterility assurance" [21] [primary, company announcement posted by FDA]. The announcement says the concerns "arose following an inspection of the pharmacy by the FDA" and the pharmacy's own evaluation, and that the products "were dispensed nationwide between August 10, 2026 and September 21, 2026" [21]. That window ends before HHS announced the draft on 28 Oct 2026, so these products predate it.
+
+The affected-product list that the announcement points to shows 261 lots [22] [company-reported]. It includes injectables labelled as BPC-157, TB-500, GHK-Cu, epithalon and MOTS-c, blends that include KPV or Semax, and semaglutide and tirzepatide products combined with other ingredients [22]. Several are multi-peptide blends, which the later draft's single-ingredient condition would not cover [1] [primary].
+
+The pharmacy says it "has not identified any evidence of contamination" and that it had received no adverse-event reports [21]. FDA says it posts such announcements "as a public service" and "does not endorse either the product or the company" [21]. A precautionary recall is not a finding of contamination. It does show that "compounded" describes a regulated channel, not a guarantee that a given lot is sterile. Sterility, quality and the draft's conditions are separate questions from whether a product came from a pharmacy.
+
 ## State-law note
 
 The draft mentions States in its reporting condition and covers "State-licensed" pharmacies [1] [primary]. It contains no express statement about state pharmacy law. The law firm Frier Levitt writes that the policy "does not displace independent state pharmacy board requirements" and that pharmacies must still assess state law [7] [press]. That is the firm's analysis, not text from the policy. AJMC reports that Jeff Cohen, cofounder of the American Peptide Association, told Reuters that states may not follow the federal government in relaxing rules [11] [press]. That is a reported comment, not a statement of any state's position.
@@ -114,7 +122,7 @@ No. The notice comes from the HHS Office of the Secretary. It says compounded dr
 
 ### Is the policy final?
 
-No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 23 Nov 2026 [2][10] [primary].
+No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].
 
 ### How long does it last?
 
@@ -143,7 +151,7 @@ Appendix B records that CDER recommended against listing each of the six and tha
 7. Frier Levitt, "HHS Announces Landmark Peptide Enforcement Discretion Policy," 28 Oct 2026. https://www.frierlevitt.com/articles/hhs-peptide-compounding-enforcement-discretion-policy/ [press, law-firm analysis]
 8. Eli Lilly and Company, "Lilly calls on online platforms, payment companies and regulators to shut down the illegal retatrutide black market," PR Newswire, 12 Aug 2026. https://www.prnewswire.com/news-releases/lilly-calls-on-online-platforms-payment-companies-and-regulators-to-shut-down-the-illegal-retatrutide-black-market-302849551.html [company-reported]
 9. Reuters, "Lilly sues six companies over alleged illegal sales of experimental obesity drug retatrutide," 12 Aug 2026. https://www.reuters.com/legal/litigation/lilly-sues-six-companies-over-alleged-illegal-sales-experimental-obesity-drug-2026-08-12/ [press]
-10. Regulations.gov, HHS-OASH-2026-0496-0002, comment page for FR Doc. 2026-22192; comment period closed 13 Nov 2026, 11:59 pm Eastern Time; no later document on the docket (checked 23 Nov 2026). https://www.regulations.gov/commenton/HHS-OASH-2026-0496-0002 [primary]
+10. Regulations.gov, HHS-OASH-2026-0496-0002, comment page for FR Doc. 2026-22192; comment period closed 13 Nov 2026, 11:59 pm Eastern Time; no later HHS document on the docket (checked 30 Nov 2026). https://www.regulations.gov/commenton/HHS-OASH-2026-0496-0002 [primary]
 11. Pearl Steinzor, "5 Things to Know About HHS's Interim Peptide Compounding Policy," AJMC, 29 Oct 2026. https://www.ajmc.com/view/5-things-to-know-about-hhs-s-interim-peptide-compounding-policy [press]
 12. Partnership for Safe Medicines, citizen petition under 21 C.F.R. 10.30, docket FDA-2026-P-13366, submitted 23 Oct 2026. https://www.regulations.gov/document/FDA-2026-P-13366-0001 [primary, petitioner's filing]
 13. Partnership for Safe Medicines, "Partnership for Safe Medicines Files Citizen Petition Urging FDA to Block Compounding of Unapproved and Uncharacterized Peptides," press release, 21 October 2026. https://www.safemedicines.org/2026/10/press-release-psm-petition-peptides.html [press release]
@@ -154,3 +162,5 @@ Appendix B records that CDER recommended against listing each of the six and tha
 18. Public Citizen (Peter Whoriskey, Health Research Group), "Asleep at the Vial: FDA Looked the Other Way as Unapproved Peptide Sales Boomed," 19 Nov 2026 (not linked). [advocacy report]
 19. Kentucky Board of Pharmacy, "Compliance Alert: Compounding With Peptide Bulk Drug Substances Under the HHS Enforcement Discretion Policy," 19 Nov 2026. https://pharmacy.ky.gov/Documents/Frankfort%2C%20KY.%2011.19.26%20Compliance%20Alert%20Compounding%20With%20Peptide%20Bulk%20Drug%20Substances%20Under%20the%20HHS%20Enforcement%20Discretion%20Policy.pdf [primary, state board]
 20. Utah Department of Commerce, "Peptide Enforcement Discretion Policy," 30 Oct 2026 (Division of Professional Licensing). https://commerce.utah.gov/2026/10/30/peptide-enforcement-discretion-policy/ [primary, state agency]
+21. U.S. FDA, company announcement of a voluntary nationwide recall of compounded sterile products due to lack of sterility assurance by a Texas 503A compounding pharmacy, posted 20 Nov 2026 (not linked; the title names the pharmacy and the announcement links the pharmacy's own site). [primary, company announcement posted by FDA]
+22. The pharmacy's affected-product and lot list referenced in that announcement, read 30 Nov 2026 (not linked; pharmacy site). [company-reported]

@@ -1,4 +1,4 @@
-**Last verified against FDA and HHS primary sources: 2026-10-31.** Federal compounding lists, advisory votes, and enforcement priorities change. This guide is educational pathway literacy, not legal advice.
+**Last verified against FDA and HHS primary sources: 2026-11-30** (the HHS docket and the FDA-posted recall notice; other FDA pages carry their own read dates below). Federal compounding lists, advisory votes, and enforcement priorities change. This guide is educational pathway literacy, not legal advice.
 
 ## The short version
 
@@ -8,12 +8,12 @@
 4. **Removal from Category 2 is not permission to compound.** It does not place a substance on the Bulks List and does not equal Category 1.
 5. A **Pharmacy Compounding Advisory Committee (PCAC) recommendation** is **advisory**. It is **not** a final FDA rule and does **not** by itself authorize compounding.
 6. As of **29 October 2026**, peptides reviewed at the **July 2026 PCAC** meeting (including BPC-157 and TB-500) **had not been added to the 503A Bulks List by FDA rulemaking**. The codified 503A Bulks List does not name them, and no proposed rule to add them has appeared in the Federal Register. Treat any “now legal to compound” claim with extreme skepticism unless it cites a final listing.
-7. On **28 October 2026** the **HHS Office of the Secretary** announced a **draft interim policy**, the “Enforcement Discretion Policy Regarding 503A Compounding Using Certain Peptide Bulk Drug Substances” (FR Doc. 2026-22192; Docket No. HHS-OASH-2026-0496). The notice of availability was published in the Federal Register on **30 October 2026** at **91 FR 68526**, and the Regulations.gov comment period closed on **13 November 2026**. As of **23 November 2026**, no final or revised version had been published, and the docket listed no later document. It describes when HHS does not intend to take enforcement action against certain 503A compounding of six peptides. It is **not** FDA approval of any peptide, **not** a 503A Bulks List listing, and **not** binding. See the dated update below.
+7. On **28 October 2026** the **HHS Office of the Secretary** announced a **draft interim policy**, the “Enforcement Discretion Policy Regarding 503A Compounding Using Certain Peptide Bulk Drug Substances” (FR Doc. 2026-22192; Docket No. HHS-OASH-2026-0496). The notice of availability was published in the Federal Register on **30 October 2026** at **91 FR 68526**, and the Regulations.gov comment period closed on **13 November 2026**. As of **30 November 2026**, no final or revised version had been published, and the docket listed no later HHS document. It describes when HHS does not intend to take enforcement action against certain 503A compounding of six peptides. It is **not** FDA approval of any peptide, **not** a 503A Bulks List listing, and **not** binding. See the dated update below.
 8. **State boards answer separately.** The federal draft does not settle state law. As of 23 November 2026, Utah’s licensing division said it will mirror the HHS conditions, and Kentucky’s Board of Pharmacy said the policy does not authorize compounding the six peptides in or into Kentucky. See the dated state-actions section below.
 
 ## Update, October–November 2026: draft interim enforcement-discretion policy (comment period closed)
 
-**As of 23 November 2026.** This section records a draft interim policy that was published for comment. The comment period closed on 13 November 2026, and neither the Federal Register nor the docket showed a final or revised version as of 23 November 2026. It describes what the published text says. It is not legal advice, and it will be revised when the record changes. For how compounded drugs differ from RUO-labelled peptides under the draft, see [Compounded vs RUO Peptides](/guides/compounded-vs-ruo-peptides); for a summary of the six-peptide policy, see [the HHS 503A explainer](/blog/hhs-503a-peptide-enforcement-discretion-2026).
+**As of 30 November 2026.** This section records a draft interim policy that was published for comment. The comment period closed on 13 November 2026, and neither the Federal Register nor the docket showed a final or revised version as of 30 November 2026. It describes what the published text says. It is not legal advice, and it will be revised when the record changes. For how compounded drugs differ from RUO-labelled peptides under the draft, see [Compounded vs RUO Peptides](/guides/compounded-vs-ruo-peptides); for a summary of the six-peptide policy, see [the HHS 503A explainer](/blog/hhs-503a-peptide-enforcement-discretion-2026).
 
 ### What the primary documents say
 
@@ -53,7 +53,7 @@ The policy lists ten conditions. In summary:
 - **Washington Post, 7 October 2026.** Rachel Roubein reported, citing two people familiar with the matter who spoke on condition of anonymity, that the administration was crafting plans to allow the temporary sale of certain previously restricted peptides through some compounding pharmacies while regulations are developed. That report predates the published text.
 - **Holland & Knight, 16 October 2026.** In a client alert written before the text was released, the law firm Holland & Knight (Sarah Starling Crossan and Shalyn Watkins) wrote that “the most likely approach of the policy is interim enforcement discretion.” This is one law firm’s analysis of a then-unpublished document, not HHS’s description of it.
 
-### Pending vs in force (as of 29 October 2026; HHS notice row updated 23 November 2026)
+### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026)
 
 | Item | Current status (law or federal policy) | Source |
 | --- | --- | --- |
@@ -62,22 +62,26 @@ The policy lists ten conditions. In summary:
 | FDA drug approval | **In force.** None of these peptides is an FDA-approved drug. Neither a PCAC vote nor an enforcement-discretion policy is an approval. | Drugs@FDA; BPC-157 and TB-500 sections below |
 | RUO labeling | **In force.** “Research use only” wording does not control intended use under 21 CFR 201.128. FDA’s August 2026 warning letters treated RUO-labeled peptides as unapproved new drugs where website evidence showed human-use intent. | 21 CFR 201.128; FDA warning letter, 24 August 2026 |
 | July 2026 PCAC recommendations | **Advisory only.** No proposed rule has been published. | FDA PCAC meeting page; HHS policy, Appendix B; Federal Register |
-| HHS enforcement-discretion policy (FR Doc. 2026-22192) | **Draft interim policy; comment period closed.** Announced 28 October 2026; published 30 October 2026 at 91 FR 68526; Regulations.gov comment period closed 13 November 2026. Not finalized as of 23 November 2026. Non-binding; no calendar end date. | Federal Register, 91 FR 68526; Regulations.gov, HHS-OASH-2026-0496; HHS policy PDF |
+| HHS enforcement-discretion policy (FR Doc. 2026-22192) | **Draft interim policy; comment period closed.** Announced 28 October 2026; published 30 October 2026 at 91 FR 68526; Regulations.gov comment period closed 13 November 2026. Not finalized as of 30 November 2026. Non-binding; no calendar end date. | Federal Register, 91 FR 68526; Regulations.gov, HHS-OASH-2026-0496; HHS policy PDF |
 | PSM citizen petition (Docket No. FDA-2026-P-13366) | **Pending petition.** Filed 23 October 2026. Asks FDA not to allow compounding of the seven July 2026 PCAC peptides and not to rely on that meeting. A petition, not litigation; no FDA response reported. | Regulations.gov, FDA-2026-P-13366 |
 | OIRA review (RIN 0910-ZD94) | **Concluded** 27 October 2026, “Consistent with Change”. | reginfo.gov, OIRA conclusion |
 | Next PCAC meeting (LL-37, GHK-Cu, dihexa acetate, melanotan II, PEG-MGF) | **Scheduled discussion only,** before the end of February 2027. Date not yet set. | FDA PCAC meeting page |
 
 **What would change the in-force column:** a final rule adding or not adding a substance to 21 CFR 216.23, HHS revising or withdrawing its policy, or FDA moving a specific substance into an interim category. A news report or a law-firm alert does not.
 
-## State actions on the draft HHS policy (as of 23 November 2026)
+## State actions on the draft HHS policy (as of 30 November 2026)
 
-**As of 23 November 2026.** The HHS draft is a federal enforcement policy. The pharmacies it names are licensed by the states, and state boards apply their own law, so their answers can differ. Each entry below summarizes a state agency’s own published document, read on 23 November 2026, with its date and issuer. This is not a survey of every state, and it is not legal advice.
+**As of 30 November 2026.** The HHS draft is a federal enforcement policy. The pharmacies it names are licensed by the states, and state boards apply their own law, so their answers can differ. Each entry below summarizes a state agency’s own published document, with its date and issuer. The Kentucky, Utah and Mississippi entries were read on 23 November 2026; the Alabama entry and the docket comments were read on 30 November 2026. This is not a survey of every state, and it is not legal advice.
 
 - **Kentucky: Board of Pharmacy (board action 18 November 2026; compliance alert dated 19 November 2026).** The alert says that on 18 November 2026 the Board “voted to enforce 201 KAR 2:076 as written and to decline to grant waivers for compounding with the peptide bulk drug substances covered by the federal HHS enforcement discretion policy.” It names the six as BPC-157, TB-500 (thymosin beta-4 fragment), Epitalon, Semax, KPV and MOTS-c, and states that “the federal enforcement policy does not supersede Kentucky law and does not authorize compounding these substances in or into Kentucky.” As the alert summarizes 201 KAR 2:076, Section 3(5), a preparation compounded for human use must meet an applicable USP or National Formulary monograph, be compounded from a component of an FDA-approved human drug, or use a component on FDA’s bulks list at 21 CFR 216.23. The Board says none of the six meets any of these. Its instruction not to dispense or ship such preparations into Kentucky “includes preparations compounded by nonresident pharmacies permitted by the Board.” The alert says the federal policy “does not create a transition period, a grace period or any other period of discretionary enforcement under Kentucky law,” and that “at this time, the Board will not consider or grant requests to waive” the regulation for compounding that involves these six peptides. It also tells permit holders: “Never use a substance labeled ‘research use only’ or ‘not for human use.’” The alert calls the 30 October federal document a policy HHS “published”. The Federal Register notice itself describes it as a draft.
 - **Utah: Division of Professional Licensing (DOPL), Utah Department of Commerce (30 October 2026).** The Department’s notice says DOPL “will exercise similar limited enforcement discretion in Utah, in strict accordance with the scope of this HHS interim policy,” and “will apply enforcement discretion only when each condition listed in the HHS interim policy is met.” The notice does not say what Utah will do if HHS revises or withdraws its draft.
 - **Mississippi: Board of Pharmacy, Board of Nursing and State Board of Medical Licensure (joint statement, 19 August 2026), with the Board of Pharmacy’s October 2026 newsletter Q&A.** These predate the HHS notice and do not mention it. No Mississippi board statement responding to the HHS draft was found as of 23 November 2026. The joint statement says that “under no circumstances is it permissible for a healthcare provider to compound, administer, or dispense a non-FDA approved or research-grade peptide to a patient,” and that “patient consent forms purporting to identify a product as ‘research-grade’ do not mitigate or eliminate a provider’s professional or legal liability.” The Board’s Q&A says the statement’s intent “is not to forbid compounding that meets the criteria for allowed exemptions under federal and state laws,” that “a certificate of analysis alone does not satisfy the concerns of the statement,” and that “a disclaimer against human use would not remove the potential for enforcement action.”
+- **Alabama: Board of Medical Examiners (page dated 10 November 2026), posting a Federation of State Medical Boards (FSMB) Q&A.** This is guidance to medical boards, not a rule and not a new prohibition. The Q&A says the HHS draft “provides conditional federal non-enforcement, not FDA approval, and does not itself amend federal statutory requirements, state law, or state board authority.” Asked whether the policy changes state law or board authority, it answers: “Not by itself.” It adds that “a board should not assume that a state-law requirement for ‘503A compliance’ is met merely because a compounder follows the HHS enforcement policy,” and that a physician “would need to meet every policy condition and separately confirm that state law permits the activity.” It lists earlier research-grade peptide notices from the medical boards of Alabama, Mississippi and South Carolina.
+- **Comments to HHS from two state pharmacy boards (received 13 November 2026; posted 23 November 2026).** Regulations.gov lists comments on docket HHS-OASH-2026-0496 from the Ohio Board of Pharmacy (HHS-OASH-2026-0496-0253) and the Kansas Board of Pharmacy (HHS-OASH-2026-0496-0282). These are requests to HHS. They are not state rules or notices to licensees, and they change nothing in either state by themselves. Each board’s letter is attached to its docket entry.
 
-**Reading these together.** The same federal draft has drawn different state answers. Utah mirrors the HHS conditions. Kentucky says its existing regulation still bars compounding the six in or into the state. Mississippi’s earlier statements on research-grade peptides stand, with no published update. A state position can change when a board meets, or when HHS finalizes, revises or withdraws the draft. The board’s own latest notice is the source to check, not a summary of it.
+**Reading these together.** The same federal draft has drawn different state answers. Utah mirrors the HHS conditions. Kentucky says its existing regulation still bars compounding the six in or into the state. Mississippi’s earlier statements on research-grade peptides stand, with no published update. Alabama’s medical board has posted guidance that the draft does not by itself change state law, and the Ohio and Kansas pharmacy boards have written to HHS rather than to their licensees. A state position can change when a board meets, or when HHS finalizes, revises or withdraws the draft. The board’s own latest notice is the source to check, not a summary of it.
+
+**Supply note (a supplier’s own estimate, 23 November 2026).** A Montreal-based supplier of compounding ingredients announced on 23 November 2026 that it is accepting order requests for the six peptides in the HHS draft. Its release says the requests “are nonbinding, do not reserve stock and do not create any obligation to sell or purchase,” and that availability “is subject to applicable regulatory requirements.” Its website gives February 2027 for BPC-157 and TB-500 and spring 2027 for the other four. These are the supplier’s estimates, not HHS or FDA statements, and this guide does not link order pages.
 
 ## Enforcement-related reports (October 2026)
 
@@ -105,6 +109,8 @@ Section **503A** of the Federal Food, Drug, and Cosmetic Act governs traditional
 - Appearing on FDA’s **503A Bulks List** (built through agency evaluation / rulemaking)
 
 **Section 503B** covers outsourcing facilities that register with FDA and face different bulk-substance and quality rules (including a separate 503B bulks / clinical-need framework and shortage-related pathways). This guide focuses on the 503A literacy most readers mean when they ask about “compounded peptides,” without turning into a full pharmacy-law manual.
+
+**Dated note: compounded is not the same as sterile (FDA-posted recall, 20 November 2026).** On 20 November 2026 FDA posted a company announcement in which a 503A compounding pharmacy in Texas said it is voluntarily recalling specific lots of compounded sterile products “due to a potential lack of sterility assurance.” The announcement says the concerns “arose following an inspection of the pharmacy by the FDA” and the pharmacy’s own evaluation, and that the products “were dispensed nationwide between August 10, 2026 and September 21, 2026”, before the HHS draft policy was announced. It says some products were compounded for another pharmacy. The affected-product list that the announcement points to shows 261 lots. It includes injectables labelled as BPC-157, TB-500, GHK-Cu, epithalon and MOTS-c, blends that include KPV or Semax, and semaglutide and tirzepatide products combined with other ingredients [company-reported]. The pharmacy says it “has not identified any evidence of contamination” and had received no adverse-event reports. FDA says it posts such announcements “as a public service” and “does not endorse either the product or the company.” A precautionary recall is not a contamination finding. The point for this guide is narrower: being compounded under 503A does not by itself show that a given lot met sterility assurance.
 
 ### Interim categories (why “Category 2” dominates headlines)
 
@@ -157,7 +163,7 @@ Use these as **illustrations of pathway confusion**, not as a complete legality 
 - Appears in FDA’s compounding safety-risk materials (including withdrawn-nomination / safety-narrative context regarding immunogenicity, peptide impurities/API characterization, and limited human safety information for proposed routes). That withdrawn / off Category 2 framing is **not** “placed in Category 1.”
 - **July 2026 PCAC** reporting: committee recommended 503A Bulks List inclusion; **recommendation ≠ final listing**.
 - **WADA 2026 Prohibited List**: named under **S0 Non-approved substances** (prohibited at all times)—**sport rules**, not a substitute for FDA compounding analysis.
-- DoD OPSS: listed among prohibited dietary supplement ingredients for service members; research-chemical labeling does not change that workplace guidance.
+- DoD OPSS: see the dated military section below.
 - Encyclopedia illustration only: [BPC-157](/encyclopedia/BPC-157).
 
 ### TB-500 (thymosin β4 fragment LKKTETQ)
@@ -198,6 +204,7 @@ The **24 August 2026** FDA warning letter to an online peptide seller, issued fo
 - **RA-82930, 6 November 2026.** Health Canada says it seized and tested unauthorized injectable peptides from one overseas supplier, and that lab testing "found bacteria in products sold online." It lists products sold as hCG, MOTS-C, NAD+, retatrutide, tesamorelin and tirzepatide as "examples of unauthorized injectable peptide and non-peptide drugs." It does not say which listed product tested contaminated.
 - **RA-82944, 12 November 2026.** Health Canada says lab testing found bacteria "in an injectable peptide product" seized from a retailer in Ontario, without naming the product. It lists products labelled as BPC-157, hCG, MOTS-C, Selank, Semax, Melanotan-1, retatrutide, tesamorelin and two blends containing BPC-157 and TB-500 as unauthorized injectable peptides, and a BPC-157 capsule product as an unauthorized oral peptide.
 - **Research labelling.** RA-82944 says some seized vials were labelled "For Research Purposes Only," and that "this type of labelling also does not make these products legal or exempt from regulatory requirements." Both advisories say injectable peptides in Canada "are generally regulated as prescription drugs."
+- **Toronto seizure (press-reported; CBC News, 24 November 2026).** CBC News reported that Health Canada confirmed it seized, and is testing, what the department called “unauthorized injectable peptides” from a Toronto shop that runs a storefront and an online store, on 9 November 2026, along with bacteriostatic water products. CBC quotes a department spokesperson: “Selling unauthorized health products is illegal,” and “Health Canada will continue to seize unauthorized peptide products and disrupt distribution channels to remove these products from the Canadian market.” As of 30 November 2026, Health Canada’s Recalls and Safety Alerts site listed no advisory for this seizure, so this entry rests on press reporting of a department statement.
 
 ## Outside the U.S.: Australia (as of 23 November 2026)
 
@@ -208,6 +215,12 @@ The **24 August 2026** FDA warning letter to an online peptide seller, issued fo
 - **New South Wales, 19 October 2026.** A ministerial release from the NSW Minister for Health reports NSW Health surveillance data showing “1,180 presentations to NSW emergency departments associated with peptide use between 1 July 2025 and 30 September 2026,” with monthly presentations rising “from just five in July 2025 to more than 217 presentations in September 2026.” It says products may claim to contain BPC‑157, GHK‑Cu, TB‑500, retatrutide and CJC‑1295, and that “none of these peptides are currently approved in Australia for any purpose.” “Associated with” is the release’s wording. It does not attribute presentations to any named product.
 - **Victoria, 19 June 2026.** A health alert from Victoria’s Chief Health Officer, still listed as active, reports “six cases of acute liver toxicity associated with an unapproved peptide product in Australia, labelled Retatrutide,” and says the effects are “possibly associated with a contaminant.” The alert does not name a seller.
 
+## Outside the U.S.: Brazil (as of 30 November 2026)
+
+**As of 30 November 2026.** This is a Brazilian regulator’s action. It is not U.S. law and does not change any FDA or HHS status described above.
+
+- **Anvisa seizure order, 26 November 2026.** Brazil’s health regulator, Anvisa, reported that on 26 November 2026 it ordered the seizure (“determinou … a apreensão”) of three products that “não têm registro na Anvisa” (have no Anvisa registration): an unregistered tirzepatide-labelled product, a product labelled Retatrutide and a product labelled GHK-CU. Anvisa says the products “não podem ser importados, vendidos, distribuídos, divulgados ou utilizados” (may not be imported, sold, distributed, advertised or used), and that the measures apply to “quaisquer pessoas físicas ou jurídicas ou veículos de comunicação que comercializem ou divulguem os produtos” (any individual, company or media outlet that sells or advertises the products). The news item points to Resolução 4.622/2026 in Brazil’s Diário Oficial da União. It names the company it lists for two of the products; this guide does not. It reports no test results or harms.
+
 ## WADA / sport (briefly)
 
 Anti-doping rules are **not** general criminal law and are **not** FDA compounding law. Athletes subject to testing follow the **WADA Prohibited List** (and their sport’s program). As of the **2026** list:
@@ -216,6 +229,16 @@ Anti-doping rules are **not** general criminal law and are **not** FDA compoundi
 - **Thymosin-β4 and derivatives e.g. TB-500** — S2.3
 
 A blend containing a prohibited substance is still a sport risk. Check the current list; it updates annually.
+
+## Military service members: the DoD list, WADA and two pending bills (as of 30 November 2026)
+
+**As of 30 November 2026.** This section covers a Department of Defense rule for service members and two bills in Congress. Neither bill is law, and nothing below changes what applies to any service member today. It is not legal or medical advice.
+
+- **The DoD Prohibited List.** DoD Instruction 6130.06 (effective 9 March 2022) establishes the “DoD Prohibited Dietary Supplement Ingredients List” on the Operation Supplement Safety (OPSS) website and states: “Service members are prohibited from using any dietary supplement containing ingredients on the list.” It says the list covers “various performance-enhancing drugs and selected substances on the World Anti-Doping Code Prohibited List in classes S0-S5 that are prescription drugs and/or unapproved drugs,” along with anabolic steroids and controlled substances. OPSS says the list “includes more than 800 substances”; its database page shows a last update of 12 November 2026.
+- **BPC-157 on that list.** The OPSS article on BPC-157 calls it “an unapproved drug,” notes that it is listed in WADA class S0, and says it is “on the DoD Prohibited Dietary Supplement Ingredients List in accordance with DoDI 6130.06.” It adds that such products “might be labeled as ‘research chemicals’” and that “Service Members should avoid using ‘research chemicals’ or any products containing prohibited ingredients, regardless of how they are taken.” Research-use labelling does not change that workplace rule.
+- **How it differs from WADA.** WADA’s list governs athletes in anti-doping programs (see the section above). The DoD list is a rule for service members that draws in selected WADA S0–S5 substances when they are prescription or unapproved drugs. DoDI 6130.06 says service members “can be prosecuted” under Chapter 47 of Title 10, United States Code, for using supplements that contain listed substances, with exceptions for approved DoD research.
+- **H.R. 8800, Section 780 (House-passed; not law).** The House-passed FY2027 National Defense Authorization Act (H.R. 8800, engrossed text; passed 22 July 2026 by 216–212) includes “Sec. 780. Removal of peptides from prohibited performance enhancing substances list.” It says the Secretary of Defense “may not include legally available peptides” on the DoDI 6130.06 list, “or any other similar list of substances that are prohibited for use by a member of the Armed Forces without a medical exemption, if the member of the Armed Forces obtains and uses such peptides in a manner that is lawful in the location of the member.” The section names no peptide and does not define “legally available.” The Senate’s NDAA bill, S. 4784 (reported text), has no peptide provision. As of 30 November 2026, congress.gov listed H.R. 8800’s latest action as “Received in the Senate” (14 September 2026) and showed no conference report or enrolled text. The bill text does not say whether a peptide covered only by the non-binding HHS draft would count as “legally available.”
+- **H.R. 10212, PEPTIDES for Veterans Act (in subcommittee; not law).** Introduced on 1 September 2026 by Rep. Nancy Mace (R-SC), the Providing Evidence-based Peptide Therapies to Improve Delivery and Expanded Services for Veterans Act would direct the Secretary of Veterans Affairs to review federal rules and set “an appropriate definition of peptide,” then carry out a study to be completed within 18 months of that review’s report. A pilot program of up to five years would follow only if the Secretary determines such therapies should be offered. It was referred to the House Committee on Veterans’ Affairs and, on 8 September 2026, to its Subcommittee on Health. Congress.gov showed no later action as of 30 November 2026.
 
 ## Practical literacy checklist (not legal advice)
 
@@ -276,7 +299,7 @@ October 2026 enforcement-discretion policy (checked 31 October 2026):
 
 7c. Office of the Secretary, HHS, “Enforcement Discretion Policy Regarding 503A Compounding Using Certain Peptide Bulk Drug Substances,” notice of availability, 91 FR 68526–68527 (30 October 2026), FR Doc. 2026-22192, Docket No. HHS-OASH-2026-0496, RIN 0910-ZD94. Filed for public inspection 28 October 2026: https://www.federalregister.gov/documents/2026/10/30/2026-22192/enforcement-discretion-policy-regarding-503a-compounding-using-certain-peptide-bulk-drug-substances . PDF: https://www.govinfo.gov/content/pkg/FR-2026-10-30/pdf/2026-22192.pdf
 
-7c-1. Regulations.gov, HHS-OASH-2026-0496-0002, comment page for the notice. Lists the comment period as closed on 13 November 2026, 11:59 pm Eastern Time; the docket shows no later document (checked 16 November 2026): https://www.regulations.gov/commenton/HHS-OASH-2026-0496-0002
+7c-1. Regulations.gov, HHS-OASH-2026-0496-0002, comment page for the notice. Lists the comment period as closed on 13 November 2026, 11:59 pm Eastern Time; the docket shows no later HHS document (checked 30 November 2026): https://www.regulations.gov/commenton/HHS-OASH-2026-0496-0002
 
 7c-2. Partnership for Safe Medicines, citizen petition under 21 C.F.R. § 10.30, Docket No. FDA-2026-P-13366 (document FDA-2026-P-13366-0001), submitted 23 October 2026. The petitioner’s own filing: https://www.regulations.gov/document/FDA-2026-P-13366-0001 . PSM press release dated 21 October 2026 (Regulations.gov records the petition as received on 23 October 2026): https://www.safemedicines.org/2026/10/press-release-psm-petition-peptides.html
 
@@ -311,7 +334,7 @@ Health Canada advisories (checked 16 November 2026):
 
 7m. Health Canada, “Health Canada warns about unauthorized peptides, including contaminated injectable peptides …,” public advisory RA-82944, 12 November 2026 (full title names the retailer): https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-about-unauthorized-peptides-including-contaminated-injectable
 
-State actions on the draft HHS policy (checked 23 November 2026):
+State actions on the draft HHS policy (checked 23 November 2026; Alabama and docket comments checked 30 November 2026):
 
 7n. Kentucky Board of Pharmacy, “Compliance Alert: Compounding With Peptide Bulk Drug Substances Under the HHS Enforcement Discretion Policy,” 19 November 2026 (board action of 18 November 2026 on 201 KAR 2:076): https://pharmacy.ky.gov/Documents/Frankfort%2C%20KY.%2011.19.26%20Compliance%20Alert%20Compounding%20With%20Peptide%20Bulk%20Drug%20Substances%20Under%20the%20HHS%20Enforcement%20Discretion%20Policy.pdf
 
@@ -321,7 +344,7 @@ State actions on the draft HHS policy (checked 23 November 2026):
 
 7q. Mississippi Board of Pharmacy, newsletter, October 2026 (Vol. 30), “Joint Statement on Research-Grade and Non-FDA-Approved Peptides: Questions & Answers”: https://www.mbp.ms.gov/sites/default/files/inline-images/October%20Newsletter%202026%20%281%29.pdf
 
-7r. Regulations.gov, docket HHS-OASH-2026-0496 (two documents, both posted 30 October 2026; no later document as of 23 November 2026), and Federal Register documents for the docket (one, FR Doc. 2026-22192): https://www.regulations.gov/docket/HHS-OASH-2026-0496
+7r. Regulations.gov, docket HHS-OASH-2026-0496 (two HHS documents, both posted 30 October 2026; no later HHS document as of 30 November 2026), and Federal Register documents for the docket (one, FR Doc. 2026-22192): https://www.regulations.gov/docket/HHS-OASH-2026-0496
 
 Australia (checked 23 November 2026):
 
@@ -332,6 +355,32 @@ Australia (checked 23 November 2026):
 7u. NSW Government, Minister for Health, “NSW Health warns of surge in hospital presentations linked to peptide use,” 19 October 2026: https://www.nsw.gov.au/ministerial-releases/nsw-health-warns-of-surge-hospital-presentations-linked-to-peptide-use
 
 7v. Victorian Department of Health, Chief Health Officer health alert, “Toxicity linked to unapproved peptide product labelled Retatrutide,” 19 June 2026: https://www.health.vic.gov.au/health-alerts/toxicity-linked-to-unapproved-peptide-retatrutide
+
+Added 30 November 2026 (checked 30 November 2026):
+
+8a. U.S. FDA, company announcement of a voluntary nationwide recall of compounded sterile products due to lack of sterility assurance by a Texas 503A compounding pharmacy, posted 20 November 2026 (not linked; the title names the pharmacy and the announcement links the pharmacy’s own site).
+
+8b. The pharmacy’s affected-product and lot list referenced in that announcement, read 30 November 2026 (not linked; pharmacy site). [company-reported]
+
+8c. Alabama Board of Medical Examiners, “HHS Enforcement Discretion Policy Regarding 503A Compounding Using Certain Peptide Bulk Drug Substances” (posting the Federation of State Medical Boards FAQs dated 10 November 2026): https://www.albme.gov/press-release/hhs-enforcement-discretion-policy-regarding-503a-compounding-using-certain-peptide-bulk-drug-substances
+
+8d. Regulations.gov, comments on docket HHS-OASH-2026-0496 from the Ohio Board of Pharmacy (HHS-OASH-2026-0496-0253) and the Kansas Board of Pharmacy (HHS-OASH-2026-0496-0282), received 13 November 2026, posted 23 November 2026: https://www.regulations.gov/comment/HHS-OASH-2026-0496-0253 and https://www.regulations.gov/comment/HHS-OASH-2026-0496-0282
+
+8e. Press release of a Montreal-based compounding-ingredient supplier, dated 23 November 2026, and the supplier’s home page, read 30 November 2026 (not linked; both link order pages). [company-reported]
+
+8f. Department of Defense Instruction 6130.06, “Use of Dietary Supplements in the DoD,” effective 9 March 2022 (PDF hosted by OPSS): https://www.opss.org/sites/default/files/2022-03/DoDI_6130_06_Use_of_Dietary_Supplements_in_the_DoD_508.pdf
+
+8g. Operation Supplement Safety, “DoDI 6130.06: Use of Dietary Supplements in the DoD”: https://www.opss.org/article/dodi-613006-use-dietary-supplements-dod , and “DoD Prohibited Dietary Supplement Ingredients” (last updated 12 November 2026): https://www.opss.org/dod-prohibited-dietary-supplement-ingredients
+
+8h. H.R. 8800, National Defense Authorization Act for Fiscal Year 2027, engrossed in House, 22 July 2026, Sec. 780: https://www.congress.gov/119/bills/hr8800/BILLS-119hr8800eh.htm ; actions: https://www.congress.gov/bill/119th-congress/house-bill/8800/all-actions
+
+8i. S. 4784, National Defense Authorization Act for Fiscal Year 2027, reported to Senate, 15 June 2026: https://www.congress.gov/bill/119th-congress/senate-bill/4784/text
+
+8j. H.R. 10212, PEPTIDES for Veterans Act, introduced 1 September 2026 (Rep. Nancy Mace); referred to the Subcommittee on Health, 8 September 2026: https://www.congress.gov/bill/119th-congress/house-bill/10212/all-actions
+
+8k. Anvisa, “Anvisa proíbe tirzepatida, retatrutida e GHK-CU sem registro,” 26 November 2026 (Resolução 4.622/2026): https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-determina-apreensao-de-tirzepatida-retatrutida-e-ghk-ku-sem-registro
+
+8l. Talia Ricci, “Health Canada seizes peptides from Toronto shop, warns of health risks of unregulated market,” CBC News, 24 November 2026 (press report): https://www.cbc.ca/news/canada/toronto/toronto-peptide-shop-concerns-9.7428435
 
 ## Disclaimer
 
