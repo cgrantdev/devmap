@@ -39,19 +39,90 @@ class VendorBadgeController extends Controller
             ->with(['vendorSetting' => fn ($q) => $q->forPublic()])
             ->first();
 
+        $theme = $request->query('theme') === 'dark' ? 'dark' : 'light';
+
         if (!$brand || !$brand->is_active) {
             // Return a "not listed" fallback so vendors' pages don't 404 —
             // still a valid SVG so their <img> renders something reasonable
             // if they mistype the slug or we delist them.
-            return $this->svgResponse($this->buildFallbackSvg());
+            return $this->svgResponse($this->buildFallbackSvg($theme));
+        }
+
+        // listed (default) | pill | horizontal | vertical | compact (rating)
+        $variant = (string) $request->query('variant', 'listed');
+        if (in_array($variant, ['listed', 'pill'], true)) {
+            return $this->svgResponse($this->buildListedSvg($brand->name, $variant, $theme));
         }
 
         $stats = $this->ratingStats($brand);
-        $variant = $request->query('variant', 'horizontal'); // horizontal | vertical | compact
-        $theme = $request->query('theme', 'light');           // light | dark
-
         $svg = $this->buildBadgeSvg($brand, $stats, $variant, $theme);
         return $this->svgResponse($svg);
+    }
+
+    /**
+     * "Listed on Peptidemap" badge with the real logo and our address, for
+     * every vendor (Vistara asked for one, Dec 2026). The rating badges
+     * read "No reviews yet" for most vendors, which nobody embeds.
+     *
+     *   listed  212 x 64 card: sphere, LISTED ON, wordmark, www.peptidemap.com
+     *   pill    226 x 36: sphere, "Listed on www.peptidemap.com"
+     *
+     * The logo is embedded as small PNG data URIs: an SVG shown through an
+     * <img> tag may not load anything from another URL.
+     */
+    private function buildListedSvg(string $brandName, string $variant, string $theme): string
+    {
+        $t = $this->listedTheme($theme);
+        $name = htmlspecialchars($brandName, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $font = self::FONT;
+        $sphere = $this->asset('sphere.png');
+
+        if ($variant === 'pill') {
+            return <<<SVG
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 226 36" width="226" height="36" role="img" aria-label="{$name}: Listed on Peptidemap, www.peptidemap.com">
+  <title>{$name}: Listed on Peptidemap</title>
+  <rect x="0.5" y="0.5" width="225" height="35" rx="18" fill="{$t['bg']}" stroke="{$t['stroke']}"/>
+  <image xlink:href="{$sphere}" x="9" y="7" width="22.5" height="22"/>
+  <text x="39" y="22.5" font-family="{$font}" font-size="11.5"><tspan fill="{$t['muted']}" font-weight="500">Listed on </tspan><tspan fill="{$t['text']}" font-weight="700">www.peptidemap.com</tspan></text>
+</svg>
+SVG;
+        }
+
+        $wordmark = $this->asset($theme === 'dark' ? 'wordmark-white.png' : 'wordmark-ink.png');
+
+        return <<<SVG
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 212 64" width="212" height="64" role="img" aria-label="{$name}: Listed on Peptidemap, www.peptidemap.com">
+  <title>{$name}: Listed on Peptidemap</title>
+  <rect x="0.5" y="0.5" width="211" height="63" rx="12" fill="{$t['bg']}" stroke="{$t['stroke']}"/>
+  <image xlink:href="{$sphere}" x="14" y="12" width="40.8" height="40"/>
+  <text x="66" y="22" font-family="{$font}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="{$t['label']}">LISTED ON</text>
+  <image xlink:href="{$wordmark}" x="65" y="27" width="107.3" height="17"/>
+  <text x="66" y="55" font-family="{$font}" font-size="9.5" font-weight="600" fill="{$t['url']}">www.peptidemap.com</text>
+  <path d="M192 26 l6 6 -6 6" stroke="{$t['arrow']}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+SVG;
+    }
+
+    /** Brand palette: sky accent on white, or on the logo's navy. */
+    private function listedTheme(string $theme): array
+    {
+        return $theme === 'dark'
+            ? ['bg' => '#0B1020', 'stroke' => '#1E293B', 'label' => '#94A3B8', 'url' => '#38BDF8', 'arrow' => '#64748B', 'text' => '#F8FAFC', 'muted' => '#CBD5E1']
+            : ['bg' => '#FFFFFF', 'stroke' => '#E2E8F0', 'label' => '#64748B', 'url' => '#0284C7', 'arrow' => '#94A3B8', 'text' => '#101828', 'muted' => '#475569'];
+    }
+
+    private const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
+    /** @var array<string, string> */
+    private static array $assets = [];
+
+    /** A logo piece from resources/badge as a PNG data URI. */
+    private function asset(string $file): string
+    {
+        return self::$assets[$file] ??= 'data:image/png;base64,'
+            . base64_encode((string) file_get_contents(resource_path('badge/' . $file)));
     }
 
     /**
@@ -86,29 +157,47 @@ class VendorBadgeController extends Controller
             ->firstOrFail();
 
         $stats = $this->ratingStats($brand);
-        $base = config('app.url', 'https://peptidemap.com');
+        $base = rtrim((string) config('app.url', 'https://peptidemap.com'), '/');
         $brandUrl = $base . '/brand/' . $brand->slug;
+        $name = htmlspecialchars($brand->name, ENT_QUOTES, 'UTF-8');
 
+        // "Listed on" styles for every vendor; rating styles only once the
+        // vendor has reviews (otherwise they read "No reviews yet").
         $variants = [
-            ['key' => 'horizontal', 'label' => 'Horizontal',   'width' => 220, 'height' => 60],
-            ['key' => 'vertical',   'label' => 'Vertical',      'width' => 140, 'height' => 140],
-            ['key' => 'compact',    'label' => 'Compact chip',  'width' => 160, 'height' => 40],
+            ['id' => 'listed-light', 'query' => 'variant=listed', 'label' => 'Card', 'width' => 212, 'height' => 64, 'dark' => false],
+            ['id' => 'listed-dark', 'query' => 'variant=listed&theme=dark', 'label' => 'Card, dark', 'width' => 212, 'height' => 64, 'dark' => true],
+            ['id' => 'pill-light', 'query' => 'variant=pill', 'label' => 'Pill', 'width' => 226, 'height' => 36, 'dark' => false],
+            ['id' => 'pill-dark', 'query' => 'variant=pill&theme=dark', 'label' => 'Pill, dark', 'width' => 226, 'height' => 36, 'dark' => true],
         ];
+        if ($stats['has_rating']) {
+            $variants[] = ['id' => 'horizontal', 'query' => 'variant=horizontal', 'label' => 'Rating', 'width' => 220, 'height' => 60, 'dark' => false];
+            $variants[] = ['id' => 'compact', 'query' => 'variant=compact', 'label' => 'Rating chip', 'width' => 160, 'height' => 40, 'dark' => false];
+        }
 
         // Pre-render the HTML snippets so the copy button just grabs a string.
         $snippets = [];
         foreach ($variants as $v) {
-            $svgUrl = $base . '/badge/' . $brand->slug . '.svg?variant=' . $v['key'];
-            $snippets[$v['key']] = <<<HTML
-<a href="{$brandUrl}?utm_source=vendor_badge&utm_medium=embed&utm_campaign={$brand->slug}"
+            $svgUrl = $base . '/badge/' . $brand->slug . '.svg?' . str_replace('&', '&amp;', $v['query']);
+            $alt = str_starts_with($v['id'], 'listed') || str_starts_with($v['id'], 'pill')
+                ? "{$name} is listed on Peptidemap (www.peptidemap.com)"
+                : "{$name} rated {$stats['rating']}/5 on Peptidemap";
+            $snippets[$v['id']] = <<<HTML
+<a href="{$brandUrl}?utm_source=vendor_badge&amp;utm_medium=embed&amp;utm_campaign={$brand->slug}"
    target="_blank" rel="noopener">
   <img src="{$svgUrl}"
-       alt="{$brand->name} rated {$stats['rating']}/5 on Peptidemap"
+       alt="{$alt}"
        width="{$v['width']}" height="{$v['height']}"
        loading="lazy" />
 </a>
 HTML;
         }
+
+        // Optional line under the badge for vendors who disclose the
+        // partnership (Vistara offered to note our commission).
+        $code = trim((string) ($brand->vendorSetting?->coupon_code ?? ''));
+        $codeText = $code !== '' ? 'code ' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') : 'its code';
+        $partnerNote = '<p style="margin:6px 0 0;font-size:12px;color:#64748B;">'
+            . "Partner listing. Peptidemap receives a commission on orders that use {$codeText}.</p>";
 
         return Inertia::render('Frontend/VendorBadge', [
             'brand' => [
@@ -119,6 +208,7 @@ HTML;
             'stats' => $stats,
             'variants' => $variants,
             'snippets' => $snippets,
+            'partnerNote' => $partnerNote,
         ]);
     }
 
@@ -231,13 +321,24 @@ SVG;
 SVG;
     }
 
-    private function buildFallbackSvg(): string
+    /**
+     * Unknown or delisted vendor: the logo and our address, without
+     * "Listed on", so a mistyped slug still renders something true.
+     */
+    private function buildFallbackSvg(string $theme = 'light'): string
     {
-        return <<<'SVG'
+        $t = $this->listedTheme($theme);
+        $font = self::FONT;
+        $sphere = $this->asset('sphere.png');
+        $wordmark = $this->asset($theme === 'dark' ? 'wordmark-white.png' : 'wordmark-ink.png');
+
+        return <<<SVG
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60" role="img" aria-label="Peptidemap">
-  <rect x="0.5" y="0.5" width="219" height="59" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
-  <text x="110" y="35" text-anchor="middle" fill="#4338CA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">PEPTIDEMAP</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 212 64" width="212" height="64" role="img" aria-label="Peptidemap, www.peptidemap.com">
+  <rect x="0.5" y="0.5" width="211" height="63" rx="12" fill="{$t['bg']}" stroke="{$t['stroke']}"/>
+  <image xlink:href="{$sphere}" x="14" y="12" width="40.8" height="40"/>
+  <image xlink:href="{$wordmark}" x="65" y="17" width="107.3" height="17"/>
+  <text x="66" y="48" font-family="{$font}" font-size="9.5" font-weight="600" fill="{$t['url']}">www.peptidemap.com</text>
 </svg>
 SVG;
     }

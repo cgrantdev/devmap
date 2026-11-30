@@ -11,7 +11,7 @@
       <div class="max-w-[900px] mx-auto px-6 lg:px-10 py-12">
         <h1 class="ui-display text-3xl md:text-4xl font-semibold text-[color:var(--color-ink)] mb-3">Vendor Badges</h1>
         <p class="text-[color:var(--color-ink-muted)] leading-relaxed mb-6 max-w-2xl">
-          Drop a live Peptidemap badge on your site. Shows your current rating, links back to your listing, and gives your visitors third-party social proof — the same signal reviews.io and Trustpilot widgets provide, backed by our vendor listings and coupon database.
+          Show visitors you're listed on Peptidemap. The badge carries our logo and www.peptidemap.com, links to your listing, and comes in light and dark styles.
         </p>
 
         <div class="mb-6">
@@ -58,10 +58,11 @@
             Pick a style, copy the snippet, paste it anywhere on your site — checkout page, footer, "About us", product cards. Each embed is a backlink to your Peptidemap listing and includes UTM tracking so both sides can see the traffic.
           </p>
           <div class="mt-4 text-[13px] text-[color:var(--color-ink-muted)]">
-            Current stats:
-            <strong class="text-[color:var(--color-ink)]">★ {{ stats.rating }} / 5</strong>
-            · {{ stats.rating_count }} reviews
-            · {{ stats.product_count }} listed products
+            <template v-if="stats.has_rating">
+              <strong class="text-[color:var(--color-ink)]">★ {{ stats.rating }} / 5</strong>
+              · {{ stats.rating_count }} reviews ·
+            </template>
+            {{ stats.product_count }} listed products
           </div>
         </div>
       </section>
@@ -70,7 +71,7 @@
         <div class="max-w-[900px] mx-auto px-6 lg:px-10 py-10 space-y-10">
           <div
             v-for="v in variants"
-            :key="v.key"
+            :key="v.id"
             class="border border-[color:var(--color-hairline)] rounded-[12px] p-6 bg-white"
           >
             <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
@@ -78,12 +79,15 @@
               <div class="text-[11px] text-[color:var(--color-ink-subtle)] ui-mono">{{ v.width }} × {{ v.height }}</div>
             </div>
 
-            <!-- Live preview against a neutral canvas so vendors see what
-                 it'll look like when embedded on their site. -->
-            <div class="mb-5 p-6 rounded-[10px] bg-[color:var(--color-bg)] border border-[color:var(--color-hairline)] flex items-center justify-center">
+            <!-- Live preview on the kind of background it is made for, so
+                 vendors see what it'll look like on their site. -->
+            <div
+              class="mb-5 p-6 rounded-[10px] border flex items-center justify-center"
+              :class="v.dark ? 'bg-[#020617] border-[#1E293B]' : 'bg-[color:var(--color-bg)] border-[color:var(--color-hairline)]'"
+            >
               <img
-                :src="`/badge/${brand.slug}.svg?variant=${v.key}`"
-                :alt="`${brand.name} badge, ${v.label} variant`"
+                :src="`/badge/${brand.slug}.svg?${v.query}`"
+                :alt="`${brand.name} badge, ${v.label}`"
                 :width="v.width"
                 :height="v.height"
                 loading="lazy"
@@ -94,13 +98,30 @@
               Embed HTML
             </label>
             <div class="relative">
-              <pre class="bg-[#0F172A] text-slate-100 rounded-[10px] p-4 pr-24 overflow-x-auto text-[12px] leading-relaxed font-mono whitespace-pre-wrap">{{ snippets[v.key] }}</pre>
+              <pre class="bg-[#0F172A] text-slate-100 rounded-[10px] p-4 pr-24 overflow-x-auto text-[12px] leading-relaxed font-mono whitespace-pre-wrap">{{ snippets[v.id] }}</pre>
               <button
-                @click="copy(v.key, snippets[v.key])"
+                @click="copy(v.id, snippets[v.id])"
                 type="button"
                 class="absolute top-3 right-3 h-8 px-3 rounded-[6px] text-[12px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors"
               >
-                {{ copied === v.key ? '✓ Copied' : 'Copy' }}
+                {{ copied === v.id ? '✓ Copied' : 'Copy' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional disclosure line some vendors place under the badge. -->
+          <div v-if="partnerNote" class="border border-[color:var(--color-hairline)] rounded-[12px] p-6 bg-white">
+            <h2 class="text-[18px] font-semibold text-[color:var(--color-ink)] mb-2">Optional partner note</h2>
+            <p class="text-[13px] text-[color:var(--color-ink-muted)] mb-4">Paste this right under the badge if you want to disclose the partnership.</p>
+            <div class="mb-5 p-4 rounded-[10px] bg-[color:var(--color-bg)] border border-[color:var(--color-hairline)]" v-html="partnerNote" />
+            <div class="relative">
+              <pre class="bg-[#0F172A] text-slate-100 rounded-[10px] p-4 pr-24 overflow-x-auto text-[12px] leading-relaxed font-mono whitespace-pre-wrap">{{ partnerNote }}</pre>
+              <button
+                @click="copy('partner-note', partnerNote)"
+                type="button"
+                class="absolute top-3 right-3 h-8 px-3 rounded-[6px] text-[12px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors"
+              >
+                {{ copied === 'partner-note' ? '✓ Copied' : 'Copy' }}
               </button>
             </div>
           </div>
@@ -108,7 +129,7 @@
           <div class="border border-[color:var(--color-hairline)] rounded-[12px] p-6 bg-[color:var(--color-bg)]">
             <h3 class="text-[15px] font-semibold text-[color:var(--color-ink)] mb-3">Notes</h3>
             <ul class="space-y-2 text-[13px] text-[color:var(--color-ink-muted)]">
-              <li class="flex items-start gap-2"><span class="text-[color:var(--color-accent-600)] mt-1">·</span>Rating auto-refreshes hourly — no need to re-embed when you get new reviews</li>
+              <li class="flex items-start gap-2"><span class="text-[color:var(--color-accent-600)] mt-1">·</span>Badges update by themselves (ratings refresh hourly), so there is no need to re-embed</li>
               <li class="flex items-start gap-2"><span class="text-[color:var(--color-accent-600)] mt-1">·</span>Link opens in a new tab, is <code class="ui-mono text-[12px] bg-white px-1 rounded">rel="noopener"</code>, and includes UTM tags so you can see the traffic in your own analytics</li>
               <li class="flex items-start gap-2"><span class="text-[color:var(--color-accent-600)] mt-1">·</span>SVG scales sharp at any DPI — safe to use on retina / mobile</li>
               <li class="flex items-start gap-2"><span class="text-[color:var(--color-accent-600)] mt-1">·</span>No JavaScript required</li>
@@ -131,6 +152,7 @@ const props = defineProps({
   stats: { type: Object, default: () => ({}) },
   variants: { type: Array, default: () => [] },
   snippets: { type: Object, default: () => ({}) },
+  partnerNote: { type: String, default: '' },
   vendors: { type: Array, default: () => [] },
 })
 
