@@ -42,6 +42,7 @@ class EncyclopediaCategoryCreateSeeder extends Seeder
         'hexarelin',
         'cagrisema',
         'cbl-514',
+        'ghk-cu-kpv',
     ];
 
     /**
@@ -111,6 +112,21 @@ class EncyclopediaCategoryCreateSeeder extends Seeder
             'create_inactive' => true,
             'preserve_active' => true,
             'read_time' => '11',
+        ],
+        // Content-only page. Created inactive so /encyclopedia/ghk-cu-kpv stays
+        // 404 until someone activates it. No aliases, no featured image, no
+        // chemistry, and no sequence: the blend is not a single molecule.
+        // No product rows are attached. KPV's CAS stays in the prose only.
+        'ghk-cu-kpv' => [
+            'name' => 'GHK-Cu + KPV',
+            'aliases' => [],
+            'image' => '',
+            'cas' => '',
+            'copy_research_area_from' => '',
+            'blank_chemistry' => true,
+            'blank_sequence' => true,
+            'create_inactive' => true,
+            'preserve_active' => true,
         ],
     ];
 
@@ -430,8 +446,9 @@ class EncyclopediaCategoryCreateSeeder extends Seeder
      * A fresh migrate can insert this post from an earlier seeder run.
      * That run is before the read_time column, and the 14 Nov FAQ migration
      * then archives faqs for slugs that are not on the render allowlist.
-     * Fill those two gaps once. A second run finds them set and writes nothing.
-     * Other slugs are not repaired.
+     * cbl-514 backfills read_time. cbl-514 and ghk-cu-kpv restore visible
+     * FAQs once if they are still empty. A second run finds them set and
+     * writes nothing. Other slugs are not repaired.
      *
      * @param  array<string, mixed>  $entry
      */
@@ -445,7 +462,7 @@ class EncyclopediaCategoryCreateSeeder extends Seeder
                 $dirty = true;
             }
         }
-        if ($slug === 'cbl-514' && ! $this->faqList($post->faqs)) {
+        if (in_array($slug, ['cbl-514', 'ghk-cu-kpv'], true) && ! $this->faqList($post->faqs)) {
             $bodyPath = $this->dataPath($slug, 'body.md');
             $metaPath = $this->dataPath($slug, 'meta.md');
             if (is_file($bodyPath) && is_file($metaPath)) {
