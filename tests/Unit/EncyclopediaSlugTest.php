@@ -33,5 +33,9 @@ class EncyclopediaSlugTest extends TestCase
         $this->assertSame('elamipretide', EncyclopediaSlug::publicSlug('ss31'));
         $this->assertSame('/encyclopedia/elamipretide', EncyclopediaSlug::path('SS-31'));
         $this->assertSame('/encyclopedia/elamipretide', EncyclopediaSlug::path('elamipretide'));
+        $this->assertSame('epitalon', EncyclopediaSlug::publicSlug('epithalon'));
+        $this->assertSame('epitalon', EncyclopediaSlug::publicSlug('Epithalon'));
+        $this->assertSame('/encyclopedia/epitalon', EncyclopediaSlug::path('epithalon'));
+        $this->assertSame('/encyclopedia/epitalon', EncyclopediaSlug::path('epitalon'));
     }
 }
