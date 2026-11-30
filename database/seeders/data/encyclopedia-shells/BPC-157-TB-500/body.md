@@ -1,196 +1,196 @@
-# BPC-157 / TB-500 — encyclopedia CMS paste
+## Field: peptide_full_name (renders as subtitle)
 
-**Lane:** PeptideMap is an RUO / research-use grey-area comparison publisher — not a clinic, pharmacy, or pharma brand. Comparison + cited research only. No medical advice. No dosing-as-treatment.
+BPC-157 and TB-500 (Ac-LKKTETQ fragment, not full-length thymosin β4)
 
-**Live URL:** https://peptidemap.com/encyclopedia/BPC-157-TB-500
+EncyclopediaShellParser::enforceLocks overwrites this slug’s stored `peptide_full_name` to the sentence above. Use the same string in the meta pack. It is the replacement for the live category subtitle, which still reads “Body Protection Compound-157 / Thymosin Beta-4” and wrongly equates TB-500 with full-length thymosin β4.
 
-**Featured image (upload then set absolute URL):** `/workspace/drafts/encyclopedia/images/bpc-157-tb-500-featured.png`
+## Field: overview
 
-**SEO title:** BPC-157 / TB-500 Blend: What’s Inside & Evidence Gaps
+BPC-157 / TB-500 is a marketplace blend name, not a single molecule and not an FDA-approved drug. On Peptidemap it names a co-listed pair: the synthetic 15-amino-acid peptide BPC-157 and a product sold as TB-500. In FDA’s July 2026 briefing, TB-500 (free base) is the acetylated thymosin β4 17–23 fragment (Ac-LKKTETQ), not full-length thymosin β4. No published human trial of the combination was identified. Educational only.
 
-**Meta description:** BPC-157 / TB-500 is a marketplace blend, not one molecule. Components, animal vs human limits, stacking gaps, FDA/WADA notes—educational only.
+In that briefing, TB-500 is a common name rather than a United States Adopted Name, and the acetylated fragment (Ac-Leu-Lys-Lys-Thr-Glu-Thr-Gln-OH) is not the same substance as full-length thymosin β4. The name is a catalog label, not a pharmacopeial monograph. Listings may use different fill ratios, salt forms, or fragment-versus-full-length wording, so the bill of materials belongs on that lot’s certificate of analysis. Component research does not, by itself, validate the finished two-peptide combination. This page does not assign a formula, molecular weight, CAS number, or amino-acid sequence to the blend, because those records describe single substances.
 
-**Primary compare:** https://peptidemap.com/compare/BPC-157-TB-500
+## Field: background
 
-**Component singles:** /encyclopedia/BPC-157 · /encyclopedia/TB-500
+The pairing spread through research-peptide catalogs as a two-component recovery-themed listing, sometimes as a pre-mixed vial and sometimes as two names on one label. Peptidemap treats that pairing as its own encyclopedia and compare category. Because the name is unregulated, two vials sold as BPC-157 / TB-500 can still differ in how they state component identity or fill. Treat the name as a label class and confirm each lot.
 
----
+A common category error is to treat TB-500 as full-length thymosin β4 and then borrow human evidence from topical or ophthalmic thymosin β4 programs for an injectable fragment product. Those are not the same substance. A research-use-only disclaimer on a listing does not create FDA approval.
 
-### overviewShort
+## Field: mechanismOfActionIntro
 
-BPC-157 / TB-500 is a **marketplace blend** (often nicknamed a “Wolverine” stack) that co-packages two chemically unrelated research peptides: the synthetic pentadecapeptide BPC-157 and a product sold as TB-500 (usually a thymosin β4 fragment, not full-length thymosin β4). The combination is widely sold; **published human studies of the pair together are lacking**. Educational only—not medical advice.
+Proposed mechanisms are component-wise. Marketing often frames the two peptides as complementary. That is a hypothesis. It is not a demonstrated shared mechanism for the combination sold under this name.
 
-### overview
+## Field: mechanismSubsections
 
-On Peptidemap and across research-peptide vendors, **BPC-157 / TB-500** names a co-formulated or co-listed product category rather than a single approved drug. BPC-157 is a 15-amino-acid synthetic peptide from the gastric “body protection compound” research line. TB-500 is a grey-market name most often used for a short synthetic fragment of thymosin beta-4 (commonly the actin-binding motif LKKTETQ), which is **not** the same molecule as the full 43-amino-acid endogenous protein studied in some ophthalmic programs.
-
-Vendors market the blend for overlapping tissue-repair narratives. That marketing outruns the evidence: each component’s literature is largely preclinical, and **no peer-reviewed human interventional program was identified that prospectively tests co-administration of BPC-157 and TB-500 for musculoskeletal efficacy or combination safety**. Mechanistic “complementarity” is a hypothesis, not a validated clinical claim.
-
-### background
-
-Online recovery communities popularized pairing BPC-157 with TB-500 (and pre-mixed vials) under informal stack names. Peptidemap’s catalog treats the pair as its own encyclopedia/compare category with substantial vendor presence, while the educational body for this slug has historically been empty—hence this draft.
-
-Important naming traps:
-
-- **TB-500 ≠ full-length thymosin β4.** Borrowing human eye-drop trial credibility for injectable fragment products is a common category error.
-- **Blend ratios and salt forms vary by vendor.** Always read the specific lot label/COA; encyclopedia identity here is “two-component marketplace class,” not a pharmacopeial standard.
-- **RUO labeling** does not create FDA approval or compounding permission.
-
-### mechanismOfActionIntro
-
-Proposed mechanisms below summarize **separate** preclinical traditions for each component. They do **not** establish that the marketed blend produces additive or synergistic effects in humans.
-
-### mechanismSubsections
-
-### subsection 1 — title: BPC-157 (component) — proposed pathways
-**intro:** Preclinical reviews describe pleiotropic actions in animal and cell models rather than a single receptor target.
+### subsection 1 — title: BPC-157 (component)
+**intro:** BPC-157 is a synthetic 15-amino-acid peptide studied in preclinical repair, angiogenesis, and inflammation models. Findings below are component findings, not findings about the blend.
 **items:**
-- item: Angiogenesis / growth signaling — description: VEGF/VEGFR2-related and other cell-growth cascades (e.g., ERK1/2, Akt) reported in preclinical literature
-- item: Nitric oxide modulation — description: NOS/eNOS-related pathway effects in animal/cell work
-- item: Anti-inflammatory signaling — description: Reduced inflammatory markers (e.g., COX-2, selected cytokines) in some models
-- item: Tendon fibroblast biology — description: Migration, survival, and growth-hormone receptor expression changes in cultured tendon cells
+- item: Angiogenesis and growth signaling — description: Preclinical reviews describe VEGF-related and other cell-growth cascades in animal and cell models. Those studies did not test this two-peptide combination as a finished product.
+- item: Other preclinical themes — description: Nitric-oxide signaling, inflammatory-marker changes, and tendon-cell biology appear in the BPC-157 literature. See the BPC-157 encyclopedia page. Component findings are not blend findings.
 
-### subsection 2 — title: TB-500 / thymosin β4 fragment — proposed pathways
-**intro:** Full-length thymosin β4 is a major actin-sequestering protein; marketplace TB-500 usually targets only a fragment of that biology.
+### subsection 2 — title: TB-500, as distinguished from full-length thymosin β4
+**intro:** Full-length thymosin β4 is a 43-residue actin-sequestering protein. Marketplace TB-500 should not inherit that parent molecule’s identity.
 **items:**
-- item: Actin / cell migration — description: Parent Tβ4 binds G-actin and supports cell motility central to wound remodeling (foundational reviews)
-- item: Wound-model angiogenesis / matrix themes — description: Preclinical wound and soft-tissue models for Tβ4 biology; fragment-specific MSK human data remain thin
-- item: Identity caveat — description: Full-length Tβ4 ophthalmic programs are not evidence that injectable TB-500 heals human tendons
+- item: FDA identity of TB-500 — description: In FDA’s July 2026 briefing document, TB-500 (free base) is the acetylated thymosin β4 17–23 fragment (Ac-LKKTETQ), a common name rather than a USAN, and not the same substance as thymosin β4.
+- item: Actin and repair biology belong first to the parent protein — description: Foundational reviews of thymosin β4 describe actin sequestration, cell migration, and wound-repair biology. That literature is not, by itself, evidence that an injectable TB-500 fragment product heals human tendons.
+- item: Identity caveat — description: Full-length thymosin β4 ophthalmic or other non-musculoskeletal programs are not evidence for marketplace TB-500 or for the BPC-157 / TB-500 blend.
 
-### subsection 3 — title: Why “complementary mechanisms” is not blend proof
-**intro:** Marketing often frames BPC-157 as more local/growth-factor oriented and TB-500 as more systemic/migration oriented.
+### subsection 3 — title: Why complementary-mechanism stories are not blend proof
+**intro:** Different proposed pathways do not replace combination pharmacokinetics, interaction, safety, or efficacy studies in people.
 **items:**
-- item: Hypothesis only — description: Complementary receptor/pathway stories do not replace combination pharmacokinetics, interaction, safety, or efficacy trials
-- item: No published human blend RCT identified — description: Stack calculators and timing lore are not clinical evidence
+- item: Hypothesis only — description: A two-receptor or two-pathway narrative is not a combination trial.
+- item: No identified human combination trial — description: Informal stacking lore is not clinical evidence.
 
-### preclinicalDisclaimer
+## Field: preclinicalDisclaimer
 
-Almost all musculoskeletal outcome literature for these molecules is **animal or cell-based**. Positive rodent findings do not guarantee human benefit. Combination (blend) preclinical packages are also not a substitute for human combination trials.
+Animal or cell findings for a component, or for the two peptides together in an animal model, do not establish efficacy or safety of the BPC-157 / TB-500 blend in people.
 
-### preclinicalIntro
+## Field: preclinicalIntro
 
-Component-level preclinical work is relatively extensive for BPC-157 (tendon, muscle, ligament, GI models in rodents) and substantial for thymosin β4 biology broadly. Direct musculoskeletal interventional data for the **TB-500 fragment**, and for **BPC-157+TB-500 together**, are far thinner than marketplace narratives imply.
+Published work cited here is about individual components, or, in one 2026 rat study, about the two named peptides in an animal tendon-repair model. No published human trial of the combination was identified in the sources checked on 30 November 2026.
 
-### preclinicalSubsections
+## Field: preclinicalSubsections
 
-### subsection 1 — title: BPC-157 animal / cell themes
+### subsection 1 — title: No identified human combination trial
 **findings:**
-- title: Musculoskeletal models — content: Systematic review work in orthopaedic sports medicine (Vasireddi et al., HSS Journal 2025) found the included literature overwhelmingly preclinical, with animal models reporting structural/functional improvements after experimental tendon, muscle, and ligament injury.
-- title: Mechanism breadth — content: Angiogenesis, NO signaling, and anti-inflammatory themes recur across reviews; research concentration in originating labs is a methodological context readers should note.
+- title: Blend-level human literature — content: A PubMed search on 30 November 2026 found no indexed record of a prospective human interventional study that tests co-administration of BPC-157 and TB-500 for combination pharmacokinetics, safety, or musculoskeletal efficacy. Component papers and later narrative reviews are not substitute evidence for a human combination trial.
+- title: Lot identity is still a research problem — content: A certificate of analysis can show what a given vial contains. It cannot, by itself, show that the vial matches every other BPC-157 / TB-500 listing or that any component study applies to that lot.
 
-### subsection 2 — title: Thymosin β4 / TB-500 themes
+### subsection 2 — title: Component literatures (pointers only)
 **findings:**
-- title: Parent-molecule biology — content: Reviews of thymosin β4 emphasize actin sequestration, cell migration, and wound-repair biology across tissues.
-- title: Scoping gap for MSK interventional human use — content: A 2026 scoping review of Tβ4/TB-500 in tissue healing mapped a large preclinical literature and highlighted limited human interventional evidence directly relevant to tendon/ligament/muscle repair for the marketed fragment use-case.
+- title: BPC-157 — content: Vasireddi et al. (2025), a systematic review written from an orthopaedic sports-medicine perspective, included 35 preclinical studies and one clinical report and found the published BPC-157 literature almost entirely preclinical. The clinical report was a small retrospective series. Tham, Hodgkins, and Kennedy (2026) likewise describe human musculoskeletal evidence as limited to one small retrospective uncontrolled case series without validated outcome measures. See the BPC-157 encyclopedia page. Those reviews are not reviews of the blend as a finished product.
+- title: TB-500 versus full-length thymosin β4 — content: Goldstein, Hannappel, and Kleinman (2005) reviewed actin-sequestering and tissue-repair biology of full-length thymosin β4. Tham, Hodgkins, and Kennedy (2026) state that TB-500 is a distinct seven-amino-acid fragment of thymosin β4, frequently conflated with the full-length protein, and that biologic or clinical equivalence has not been validated. FDA’s July 2026 briefing treats TB-500 (free base) as the acetylated 17–23 fragment, not the 43-residue protein. See the TB-500 encyclopedia page.
 
-### subsection 3 — title: Combination / blend packages
+### subsection 3 — title: A 2026 rat combination study is not a human trial
 **findings:**
-- title: Absence of blend trials — content: Educational reviews of stacking note no published human combination interventional program establishing safety or efficacy of co-administered BPC-157 and TB-500.
+- title: Biçer et al., rat Achilles-tendon model — content: Biçer et al. (2026) reported a rat Achilles-tendon transection and repair model that compared BPC-157, a material the authors called “synthetic thymosin beta-4 (TB-500),” and the combination. The authors reported that combination treatment did not confer additional benefit compared with either agent alone. That is an exploratory animal study. It is not a human combination trial, and the authors’ naming of TB-500 as synthetic thymosin β4 should not be read as settling fragment-versus-full-length identity.
 
-### humanUseIntro
+## Field: potentialApplicationsIntro
 
-Human evidence for **injectable musculoskeletal use** is limited for each component and essentially absent for the **blend as a product**. Small uncontrolled BPC-157 clinic reports and unrelated topical full-length Tβ4 programs must not be conflated with proof that a dual vial “works.”
+Research interest in this label is analytical and comparative—confirming what a vial contains and keeping component literatures separate. These are not approved indications and are not use instructions.
 
-### humanUseSubsections
+## Field: potentialApplicationsImportantContext
 
-### subsection 1 — title: Component human data (not blend data)
-**entries:**
-- type: content — value: BPC-157 human literature remains sparse. A 2025 HSS Journal systematic review included 35 preclinical studies and 1 clinical report among screened inclusions; that clinical report was a small retrospective knee series without controls. Later narrative reviews likewise stress investigational status.
-- type: content — value: TB-500 marketed for injection should not inherit efficacy claims from topical full-length thymosin β4 ophthalmic development programs (different molecule presentation, route, and indication).
-- type: item — value: No robust randomized controlled trial was identified establishing injectable BPC-157 or TB-500 for tendon/ligament/muscle healing in humans.
+Pairing two catalog peptides is a formulation choice. It is not evidence that the combination has been shown to work together in people.
 
-### subsection 2 — title: Blend-specific human evidence
-**entries:**
-- type: content — value: No published prospective human study was identified that tests BPC-157 and TB-500 together for combination pharmacokinetics, drug–drug interaction, safety, or musculoskeletal efficacy.
-- type: item — value: Anecdotal clinic or forum reports are not controlled evidence.
+## Field: potentialApplications
 
-### potentialApplicationsIntro
+- title: Two-analyte identity checks — description: Laboratory methods that confirm whether a lyophilizate actually contains the two named peptides, and whether the TB-500 component matches the acetylated 17–23 fragment rather than full-length thymosin β4.
+- title: Label literacy — description: Distinguishing this blend from a BPC-157-only listing, a TB-500-only listing, and from full-length thymosin β4 products or programs.
+- title: Component-wise evidence reviews — description: Reading each peptide’s literature on its own page, without treating any of it as combination data in people.
 
-Research interest centers on tissue repair hypotheses drawn from **component** animal work. Applications below are speculative research framings—not established indications.
-
-### potentialApplicationsImportantContext
-
-A marketplace blend does not create a new validated therapy. Until combination human trials exist, “potential applications” of the stack are marketing-adjacent speculation built on separate literatures.
-
-### potentialApplications
-
-- title: Musculoskeletal repair hypotheses — description: Component animal models motivate research questions about tendon, ligament, and muscle injury biology; the blend itself is unvalidated for these uses in humans.
-- title: Wound / soft-tissue signaling research — description: Actin-migration (Tβ4 family) and angiogenesis/cytoprotection (BPC-157) themes invite mechanistic lab studies of multi-pathway signaling—not clinical protocols.
-- title: Quality / identity analytics — description: Because TB-500 naming is inconsistent, analytical chemistry research on fragment identity and purity remains practically important for any research material sold under the blend label.
-
-### areasOfResearchIntro
-
-Primary scientific investigation remains component-wise; blend research questions are largely unanswered.
-
-### areasOfResearch
-
-- name: Component preclinical repair biology — description: Separate BPC-157 and Tβ4/TB-500 animal and cell literatures
-- name: Human evidence gaps — description: Lack of RCTs for injectable MSK claims; absence of combination trials
-- name: Analytical identity of TB-500 — description: Fragment vs full-length labeling, salts, and lot verification
-- name: Regulatory pathway literacy — description: FDA compounding interim categories vs PCAC recommendations vs final Bulks List rulemaking
-
-### keyPoints
-
-- BPC-157 / TB-500 is a **vendor blend category**, not an FDA-approved drug or a single CAS substance.
-- Components are chemically unrelated; TB-500 usually means a **thymosin β4 fragment**, not full-length Tβ4.
-- Evidence for each component is mainly **preclinical**; human injectable MSK evidence is limited/absent.
-- **No published human blend study** establishing co-administration safety or efficacy was identified.
-- **PCAC recommendations ≠ compounding permission**; Category 2 removal ≠ Bulks List listing.
-- WADA prohibits BPC-157 (S0) and thymosin-β4 derivatives including TB-500 (S2.3) at all times—sport rules, separate from FDA approval.
-
-### conclusion
-
-BPC-157 / TB-500 earns encyclopedia space because it is a high-intent marketplace pairing with large vendor presence—not because the combination has been clinically validated. Readers should evaluate each peptide’s literature separately, refuse to equate animal data with human outcomes, and treat stacking claims as untested until combination trials exist. Regulatory and anti-doping constraints further separate “sold online” from “approved” or “compoundable.” This page is educational and is not medical advice.
-
-### drugStatus
-
-Not marketed as an FDA-approved drug; sold in research-chemical marketplaces as a blend/stack product.
-
-### halfLife
-
-Not established for the combination. Component PK claims vary by model and should not be copied into blend dosing narratives (this encyclopedia page intentionally omits dosing).
-
-### molecularInfo
+## Field: molecularInfo
 
 - formula: ""
 - molecularWeight: ""
 - casNumber: ""
 
-(See component encyclopedia pages for single-molecule identifiers.)
+Leave these three stored fields empty. The blend has no single formula, molecular weight, or CAS number. Component identifiers belong on the BPC-157 and TB-500 pages, not in this box. Do not write a `Sequence:` line here.
 
-### regulatoryImportantNote
+## Field: aminoAcidSequence
 
-“Removed from Category 2” or a favorable **PCAC vote** does not place a substance on the final **503A Bulks List** and does not authorize compounding. Verify current FDA compounding pages before any pharmacy-pathway claim.
+- residueCount: 0
+- sequence: ""
+- composition: []
+- properties.netCharge / hydrophobic / stability / solubility: ""
 
-### regulatorySubsections
+Leave sequence fields empty. A two-peptide mixture has no single chain to report here.
 
-### subsection 1 — title: FDA approval and compounding literacy
+## Field: drugStatus
+
+Leave this field blank in the stored post. `drugStatus` is not an `education_posts` column; the live page reads it from a controller clinical-data map, and these blend slugs are not on that map. Visible status belongs in the overview and regulatory fields.
+
+## Field: halfLife
+
+Not established for the combination.
+
+## Field: areasOfResearchIntro
+
+Research interest is component-wise, plus a still-thin combination literature that includes animal work but not a published human trial of the pair.
+
+## Field: areasOfResearch
+
+- name: Blend identity — description: Confirming that a given lot matches the two names on its label, including fill and salt form.
+- name: Fragment versus full-length identity for TB-500 — description: Distinguishing Ac-LKKTETQ from full-length thymosin β4, following FDA’s description in the July 2026 briefing document and later clinical-counseling reviews that make the same distinction.
+- name: Component evidence, kept separate — description: BPC-157 and TB-500 each have their own literature; most of the musculoskeletal outcome work is preclinical.
+- name: Combination evidence — description: One 2026 rat tendon-repair study tested the two named peptides together; no published human combination trial was identified.
+
+## Field: keyPoints
+
+- BPC-157 / TB-500 is a marketplace name for a two-peptide research blend, not an FDA-approved drug and not a single CAS substance.
+- In FDA’s July 2026 briefing, TB-500 (free base) is the acetylated thymosin β4 17–23 fragment (Ac-LKKTETQ), not full-length thymosin β4.
+- Evidence for each component is mainly preclinical. Human musculoskeletal evidence for BPC-157 is limited to a small retrospective report; it is not blend evidence.
+- A 2026 rat study tested the two named peptides together in an Achilles-tendon model. That is not a human combination trial, and no published human combination trial was identified.
+- WADA’s 2026 Prohibited List names BPC-157 under S0 and thymosin-β4 and its derivatives, for example TB-500, under S2.3, at all times. Those are sport rules, not an approval decision.
+- Educational only.
+
+## Field: conclusion
+
+BPC-157 / TB-500 is a catalog name for a two-peptide mixture, not a clinically validated combination product. TB-500, as described in FDA’s July 2026 briefing, is the acetylated 17–23 fragment of thymosin β4, not the full-length protein. Readers should confirm lot identity on a certificate of analysis and read component evidence on the component pages. No published human trial of the combination was identified. Educational only.
+
+## Field: regulatoryImportantNote
+
+BPC-157 / TB-500 is not an FDA-approved drug, and no approved combination product under this name was identified. Each named peptide has its own regulatory status; see the component encyclopedia pages.
+
+## Field: regulatorySubsections
+
+### subsection 1 — title: Combination and component status
 **entries:**
-- type: content — value: Neither BPC-157 nor TB-500 is an FDA-approved drug for injury recovery. FDA safety-risk materials discuss BPC-157 and thymosin beta-4 fragment (LKKTETQ / TB-500) in compounding bulk-substance contexts (immunogenicity/impurity/characterization concerns; limited human data for proposed routes / no identified human exposure data for the fragment in FDA’s TB-500 summary).
-- type: content — value: July 2026 PCAC reporting recommended 503A Bulks List inclusion for several peptides including BPC-157 and TB-500; recommendations are advisory. Educational trackers as of late summer 2026 stated these had not been added by final rulemaking.
+- type: content — value: The blend is a marketplace label, not an approved medicine. A research-use-only disclaimer on a listing does not create regulatory approval.
+- type: content — value: Component-level status should be read on the BPC-157 and TB-500 encyclopedia pages. Those pages are not a status determination for the two-peptide combination.
+- type: content — value: For the identity of TB-500 as used in these listings, this page relies on FDA’s briefing document for the 23–24 July 2026 Pharmacy Compounding Advisory Committee meeting, which describes TB-500 (free base) as the acetylated 17–23 fragment of thymosin β4 and states that TB-500 and thymosin β4 are not the same substance. This page does not use the briefing as a compounding-policy source.
 
-### subsection 2 — title: Sport / workplace (not general legality)
+### subsection 2 — title: Sport and workplace rules (not general legality)
 **entries:**
-- type: content — value: WADA 2026 Prohibited List names BPC-157 under S0 and thymosin-β4 and derivatives e.g. TB-500 under S2.3 (prohibited at all times).
-- type: content — value: DoD OPSS describes BPC-157 as an unapproved drug and prohibited dietary-supplement ingredient for service members.
+- type: content — value: The World Anti-Doping Agency 2026 Prohibited List, prohibited at all times, names BPC-157 under S0 (non-approved substances) and thymosin-β4 and its derivatives, for example TB-500, under S2.3. Those are anti-doping rules for covered athletes, not an FDA approval decision.
+- type: content — value: The U.S. Department of Defense Operation Supplement Safety program describes BPC-157 as an unapproved drug and lists it among prohibited dietary-supplement ingredients for service members. That workplace guidance is about BPC-157, not a determination for every BPC-157 / TB-500 listing.
 
-### subsection 3 — title: U.S. compounding policy and blends (as of 29 October 2026)
-**entries:**
-- type: content — value: On 28 October 2026 the HHS Office of the Secretary announced a draft interim enforcement-discretion policy, published for comment (FR Doc. 2026-22192), on 503A compounding with six peptide bulk drug substances: BPC-157, epitalon, KPV, MOTS-c, semax and TB-500. One of the policy’s conditions is that the compounded drug product “contains only a single Active Pharmaceutical Ingredient (API) listed in Appendix A.” BPC-157 / TB-500 combines two peptides (BPC-157 and TB-500), so a BPC-157 / TB-500 blend is outside the policy.
-- type: item — value: The policy is not an FDA approval, does not place any peptide on the 503A Bulks List, is not binding, has no fixed end date and makes no safety or efficacy finding. This describes the policy’s scope. It is not usage guidance.
+## Field: references
 
-### references
+1. title: Emerging Use of BPC-157 in Orthopaedic Sports Medicine: A Systematic Review — authors: Vasireddi N, Hahamyan H, Salata MJ, Karns M, Calcei JG, Voos JE, Apostolakos JM — citation: HSS J. 2025 Nov;21(4):485-495. doi:10.1177/15563316251355551. PMID 40756949. PMC12313605 — description: Systematic review; 35 preclinical studies and one clinical report; literature almost entirely preclinical. Component evidence only; not a review of the BPC-157 / TB-500 blend. — links: [https://pubmed.ncbi.nlm.nih.gov/40756949/]
+2. title: Investigational Peptides in Orthopaedic Practice: Evidence, Safety, and Patient Counseling for BPC-157, Thymosin Beta-4, and TB-500 — authors: Tham A, Hodgkins CW, Kennedy JG — citation: J Am Acad Orthop Surg. 2026 Oct 27. doi:10.5435/JAAOS-D-26-00049. PMID 42937313 — description: Narrative review distinguishing TB-500 as a seven-amino-acid fragment of thymosin β4, frequently conflated with the full-length protein, and describing human musculoskeletal evidence for BPC-157 as limited to one small retrospective uncontrolled case series. Not a combination trial. — links: [https://pubmed.ncbi.nlm.nih.gov/42937313/]
+3. title: Effects of BPC-157 and TB-500 on Achilles tendon healing in rats: A histopathological and biomechanical study — authors: Biçer O, Adanir O, Güleryüz Y, Balci EC, Dinçel YM, Yenigün MY, Aydin C, Bayrak BY — citation: Jt Dis Relat Surg. 2026;37(3):822-837. doi:10.52312/jdrs.2026.2951. PMID 42542926. PMC13811663 — description: Exploratory rat Achilles-tendon model comparing BPC-157, a material the authors called “synthetic thymosin beta-4 (TB-500),” and the combination. The authors reported no additional benefit from combination treatment versus either agent alone. Animal evidence only; not a human trial. This page does not copy regimen strings from the paper. — links: [https://pubmed.ncbi.nlm.nih.gov/42542926/]
+4. title: Thymosin beta4: actin-sequestering protein moonlights to repair injured tissues — authors: Goldstein AL, Hannappel E, Kleinman HK — citation: Trends Mol Med. 2005 Sep;11(9):421-429. doi:10.1016/j.molmed.2005.07.004. PMID 16099219 — description: Review of full-length thymosin β4 actin and repair biology; background for why fragment-versus-full-length identity matters. Not a TB-500 or blend trial. — links: [https://pubmed.ncbi.nlm.nih.gov/16099219/]
+5. title: FDA briefing document, Pharmacy Compounding Advisory Committee meeting, July 23–24, 2026. Evaluation of TB-500-related bulk drug substances (TB-500 (free base) and TB-500 acetate) — authors: U.S. Food and Drug Administration — citation: https://www.fda.gov/media/193349/download (memo date on the document: 15 May 2026; meeting dates 23–24 July 2026) — description: Cited for identity only: TB-500 (free base) as the acetylated thymosin β4 17–23 fragment (Ac-LKKTETQ), a common name rather than a USAN, and not the same substance as thymosin β4. This page does not use the briefing as a compounding-policy source and does not copy footnote URLs from the PDF. — links: [https://www.fda.gov/media/193349/download]
+6. title: World Anti-Doping Agency Prohibited List 2026 — authors: World Anti-Doping Agency — citation: 2026 list, official PDF dated September 2025, in force 1 January 2026 — description: S0 includes BPC-157; S2.3 includes thymosin-β4 and its derivatives, for example TB-500; prohibited at all times. Sport rules, not an approval decision. — links: [https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf]
+7. title: BPC-157: A Prohibited Peptide and an Unapproved Drug Found in Health and Wellness Products — authors: U.S. Department of Defense Operation Supplement Safety (OPSS) — citation: opss.org article, retrieved 30 November 2026 — description: Describes BPC-157 as an unapproved drug and a prohibited dietary-supplement ingredient for service members. Component-level workplace guidance, not a blend determination. — links: [https://www.opss.org/article/bpc-157-prohibited-peptide-and-unapproved-drug-found-health-and-wellness-products]
 
-1. title: Emerging Use of BPC-157 in Orthopaedic Sports Medicine — authors: Vasireddi et al. — citation: HSS Journal, 2025 — description: Systematic review; literature overwhelmingly preclinical. — links: [https://pmc.ncbi.nlm.nih.gov/articles/PMC12313605/]
-2. title: Regeneration or Risk? Narrative Review of BPC-157 — authors: McGuire et al. — citation: Curr Rev Musculoskelet Med, 2025 — description: Human data extremely limited; investigational framing. — links: [https://pmc.ncbi.nlm.nih.gov/articles/PMC12446177/]
-3. title: Thymosin beta-4 and TB-500 scoping review — authors: McGuire, Hughes, Maak, Cushman — citation: Appl Sci, 2026;16(12):6202 — description: Maps Tβ4/TB-500 healing literature; MSK human interventional gap. — links: [https://www.mdpi.com/2076-3417/16/12/6202]
-4. title: Thymosin β4 actin-sequestering review — authors: Goldstein, Hannappel, Kleinman — citation: Trends Mol Med, 2005 — description: Foundational Tβ4 mechanism review. — links: [https://pubmed.ncbi.nlm.nih.gov/16099219/]
-5. title: FDA bulk substances significant safety risks — authors: U.S. FDA — citation: FDA.gov — description: BPC-157 and TB-500 fragment safety-risk narratives. — links: [https://www.fda.gov/drugs/human-drug-compounding/certain-bulk-drug-substances-use-compounding-may-present-significant-safety-risks]
-6. title: WADA Prohibited List 2026 — authors: WADA — citation: WADA PDF — description: S0 BPC-157; S2.3 thymosin-β4/TB-500. — links: [https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf]
-7. title: OPSS BPC-157 advisory — authors: DoD OPSS — citation: opss.org — description: Unapproved drug; prohibited for service members. — links: [https://www.opss.org/article/bpc-157-prohibited-peptide-and-unapproved-drug-found-health-and-wellness-products]
-8. title: Peptidemap BPC-157 vs TB-500 compare — authors: Peptidemap — citation: live compare page — description: Vendor comparison tooling (not a primary evidence source). — links: [https://peptidemap.com/compare/BPC-157-TB-500]
+## Related compares and component pages
 
-### relatedPages
+Use live URL casing. Shop and compare links on the article are controller-generated; do not paste prices into the body.
 
-- compare: url https://peptidemap.com/compare/BPC-157-TB-500 — anchor: BPC-157 / TB-500 vendor price comparison
-- shop: url https://peptidemap.com/products?category=BPC-157-TB-500 — anchor: Catalog listings (research products)
+- [BPC-157](https://peptidemap.com/encyclopedia/BPC-157)
+- [TB-500](https://peptidemap.com/encyclopedia/TB-500)
+- [BPC-157 / TB-500 vendor compare](https://peptidemap.com/compare/bpc-157-tb-500)
+- [BPC-157 vs TB-500](https://peptidemap.com/compare/bpc-157-vs-tb-500)
+- [BPC-157 vs TB-500 evidence blog](https://peptidemap.com/blog/bpc-157-vs-tb-500-evidence)
+
+## Catalog links (controller-generated)
+
+Do not hard-code product cards, prices, or vendor names in the article body. The live empty shell already has `relatedPages` for compare and shop, and the category is active with listings (`vendorCount` 55 on 30 November 2026). The same controls should keep rendering after the post is filled:
+
+- Compare listings: `https://peptidemap.com/compare/bpc-157-tb-500` (200; uppercase `/compare/BPC-157-TB-500` 301s here)
+- Product category: `https://peptidemap.com/product/BPC-157-TB-500` (200)
+- Shop query: `https://peptidemap.com/products?category=BPC-157-TB-500`
+
+Implementation should not strip these when the education post is filled.
+
+## Field: FAQs
+
+**What is BPC-157 / TB-500?**
+BPC-157 / TB-500 is a marketplace name, not a single molecule. On Peptidemap it names two peptides: BPC-157 and TB-500. Confirm what a given lot contains on that lot’s certificate of analysis.
+
+**Is TB-500 the same as thymosin β4?**
+No. In FDA’s July 2026 briefing document, TB-500 (free base) is the acetylated thymosin β4 fragment spanning residues 17–23 (Ac-LKKTETQ). FDA also states that TB-500 and thymosin β4 are not the same substance.
+
+**Has the BPC-157 / TB-500 combination been studied in people?**
+No published human trial of the combination was identified. A 2026 rat tendon-repair study tested the two named peptides together; animal findings are not evidence for use in people. Research on the individual peptides is not evidence for the combination.
+
+**Is the blend an FDA-approved drug?**
+No. BPC-157 / TB-500 is not an FDA-approved drug, and no approved combination product under this name was identified. Each named peptide has its own regulatory status.
+
+**Why are formula, CAS, and sequence blank on this page?**
+The blend is a mixture, not a single substance. Those identifiers describe individual peptides and belong on the BPC-157 and TB-500 pages.
+
+**Does WADA prohibit these peptides?**
+The 2026 Prohibited List names BPC-157 under S0 and thymosin-β4 and its derivatives, for example TB-500, under S2.3, at all times. Those are sport rules for covered athletes, not an FDA approval decision.
