@@ -1,106 +1,80 @@
 # SEO Meta Package — KLOW (blend)
 
-**Site:** https://peptidemap.com  
-**Draft body:** `/workspace/drafts/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv.md`  
-**Live URL:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`  
-**Page type:** blend  
-**Status:** draft meta only — do not publish or edit live site  
-**Prepared:** 2026-09-30 (Asia/Bangkok)
-**Light refresh (2026-09-30):** Wired featured/OG image from draft frontmatter; title/meta/H1 re-checked against revised body — **no title/meta/H1 change required** (still accurate). `/guides` + beginner/legality guides now **200**.
-  
-**Intent:** four-component marketplace blend literacy; GLOW+KPV distinction; no combination-trial claims
+**Site:** https://peptidemap.com
+**Live URL:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`
+**Page type:** blend
+**Status:** Content QA pass, 30 November 2026
+**Prepared:** 2026-11-30 (Asia/Bangkok)
+
+**Intent:** four-component marketplace blend literacy. KLOW is GLOW (GHK-Cu, BPC-157, and TB-500) plus KPV, not more GHK-Cu.
 
 ---
 ## 1. Recommended slug
 
 **Confirm:** `/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`
 
-**Why:** Matches live URL encoding composition; longer but already indexed—do not shorten without redirect plan.
-
-**Live check (2026-09-30):** **200** thin stub `What is KLOW…` / comprehensive-guide meta.
-
 **Canonical:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`
+
+The short path `/encyclopedia/klow` already redirects to this slug. Do not rename the stored category slug.
 
 ---
 ## 2. SEO title (~60 chars)
 
-**Recommended:** `What is KLOW Blend? GHK-Cu, BPC-157, TB-500 & KPV`  
-**Character count:** 49
-
-**Why:** Answers what-is + lists four components within ~60 chars; distinct from GLOW.
-**Runner-ups:**
-1. `KLOW Peptide Blend: Four-Component Marketplace Stack` — **52 chars** — blend literacy without listing all names
-2. `KLOW vs GLOW: Peptide Blend Names Explained` — **43 chars** — disambiguation runner if needed
+**Recommended:** `What is KLOW? GLOW Plus KPV, Not More GHK`
+**Character count:** 41
 
 ---
 ## 3. Meta description (~155 chars)
 
-**Recommended:** `KLOW is a four-component marketplace blend (GHK-Cu, BPC-157, TB-500, KPV)—not one molecule. No human combination trial identified; confirm COAs.`  
-**Character count:** 144
-
-**Why:** Composition + evidence limit + COA; no dosing/prices; separates from GLOW.
-
-**Runner-up (122):** `Educational KLOW overview: how Peptidemap defines the quartet vs GLOW’s trio, and why component papers aren’t blend proof.`
+**Recommended:** `KLOW is a marketplace name for GLOW (GHK-Cu, BPC-157, and TB-500) plus KPV, not more GHK-Cu. No clinical trial of the combination was identified.`
+**Character count:** 145
 
 ---
 ## 4. H1
 
-**Keep; subtitle must list four components:** `KLOW`
-
-**Why:** Searchable marketplace name; slug carries composition detail.
+**Recommended:** `KLOW`
+Subtitle GLOW (GHK-Cu, BPC-157, and TB-500) plus KPV
 
 ---
 ## 5. Open Graph + Twitter
 
-**og:type:** `article`  
-**og:url / twitter:url:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`  
-**og:site_name:** `Peptidemap`  
-**og:image / twitter:image (CMS wiring):**  
-- Draft/frontmatter asset: `/workspace/drafts/encyclopedia/images/klow-featured.png`  
-- Upload/rel path for CMS: `images/klow-featured.png`  
-- **Do not invent** a live public CDN URL until uploaded; temporary fallback if CMS requires absolute URL pre-upload: `https://peptidemap.com/images/og-default-v7.png`
-**OG/Twitter title:** `What is KLOW Blend? GHK-Cu, BPC-157, TB-500 & KPV` (49)
+**og:type:** `article`
+**og:url / twitter:url:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`
+**og:site_name:** `Peptidemap`
+**og:image / twitter:image:** `/images/encyclopedia/klow-featured.png` (existing file; do not invent)
 
-**OG/Twitter description:** `KLOW adds KPV to a GLOW-like trio. Marketplace name only—verify lot COAs; no quartet clinical trials identified.`  
-**Character count:** 112
+**OG/Twitter title:** `What is KLOW? GLOW Plus KPV, Not More GHK`
 
-**Twitter card:** `summary_large_image` (reuse OG).
+**OG/Twitter description:** `KLOW is a marketplace name for GLOW (GHK-Cu, BPC-157, and TB-500) plus KPV, not more GHK-Cu. No clinical trial of the combination was identified.`
+**Character count:** 145
+
+**Twitter card:** `summary_large_image`
 
 ---
 ## 6. Keywords
-**Primary:**
-- KLOW peptide
-- KLOW blend
-- GHK-Cu BPC-157 TB-500 KPV
 
-**Secondary:**
-- KLOW vs GLOW
-- KPV blend
-- four peptide stack
-
-**Avoid in meta:** dosing, prices, invented efficacy stats, absolute legal verdicts.
+No keyword list in the QA-passed text. Do not invent aliases.
 
 ---
-## 7. Internal link suggestions (verified 2026-09-30)
+## 7. Internal link suggestions
 
-| Path | Status | Role |
-| --- | --- | --- |
-| `/encyclopedia/glow` | **200** | Trio without KPV |
-| `/encyclopedia/kpv` | **200** | Added component |
-| `/encyclopedia/GHK-Cu` | **200** | Component |
-| `/encyclopedia/BPC-157` | **200** | Component |
-| `/encyclopedia/TB-500` | **200** | Component |
-| `/encyclopedia/BPC-157-TB-500` | **200** | Related |
-| `/encyclopedia` | **200** | Hub |
-| `/testing-labs` | **200** | COA |
+Live URL casing only. Do not link `/encyclopedia/ghk-cu-kpv` while that category is inactive.
 
-Also useful hubs: `/encyclopedia`, `/compare`, `/testing-labs`, `/vendors` (all **200**).
+- `/encyclopedia/glow`
+- `/encyclopedia/GHK-Cu`
+- `/encyclopedia/BPC-157`
+- `/encyclopedia/TB-500`
+- `/encyclopedia/kpv`
+- `/compare/glow-vs-klow-blend-ghk-cu-bpc-157-tb-500-kpv`
+- `/compare/ghk-cu-vs-klow-blend-ghk-cu-bpc-157-tb-500-kpv`
+
+Shop and compare links for the category stay controller-generated when the category has listings.
 
 ---
-## 8. JSON-LD (FAQPage + Article)
+## 8. JSON-LD (FAQPage)
 
-Claims mirror draft FAQs only. No dosing/prices/invented stats.
-### FAQPage
+Visible FAQs and this FAQPage block are the same six pairs. The controller builds FAQPage schema from `education_posts.faqs`.
+
 ```json
 {
   "@context": "https://schema.org",
@@ -109,131 +83,64 @@ Claims mirror draft FAQs only. No dosing/prices/invented stats.
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What does KLOW contain?",
+      "name": "What is KLOW?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Typically GHK-Cu, BPC-157, TB-500, and KPV—confirm COA."
+        "text": "KLOW is a marketplace name, not a single molecule. On Peptidemap it names four peptides: GHK-Cu, BPC-157, TB-500, and KPV. Confirm what a given lot contains on that lot’s certificate of analysis."
       }
     },
     {
       "@type": "Question",
-      "name": "Is it clinically proven?",
+      "name": "Is KLOW the same as GLOW?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No combination human trial identified."
+        "text": "No. GLOW names three components: GHK-Cu, BPC-157, and TB-500. KLOW is that grouping plus KPV."
       }
     },
     {
       "@type": "Question",
-      "name": "Relation to GLOW?",
+      "name": "Does KLOW mean more GHK-Cu?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "GLOW is usually the trio; KLOW adds KPV."
+        "text": "No. The added name is KPV, not additional GHK-Cu. KLOW is not a stronger form of GHK-Cu."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Has the KLOW combination been studied in people?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No published clinical trial of the four-peptide combination was identified. Research on the individual peptides is not evidence for the combination."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does TB-500 mean in a KLOW listing?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In FDA’s July 2026 briefing document, TB-500 (free base) is described as the acetylated thymosin β4 fragment spanning residues 17–23 (Ac-LKKTETQ). FDA also states that TB-500 and thymosin β4 are not the same substance."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is KPV in this blend?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "KPV is the tripeptide lysine–proline–valine, residues 11–13 of α-melanocyte-stimulating hormone. When this component is named, its CAS Registry Number is 67727-97-3. That number identifies KPV, not the KLOW blend."
       }
     }
   ]
 }
 ```
-### Article
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "@id": "https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv#article",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv"
-  },
-  "headline": "KLOW",
-  "name": "What is KLOW Blend? GHK-Cu, BPC-157, TB-500 & KPV",
-  "description": "KLOW is a four-component marketplace blend (GHK-Cu, BPC-157, TB-500, KPV)—not one molecule. No human combination trial identified; confirm COAs.",
-  "url": "https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv",
-  "isPartOf": {
-    "@type": "WebSite",
-    "name": "Peptidemap",
-    "url": "https://peptidemap.com"
-  },
-  "author": {
-    "@type": "Organization",
-    "name": "Peptidemap",
-    "url": "https://peptidemap.com"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Peptidemap",
-    "url": "https://peptidemap.com",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://peptidemap.com/images/logo.png"
-    }
-  },
-  "image": [
-    "https://peptidemap.com/images/og-default-v7.png"
-  ],
-  "datePublished": "2026-09-30",
-  "dateModified": "2026-09-30",
-  "inLanguage": "en-US",
-  "keywords": [
-    "KLOW",
-    "marketplace blend",
-    "KPV",
-    "GHK-Cu",
-    "BPC-157",
-    "TB-500"
-  ],
-  "about": [
-    {
-      "@type": "Thing",
-      "name": "KLOW"
-    },
-    {
-      "@type": "Thing",
-      "name": "KPV"
-    },
-    {
-      "@type": "Thing",
-      "name": "GHK-Cu"
-    },
-    {
-      "@type": "Thing",
-      "name": "BPC-157"
-    },
-    {
-      "@type": "Thing",
-      "name": "TB-500"
-    }
-  ]
-}
-```
-Optional BreadcrumbList: Home → Encyclopedia → this name.
-
-**Schema image note:** Swap Article `image` from site default to published absolute URL for `images/klow-featured.png` at go-live.
 
 ---
 ## 9. Cite-us awareness
 
 **Suggested cite title:** *KLOW*
 **Cite URL:** `https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv`
-**APA (suggested):**
-Peptidemap. (2026). *KLOW*. Peptidemap Encyclopedia. https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv
-**Chicago (suggested):**
-Peptidemap. "KLOW." *Peptidemap Encyclopedia*. 2026. https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv.
 
-**Snippet accuracy:** APA/Chicago title is *KLOW*, but access URL must remain the long composition slug. Do not invent a short `/encyclopedia/klow` without confirming redirects.
+**APA (suggested):** Peptidemap. (2026). *KLOW*. Peptidemap Encyclopedia. https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv
 
-**Access note:** Educational research overview; not a clinical guideline. Verify primary sources before scholarly citation.
+**Chicago (suggested):** Peptidemap. “KLOW.” *Peptidemap Encyclopedia*. 2026. https://peptidemap.com/encyclopedia/klow-blend-ghk-cu-bpc-157-tb-500-kpv.
 
----
-## 10. Notes for Page Author
-
-1. CMS flag from draft: miscategorized singles under KLOW category—cleanup before linking aggressively from catalog.
-2. Open with four-component definition + GLOW contrast.
-
----
-## 11. Publish blockers / Grok Bot flags
-
-- Live page **200** but thin meta (`Comprehensive guide to … peptides.`).
-- Editor CMS miscategorization risk (KPV-only items under KLOW) — Grok Bot/CMS cleanup.
-- Long slug UX; keep unless redirect strategy exists.
-
-**Shared:** No live-site edits performed by Meta Optimizer; CMS paste only after Colin approval.
+**Access note:** Educational research overview; not a clinical guideline. Verify primary sources before citing for scholarly work.
