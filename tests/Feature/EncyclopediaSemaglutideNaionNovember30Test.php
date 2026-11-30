@@ -49,6 +49,7 @@ class EncyclopediaSemaglutideNaionNovember30Test extends TestCase
         $this->assertSame([
             '2026_11_30_110000_encyclopedia_semaglutide_naion_november_30.php',
             '2026_11_30_160000_create_ghk_cu_kpv_encyclopedia_entry.php',
+            '2026_11_30_200000_guides_freshness_november_30.php',
             '2026_11_30_210000_blog_retatrutide_cost_refresh_november_30.php',
         ], $files);
         foreach (['2026_11_30_100000', '2026_11_30_150000'] as $reserved) {
