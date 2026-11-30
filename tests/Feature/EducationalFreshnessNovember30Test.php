@@ -31,7 +31,7 @@ class EducationalFreshnessNovember30Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [8820, '39 Min Read'],
+        self::LEGALITY => [8818, '39 Min Read'],
         self::COMPOUNDED => [3701, '17 Min Read'],
     ];
 
@@ -333,7 +333,7 @@ class EducationalFreshnessNovember30Test extends TestCase
             // Venue-only default: firms named in the recall, Anvisa, CBC and
             // supplier sources are described, not named, and never linked.
             'Greenwich', 'Clove Rx', 'Tomball', 'greenwichrx', 'Sedgwick', 'Medisca', 'medisca.com',
-            'Ayus', 'Not Peptides', 'notpeptides', 'Sage & Summit', 'Canada Biogenix',
+            'Ayus', 'TZ Gold', 'Not Peptides', 'notpeptides', 'Sage & Summit', 'Canada Biogenix',
             'fda.gov/safety/recalls',
             // Secondary sources kept out of the copy.
             'peptidebureau', 'peptidepolicywatch', 'peptidenewsdigest', 'aminowire', 'scriptsafe', 'vialaudit',
