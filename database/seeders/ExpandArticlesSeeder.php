@@ -79,13 +79,54 @@ class ExpandArticlesSeeder extends Seeder
                     ],
                 ]),
                 'conclusion' => 'Semaglutide represents a landmark achievement in peptide therapeutics and one of the most significant pharmacological developments of the 2020s. Its journey from incretin biology to a multi-indication therapeutic spanning diabetes, obesity, cardiovascular protection, and potentially MASH and Alzheimer\'s disease illustrates the broad physiological relevance of the GLP-1 signaling pathway. The clinical evidence base is exceptionally robust — with major outcomes trials (SUSTAIN-6, SELECT, PIONEER-6) demonstrating not only metabolic efficacy but meaningful cardiovascular risk reduction. The development of an oral peptide formulation (Rybelsus) overcame a longstanding pharmaceutical challenge and expanded patient access. However, important questions remain regarding long-term safety beyond 2-3 years, optimal treatment duration, weight regain after discontinuation, and equitable access given cost barriers. Research-grade semaglutide continues to serve as a reference compound for studying GLP-1 receptor pharmacology, incretin biology, and the intersection of metabolic and cardiovascular disease. As the therapeutic landscape evolves with dual and triple agonists (tirzepatide, retatrutide), semaglutide provides the benchmark against which new GLP-1-based therapies are measured.',
-                'references' => json_encode([
+                'regulatory_subsections' => [
+                    [
+                        'title' => 'FDA Status',
+                        'entries' => [
+                            ['type' => 'content', 'value' => 'This compound has FDA-approved branded formulations for specific indications. Research-grade versions available through peptide vendors are not equivalent to pharmaceutical products and are designated for research use only.'],
+                        ],
+                    ],
+                    [
+                        'title' => 'NAION safety reviews (Health Canada, 25 November 2026; EMA)',
+                        'entries' => [
+                            ['type' => 'content', 'value' => 'On 25 November 2026, Health Canada warned of a very rare but serious risk of vision loss with semaglutide drugs after a safety review found a possible link between prescription semaglutide drugs and the risk of non-arteritic anterior ischemic optic neuropathy (NAION), an eye condition that causes sudden painless vision loss or vision changes due to reduced blood flow to the optic nerve; Health Canada states that the risk of developing NAION with semaglutide is very rare (public advisory RA-83010). Separately, the European Medicines Agency\'s Pharmacovigilance Risk Assessment Committee concluded on 6 June 2025 that NAION is a very rare side effect of semaglutide medicines. The current EU product information for those medicines, checked on 30 November 2026, states that data from epidemiological studies indicates an increased risk for NAION during treatment with semaglutide.'],
+                        ],
+                    ],
+                ],
+                'references' => [
                     ['title' => 'New England Journal of Medicine (2021) — STEP-1', 'authors' => 'Wilding JPH et al.', 'links' => []],
                     ['title' => 'New England Journal of Medicine (2016) — SUSTAIN-6', 'authors' => 'Marso SP et al.', 'links' => []],
                     ['title' => 'New England Journal of Medicine (2023) — SELECT', 'authors' => 'Lincoff AM et al.', 'links' => []],
                     ['title' => 'The Lancet (2019) — PIONEER-6', 'authors' => 'Husain M et al.', 'links' => []],
                     ['title' => 'Diabetes Care (2020)', 'authors' => 'Pratley RE et al.', 'links' => []],
-                ]),
+                    [
+                        'title' => 'Orforglipron vs oral semaglutide tablets: educational comparison',
+                        'authors' => 'PeptideMap',
+                        'citation' => 'PeptideMap educational compare page, 22 October 2026.',
+                        'description' => 'Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison.',
+                        'links' => [
+                            ['url' => 'https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide', 'label' => 'PeptideMap'],
+                        ],
+                    ],
+                    [
+                        'title' => 'Health Canada warns of very rare but serious risk of vision loss with semaglutide drugs',
+                        'authors' => 'Health Canada',
+                        'citation' => 'Health Canada public advisory RA-83010, 25 November 2026.',
+                        'description' => 'Safety review found a possible link between prescription semaglutide drugs and NAION; Health Canada describes the risk as very rare.',
+                        'links' => [
+                            ['url' => 'https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-very-rare-serious-risk-vision-loss-semaglutide-drugs', 'label' => 'Health Canada'],
+                        ],
+                    ],
+                    [
+                        'title' => 'PRAC concludes eye condition NAION is a very rare side effect of semaglutide medicines Ozempic, Rybelsus and Wegovy',
+                        'authors' => 'European Medicines Agency',
+                        'citation' => 'EMA Pharmacovigilance Risk Assessment Committee, 6 June 2025 (news announcement revised 13 June 2025).',
+                        'description' => 'PRAC concluded that NAION is a very rare side effect of semaglutide. Current EU product information, checked 30 November 2026, carries corresponding section 4.4 wording.',
+                        'links' => [
+                            ['url' => 'https://www.ema.europa.eu/en/news/prac-concludes-eye-condition-naion-very-rare-side-effect-semaglutide-medicines-ozempic-rybelsus-wegovy', 'label' => 'European Medicines Agency'],
+                        ],
+                    ],
+                ],
             ],
 
             'tirzepatide' => [
