@@ -80,18 +80,28 @@
             </div>
 
             <!-- Live preview on the kind of background it is made for, so
-                 vendors see what it'll look like on their site. -->
+                 vendors see what it'll look like on their site. Clicking
+                 it opens the listing like the embed does (no UTM, so our
+                 own page doesn't count as badge traffic). -->
             <div
               class="mb-5 p-6 rounded-[10px] border flex items-center justify-center"
               :class="v.dark ? 'bg-[#020617] border-[#1E293B]' : 'bg-[color:var(--color-bg)] border-[color:var(--color-hairline)]'"
             >
-              <img
-                :src="`/badge/${brand.slug}.svg?${v.query}`"
-                :alt="`${brand.name} badge, ${v.label}`"
-                :width="v.width"
-                :height="v.height"
-                loading="lazy"
-              />
+              <a
+                :href="brand.brand_url"
+                target="_blank"
+                rel="noopener"
+                title="Opens your Peptidemap listing in a new tab"
+                class="ui-focus inline-flex rounded-[12px] transition-transform duration-150 hover:-translate-y-0.5"
+              >
+                <img
+                  :src="`/badge/${brand.slug}.svg?${v.query}`"
+                  :alt="`${brand.name} badge, ${v.label}`"
+                  :width="v.width"
+                  :height="v.height"
+                  loading="lazy"
+                />
+              </a>
             </div>
 
             <label class="block text-[11px] uppercase tracking-wider font-semibold text-[color:var(--color-ink-subtle)] mb-2">
