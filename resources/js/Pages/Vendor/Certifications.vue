@@ -9,6 +9,9 @@
         </p>
       </div>
 
+      <!-- Shown here because this page uses the public layout, which has no flash notice. -->
+      <p v-if="$page.props.flash?.success" role="status" class="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[13px] text-emerald-900">{{ $page.props.flash.success }}</p>
+
       <div v-for="[type, label] in Object.entries(availableTypes)" :key="type" class="bg-white border border-slate-200 rounded-lg p-5">
         <div class="flex items-baseline justify-between gap-3 flex-wrap">
           <h2 class="text-lg font-semibold text-slate-900">{{ label }}</h2>

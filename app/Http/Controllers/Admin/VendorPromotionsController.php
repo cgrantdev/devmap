@@ -26,7 +26,7 @@ class VendorPromotionsController extends Controller
         $validated['brand_id'] = $brand->id;
         VendorPromotion::create($validated);
 
-        return back()->with('flash_success', 'Promotion created.');
+        return back()->with('success', 'Promotion created.');
     }
 
     public function update(Request $request, int $brandId, int $id)
@@ -47,7 +47,7 @@ class VendorPromotionsController extends Controller
         }
         $promo->save();
 
-        return back()->with('flash_success', 'Promotion updated.');
+        return back()->with('success', 'Promotion updated.');
     }
 
     public function destroy(int $brandId, int $id)
@@ -56,7 +56,7 @@ class VendorPromotionsController extends Controller
         $promo = VendorPromotion::where('brand_id', $brand->id)->findOrFail($id);
         $promo->delete();
 
-        return back()->with('flash_success', 'Promotion removed.');
+        return back()->with('success', 'Promotion removed.');
     }
 
     /**

@@ -29,7 +29,7 @@ class VendorCoasController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('flash_success', 'COA added.');
+        return back()->with('success', 'COA added.');
     }
 
     public function destroy(int $brandId, int $id)
@@ -40,6 +40,6 @@ class VendorCoasController extends Controller
         Storage::disk('public')->delete($coa->storedPaths());
         $coa->delete();
 
-        return back()->with('flash_success', 'COA removed.');
+        return back()->with('success', 'COA removed.');
     }
 }

@@ -109,7 +109,7 @@ class AffiliatesController extends Controller
 
         $brand = Brand::findOrFail($brandId);
         $vs = $brand->vendorSetting;
-        if (!$vs) return back()->with('flash_error', 'No vendorSetting row on this brand.');
+        if (!$vs) return back()->with('error', 'No vendorSetting row on this brand.');
 
         $vs->affiliate_platform = $validated['affiliate_platform'];
         // Credentials shape is per-platform; we store the raw token
@@ -122,7 +122,7 @@ class AffiliatesController extends Controller
         }
         $vs->save();
 
-        return back()->with('flash_success', "Affiliate config saved for {$brand->name}.");
+        return back()->with('success', "Affiliate config saved for {$brand->name}.");
     }
 
     /**
@@ -135,12 +135,12 @@ class AffiliatesController extends Controller
         $brand = Brand::findOrFail($brandId);
         $vs = $brand->vendorSetting;
         if (!$vs || !$vs->affiliate_platform) {
-            return back()->with('flash_error', 'No affiliate platform configured.');
+            return back()->with('error', 'No affiliate platform configured.');
         }
 
         $creds = $vs->affiliate_credentials ?? [];
         $token = is_array($creds) ? ($creds['token'] ?? null) : null;
-        if (!$token) return back()->with('flash_error', 'No credentials saved for this vendor.');
+        if (!$token) return back()->with('error', 'No credentials saved for this vendor.');
 
         $stats = null;
         if ($vs->affiliate_platform === 'goaffpro') {
@@ -149,13 +149,13 @@ class AffiliatesController extends Controller
         // Other platforms would branch here as clients are added.
 
         if (!$stats) {
-            return back()->with('flash_error', "Sync failed for {$brand->name} — check the token or platform status.");
+            return back()->with('error', "Sync failed for {$brand->name} — check the token or platform status.");
         }
 
         $vs->affiliate_stats_json = $stats;
         $vs->affiliate_stats_updated_at = now();
         $vs->save();
 
-        return back()->with('flash_success', "Synced {$brand->name}: {$stats['orders_total']} orders / \${$stats['commission_earned']} earned.");
+        return back()->with('success', "Synced {$brand->name}: {$stats['orders_total']} orders / \${$stats['commission_earned']} earned.");
     }
 }

@@ -14,7 +14,6 @@
         </p>
       </div>
 
-      <p v-if="flash.success" class="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[13px] text-emerald-900">{{ flash.success }}</p>
       <p v-if="pageErrors.form" class="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-[13px] text-amber-900">{{ pageErrors.form }}</p>
 
       <p v-if="!ready" class="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-[13px] text-amber-900">
@@ -229,7 +228,6 @@ const props = defineProps({
 })
 
 const page = usePage()
-const flash = computed(() => page.props.flash || {})
 const pageErrors = computed(() => page.props.errors || {})
 
 const STATE_LABELS = {

@@ -60,12 +60,40 @@
         </div>
       </main>
     </div>
+
+    <!-- Flash notice for back()->with('success' | 'error', ...). Fixed in the
+         corner because most vendor forms keep their scroll position, so a
+         message at the top of the page would often be off screen. Pages
+         using this layout don't render flash messages themselves. -->
+    <div aria-live="polite" class="pointer-events-none fixed top-4 left-4 right-4 sm:left-auto sm:w-[360px] z-[70]">
+      <Transition
+        enter-from-class="opacity-0 -translate-y-1"
+        enter-active-class="transition duration-200 ease-out"
+        leave-to-class="opacity-0"
+        leave-active-class="transition duration-150 ease-in"
+      >
+        <div
+          v-if="notice"
+          :class="[
+            'pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-lg border shadow-lg text-[13px] leading-snug',
+            notice.error ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          ]"
+        >
+          <svg v-if="notice.error" class="w-4 h-4 mt-px flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <svg v-else class="w-4 h-4 mt-px flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span class="flex-1 min-w-0 break-words">{{ notice.text }}</span>
+          <button type="button" @click="notice = null" class="flex-shrink-0 -mr-1 opacity-60 hover:opacity-100 transition-opacity" aria-label="Dismiss">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </Transition>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { useForm, usePage, Link } from '@inertiajs/vue3'
-import { h } from 'vue'
+import { h, ref, watch, onBeforeUnmount } from 'vue'
 
 const form = useForm({
   _token: usePage().props.csrf_token
@@ -86,6 +114,21 @@ function exitDemo() {
     }
   })
 }
+
+// Every response brings a new flash object, so the same message sent twice
+// still shows twice. immediate covers redirects that land on another page
+// (ProductEdit -> Products), which mount a new copy of this layout.
+const page = usePage()
+const notice = ref(null)
+let noticeTimer = null
+watch(() => page.props.flash, (flash) => {
+  clearTimeout(noticeTimer)
+  const text = flash?.error || flash?.success
+  notice.value = text ? { error: !!flash.error, text } : null
+  // Success fades after 6s; an error stays until dismissed or the next visit.
+  if (text && !flash.error) noticeTimer = setTimeout(() => { notice.value = null }, 6000)
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(noticeTimer))
 
 // Inline NavItem component
 const NavItem = {

@@ -134,13 +134,13 @@ class SeoDashboardController extends Controller
         } else {
             SeoPage::create($data);
         }
-        return back()->with('flash_success', 'SEO page saved.');
+        return back()->with('success', 'SEO page saved.');
     }
 
     public function deletePage(SeoPage $seoPage): RedirectResponse
     {
         $seoPage->delete();
-        return back()->with('flash_success', 'SEO page removed.');
+        return back()->with('success', 'SEO page removed.');
     }
 
     public function playbook(): Response

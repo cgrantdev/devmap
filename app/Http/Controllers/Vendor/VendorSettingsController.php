@@ -74,6 +74,6 @@ class VendorSettingsController extends Controller
         
         $settings->save();
 
-        return redirect()->back()->with('message', 'Settings updated successfully!');
+        return redirect()->back()->with('success', 'Settings updated successfully!');
     }
 } 

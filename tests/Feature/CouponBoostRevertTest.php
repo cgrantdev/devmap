@@ -158,7 +158,7 @@ class CouponBoostRevertTest extends TestCase
 
         $this->actingAs($this->admin())
             ->delete('/admin/vendors/'.$vs->brand_id.'/coupon-boost')
-            ->assertSessionHas('flash_success', 'Scheduled boost cancelled.');
+            ->assertSessionHas('success', 'Scheduled boost cancelled.');
 
         $vs = $vs->fresh();
         $this->assertNull($vs->coupon_boost_expires_at);
@@ -179,7 +179,7 @@ class CouponBoostRevertTest extends TestCase
 
         $this->actingAs($this->admin())
             ->delete('/admin/vendors/'.$vs->brand_id.'/coupon-boost')
-            ->assertSessionHas('flash_success');
+            ->assertSessionHas('success');
 
         $vs = $vs->fresh();
         $this->assertNull($vs->coupon_code);

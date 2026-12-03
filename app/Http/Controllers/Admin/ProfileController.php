@@ -39,7 +39,7 @@ class ProfileController extends Controller
             'email' => 'required|email|max:191|unique:users,email,' . $u->id,
         ]);
         $u->fill($data)->save();
-        return back()->with('flash_success', 'Profile updated.');
+        return back()->with('success', 'Profile updated.');
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -55,6 +55,6 @@ class ProfileController extends Controller
         }
 
         $u->forceFill(['password' => Hash::make($data['password'])])->save();
-        return back()->with('flash_success', 'Password changed.');
+        return back()->with('success', 'Password changed.');
     }
 }

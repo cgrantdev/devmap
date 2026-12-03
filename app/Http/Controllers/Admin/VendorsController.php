@@ -1801,7 +1801,7 @@ class VendorsController extends Controller
         ]);
         $settings = $brand->vendorSetting;
         if (!$settings) {
-            return back()->with('flash_error', 'This vendor has no settings row.');
+            return back()->with('error', 'This vendor has no settings row.');
         }
 
         // Colin/Julia Sep 22 — admin datetime-local inputs are parsed
@@ -1832,7 +1832,7 @@ class VendorsController extends Controller
         $msg = $startsAt && $startsAt > now()
             ? 'Coupon boost scheduled — activates at ' . $validated['starts_at']
             : 'Coupon boost active — auto-reverts at ' . $validated['expires_at'];
-        return back()->with('flash_success', $msg);
+        return back()->with('success', $msg);
     }
 
     /**
@@ -1862,7 +1862,7 @@ class VendorsController extends Controller
             $claim->verified_at = now();
             $claim->verified_by_user_id = $request->user()?->id;
             $claim->save();
-            return back()->with('flash_success', "Granted {$claim->label()} for {$brand->name}.");
+            return back()->with('success', "Granted {$claim->label()} for {$brand->name}.");
         }
 
         // Revoking. Delete the claim outright — vendor can re-submit
@@ -1870,7 +1870,7 @@ class VendorsController extends Controller
         if ($claim->exists) {
             $claim->delete();
         }
-        return back()->with('flash_success', "Revoked {$validated['type']} for {$brand->name}.");
+        return back()->with('success', "Revoked {$validated['type']} for {$brand->name}.");
     }
 
     /**
@@ -1883,13 +1883,13 @@ class VendorsController extends Controller
         $brand = Brand::findOrFail($id);
         $settings = $brand->vendorSetting;
         if (!$settings || !$settings->couponBoostInFlight()) {
-            return back()->with('flash_error', 'No boost to cancel.');
+            return back()->with('error', 'No boost to cancel.');
         }
         $wasScheduled = $settings->couponBoostScheduled();
         $settings->endCouponBoost();
         $settings->save();
 
-        return back()->with('flash_success', $wasScheduled
+        return back()->with('success', $wasScheduled
             ? 'Scheduled boost cancelled.'
             : 'Coupon boost cancelled. The vendor\'s own coupon is back.');
     }

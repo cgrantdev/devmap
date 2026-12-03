@@ -86,7 +86,7 @@ class CertificationsController extends Controller
         // was noisy without adding signal. Approvals still post
         // (real moment, worth marking) — see Admin\CertificationsController.
 
-        return back()->with('flash_success', 'Submitted for review — we\'ll email you once it\'s approved.');
+        return back()->with('success', 'Submitted for review — we\'ll email you once it\'s approved.');
     }
 
     private function brandForUser(Request $request): ?Brand

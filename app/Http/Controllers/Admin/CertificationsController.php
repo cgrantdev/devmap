@@ -74,7 +74,7 @@ class CertificationsController extends Controller
 
         $this->announceApproval($c);
 
-        return back()->with('flash_success', "Approved — {$c->brand?->name}: {$c->label()}");
+        return back()->with('success', "Approved — {$c->brand?->name}: {$c->label()}");
     }
 
     public function reject(Request $request, int $id)
@@ -86,7 +86,7 @@ class CertificationsController extends Controller
         $c->verified_at = now();
         $c->verified_by_user_id = $request->user()?->id;
         $c->save();
-        return back()->with('flash_success', 'Rejected. Vendor can re-submit with new documentation.');
+        return back()->with('success', 'Rejected. Vendor can re-submit with new documentation.');
     }
 
     /**
