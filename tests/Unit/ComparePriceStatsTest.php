@@ -396,6 +396,22 @@ class ComparePriceStatsTest extends TestCase
         $this->assertStringContainsString('Prices last checked 2 hours ago.', $notes['table']);
     }
 
+    public function test_footnotes_leave_out_the_check_time_when_nothing_was_imported(): void
+    {
+        $stats = ComparePriceStats::fromProducts([
+            $this->row(['id' => 1, 'name' => 'Example — 10mg', 'size_mg' => '10mg', 'effective_price' => 40]),
+            $this->row(['id' => 5918, 'name' => 'GLP-4 Meta 12mg', 'size_mg' => '12mg', 'effective_price' => 99]),
+        ]);
+        $notes = ComparePriceStats::footnotes($stats, null);
+
+        $this->assertSame(
+            'Per-mg figures use USD single-vial listings whose size we could confirm (1 of 2 listings). Multi-vial kits, blends, pens, non-USD listings, and rows without a confirmed vial size are left out of per-mg math but stay in the full table. Listed prices come from vendor catalogs and can change at any time.',
+            $notes['summary']
+        );
+        $this->assertStringEndsWith('1 listing awaiting a category review.', $notes['table']);
+        $this->assertStringNotContainsString('checked', $notes['table']);
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

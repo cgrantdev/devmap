@@ -214,13 +214,17 @@ class ComparePriceStats
     /**
      * Footnote sentences for the summary strip and the per-mg table.
      * Tokens are filled from the stats array. prices_updated_human is the
-     * same "last checked" string the page shows elsewhere.
+     * same "last checked" string the page shows elsewhere; null (no listing
+     * has a price import date) drops the "Prices last checked" sentence.
      *
      * @param  array<string, mixed>  $stats
      * @return array{summary: string, table: string}
      */
-    public static function footnotes(array $stats, string $pricesUpdatedHuman): array
+    public static function footnotes(array $stats, ?string $pricesUpdatedHuman): array
     {
+        $checked = $pricesUpdatedHuman !== null && $pricesUpdatedHuman !== ''
+            ? " Prices last checked {$pricesUpdatedHuman}."
+            : '';
         $reasons = $stats['per_mg']['excluded_reasons'];
         $eligible = (int) $stats['per_mg']['eligible_count'];
         $listings = (int) $stats['listing_count'];
@@ -231,8 +235,8 @@ class ComparePriceStats
         $otherNoun = $other === 1 ? 'listing' : 'listings';
 
         return [
-            'summary' => "Per-mg figures use USD single-vial listings whose size we could confirm ({$eligible} of {$listings} listings). Multi-vial kits, blends, pens, non-USD listings, and rows without a confirmed vial size are left out of per-mg math but stay in the full table. Prices last checked {$pricesUpdatedHuman}. Listed prices come from vendor catalogs and can change at any time.",
-            'table' => "{$eligible} of {$listings} listings are included. Left out of per-mg math: {$reasons['multi_unit_or_blend']} multi-vial or blend listings, {$reasons['non_usd']} non-USD listings, {$unconfirmed} listings without a confirmed vial size, {$reasons['kit_or_other_type']} kits, pens, or other formats, and {$other} {$otherNoun} awaiting a category review. Prices last checked {$pricesUpdatedHuman}.",
+            'summary' => "Per-mg figures use USD single-vial listings whose size we could confirm ({$eligible} of {$listings} listings). Multi-vial kits, blends, pens, non-USD listings, and rows without a confirmed vial size are left out of per-mg math but stay in the full table.{$checked} Listed prices come from vendor catalogs and can change at any time.",
+            'table' => "{$eligible} of {$listings} listings are included. Left out of per-mg math: {$reasons['multi_unit_or_blend']} multi-vial or blend listings, {$reasons['non_usd']} non-USD listings, {$unconfirmed} listings without a confirmed vial size, {$reasons['kit_or_other_type']} kits, pens, or other formats, and {$other} {$otherNoun} awaiting a category review.{$checked}",
         ];
     }
 

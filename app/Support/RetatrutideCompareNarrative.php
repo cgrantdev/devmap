@@ -253,6 +253,9 @@ class RetatrutideCompareNarrative
                 [
                     'q' => 'How current are the retatrutide prices on this page?',
                     'a' => 'Prices come from each vendor\'s catalog. The time they were last checked is shown on this page ({prices_updated_human} when this page was generated). Vendors can change prices, codes, and stock at any time, so the price on the vendor\'s site is the one that applies.',
+                    // While no listing has a price import date the page
+                    // shows no check time, so the answer does not cite one.
+                    'a_undated' => 'Prices come from each vendor\'s catalog. Vendors can change prices, codes, and stock at any time, so the price on the vendor\'s site is the one that applies.',
                 ],
             ],
             'related_reading' => [

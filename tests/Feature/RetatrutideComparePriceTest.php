@@ -55,6 +55,8 @@ class RetatrutideComparePriceTest extends TestCase
             'price' => 40,
             'status' => 'active',
             'hidden' => false,
+            // Imported, so the FAQ quotes a check time.
+            'last_scraped_at' => now()->subHours(2),
         ]);
         Product::create([
             'name' => 'SA-3R',
@@ -103,6 +105,7 @@ class RetatrutideComparePriceTest extends TestCase
 
             $narrative = RetatrutideCompareNarrative::payload()['faqs'];
             $checked = $props['compound']['price_stats']['prices_updated_human'];
+            $this->assertSame('2 hours ago', $checked);
             $tokens = [
                 '{listing_count}' => '3',
                 '{vendor_count}' => '2',

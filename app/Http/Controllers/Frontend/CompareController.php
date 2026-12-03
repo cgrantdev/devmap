@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Brand;
 use App\Models\SeoPage;
+use App\Models\VendorSetting;
 use App\Support\CatalogCrossLinks;
 use App\Support\CompareHubBlurb;
 use App\Support\ComparePageSeo;
@@ -155,7 +156,8 @@ class CompareController extends Controller
         $hub = auth()->check()
             ? $this->buildHub()
             : \Illuminate\Support\Facades\Cache::remember(
-                'compare:hub:v2:'.$filterKey,
+                // v3: prices_updated_iso is the import date (Dec 2026).
+                'compare:hub:v3:'.$filterKey,
                 600,
                 fn () => $this->buildHub()
             );
@@ -214,12 +216,16 @@ class CompareController extends Controller
      * show their cheapest listing instead. After-code prices stay on the
      * compound page.
      *
+     * "Prices checked" is the newest price import among the listed rows
+     * (see categoryPricesUpdated()), null when none was ever imported.
+     *
      * @return array{compounds: list<array<string, mixed>>, vendor_count: int, listing_count: int, prices_updated_iso: string|null}
      */
     private function buildHub(): array
     {
         $rowsByCategory = [];
         $latestByCategory = [];
+        $brandsByCategory = [];
         // Narrow columns: the product table carries long description text
         // that the hub never reads.
         $this->listingQuery()
@@ -237,19 +243,29 @@ class CompareController extends Controller
                 'products.image_url',
                 'products.product_url',
                 'products.last_scraped_at',
-                'products.updated_at',
             ])
-            ->chunkById(1000, function ($chunk) use (&$rowsByCategory, &$latestByCategory) {
+            ->chunkById(1000, function ($chunk) use (&$rowsByCategory, &$latestByCategory, &$brandsByCategory) {
                 foreach ($chunk as $product) {
                     $categoryId = (int) $product->product_category_id;
                     $rowsByCategory[$categoryId][] = $this->listingRow($product);
-                    foreach ([$product->last_scraped_at, $product->updated_at] as $stamp) {
-                        if ($stamp && (! isset($latestByCategory[$categoryId]) || $stamp->gt($latestByCategory[$categoryId]))) {
-                            $latestByCategory[$categoryId] = $stamp;
-                        }
+                    $brandsByCategory[$categoryId][(int) $product->brand_id] = true;
+                    $stamp = $product->last_scraped_at;
+                    if ($stamp && (! isset($latestByCategory[$categoryId]) || $stamp->gt($latestByCategory[$categoryId]))) {
+                        $latestByCategory[$categoryId] = $stamp;
                     }
                 }
             }, 'products.id', 'id');
+
+        // Vendors synced by their own command date their rows by the run.
+        $synced = $this->feedSyncedAt();
+        foreach ($brandsByCategory as $categoryId => $brandIds) {
+            foreach (array_keys($brandIds) as $brandId) {
+                $stamp = $synced[$brandId] ?? null;
+                if ($stamp && (! isset($latestByCategory[$categoryId]) || $stamp->gt($latestByCategory[$categoryId]))) {
+                    $latestByCategory[$categoryId] = $stamp;
+                }
+            }
+        }
 
         $categories = ProductCategory::query()
             ->where('is_active', true)
@@ -631,20 +647,23 @@ class CompareController extends Controller
         $perMgTitle = null;
         $perMgIntro = null;
         $tokens = [];
+        $pricesUpdatedHuman = null;
 
         if ($priceUpgrade) {
+            // No import date means no date anywhere on the page: the
+            // footnotes drop the sentence and the FAQ uses its undated
+            // answer. Never a placeholder like "not yet recorded".
             [$pricesUpdatedIso, $pricesUpdatedHuman] = $this->categoryPricesUpdated($category);
-            $checked = $pricesUpdatedHuman ?: 'not yet recorded';
             $priceStats = ComparePriceStats::fromProducts($documentProducts);
             $priceStats['prices_updated_iso'] = $pricesUpdatedIso;
-            $priceStats['prices_updated_human'] = $checked;
-            $notes = ComparePriceStats::footnotes($priceStats, $checked);
+            $priceStats['prices_updated_human'] = $pricesUpdatedHuman;
+            $notes = ComparePriceStats::footnotes($priceStats, $pricesUpdatedHuman);
             $priceStats['summary_footnote'] = $notes['summary'];
             $priceStats['per_mg']['footer'] = $notes['table'];
             $tokens = [
                 '{listing_count}' => (string) $productCount,
                 '{vendor_count}' => (string) $vendorCount,
-                '{prices_updated_human}' => $checked,
+                '{prices_updated_human}' => (string) $pricesUpdatedHuman,
             ];
             $priceIntro = strtr((string) $research['price_intro'], $tokens);
             $perMgTitle = $research['per_mg_title'] ?? null;
@@ -668,9 +687,12 @@ class CompareController extends Controller
         if ($priceUpgrade) {
             if ($vendorCount > 0) {
                 foreach ($research['faqs'] as $faq) {
+                    $answer = $pricesUpdatedHuman === null && isset($faq['a_undated'])
+                        ? $faq['a_undated']
+                        : $faq['a'];
                     $faqPairs[] = [
                         'q' => strtr($faq['q'], $tokens),
-                        'a' => strtr($faq['a'], $tokens),
+                        'a' => strtr($answer, $tokens),
                     ];
                 }
             }
@@ -944,22 +966,51 @@ class CompareController extends Controller
     }
 
     /**
+     * When the category's prices were last imported, the same rule as the
+     * coupon page's "Prices checked": the newest products.last_scraped_at
+     * (IngestionService and the vendor push API), or the newest
+     * feed_last_synced_at among its vendors (vistara:sync and the other
+     * sync commands write products directly). updated_at is not a price
+     * date: the hourly image mirror and recategorisation migrations save
+     * rows too. Null when no listing was ever imported; the page then
+     * shows no date.
+     *
      * @return array{0: ?string, 1: ?string}
      */
     private function categoryPricesUpdated(ProductCategory $category): array
     {
-        $freshRow = Product::visible()
+        $listings = Product::visible()
             ->where('status', 'active')
-            ->where('product_category_id', $category->id)
-            ->selectRaw('MAX(last_scraped_at) as latest_scraped, MAX(updated_at) as latest_updated')
-            ->first();
-        $latestRaw = collect([$freshRow?->latest_scraped, $freshRow?->latest_updated])
+            ->where('product_category_id', $category->id);
+        $scraped = (clone $listings)->max('last_scraped_at');
+        $synced = VendorSetting::query()
+            ->whereIn('brand_id', (clone $listings)->select('products.brand_id'))
+            ->max('feed_last_synced_at');
+        $latestRaw = collect([$scraped, $synced])
             ->filter(fn ($value) => $value !== null && $value !== '')
             ->sort()
             ->last();
         $latestTs = $latestRaw ? \Carbon\Carbon::parse($latestRaw) : null;
 
         return [$latestTs?->toIso8601String(), $latestTs?->diffForHumans()];
+    }
+
+    /**
+     * Each vendor's last run of its own sync command, by brand id. Those
+     * commands stamp the run on vendor_settings, not on the products.
+     *
+     * @return array<int, \Illuminate\Support\Carbon>
+     */
+    private function feedSyncedAt(): array
+    {
+        $synced = [];
+        foreach (VendorSetting::query()->whereNotNull('feed_last_synced_at')->get(['brand_id', 'feed_last_synced_at']) as $setting) {
+            if ($setting->feed_last_synced_at instanceof \DateTimeInterface) {
+                $synced[(int) $setting->brand_id] = $setting->feed_last_synced_at;
+            }
+        }
+
+        return $synced;
     }
 
     /**
