@@ -24,6 +24,7 @@
         <div v-if="!$page.props.is_seo_agency">
           <div class="px-3 mb-2 text-[10px] uppercase tracking-[0.12em] font-semibold text-white/30">Catalog</div>
           <NavItem href="/admin/applicants" icon="user-plus" label="Applicants" :badge="$page.props.pending_vendors_count" badge-color="red" />
+          <NavItem href="/admin/vendor-submissions" icon="clipboard" label="Vendor submissions" :badge="$page.props.pending_vendor_submissions_count" badge-color="yellow" />
           <NavItem href="/admin/vendors" icon="store" label="Vendors" />
           <NavItem href="/admin/products" icon="package" label="Products" />
           <NavItem href="/admin/categories" icon="folder" label="Categories" />

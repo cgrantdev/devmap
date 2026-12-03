@@ -173,6 +173,10 @@ class HandleInertiaRequests extends Middleware
             'pending_reviews_count' => fn () => $request->user() && $request->user()->canAccessAdmin()
                 ? VendorReview::where('status', 'pending')->count()
                 : 0,
+            // Sales, COAs and locations vendors sent from /vendor/coupon-page.
+            'pending_vendor_submissions_count' => fn () => $request->user() && $request->user()->canAccessAdmin() && ! $request->user()->isSeoAgency()
+                ? \App\Support\VendorSubmissions::pendingCount()
+                : 0,
             // Shared wishlist membership arrays. Frontend heart-icons read
             // these to render active/inactive state without needing every
             // controller to pass in_wishlist_* props. Only fires for logged-in

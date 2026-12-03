@@ -36,7 +36,16 @@ class VendorPromotionsController extends Controller
         $validated = $this->validated($request);
         $validated = $this->normalizeTimestamps($validated);
 
-        $promo->update($validated);
+        $promo->fill($validated);
+        // Julia switching on a sale a vendor submitted is her approval.
+        if ($promo->is_active && \App\Support\VendorSubmissions::ready() && $promo->status !== 'approved') {
+            $promo->forceFill([
+                'status' => 'approved',
+                'reviewed_by_user_id' => $request->user()?->id,
+                'reviewed_at' => now(),
+            ]);
+        }
+        $promo->save();
 
         return back()->with('flash_success', 'Promotion updated.');
     }

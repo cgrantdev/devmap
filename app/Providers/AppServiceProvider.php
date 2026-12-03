@@ -47,6 +47,8 @@ class AppServiceProvider extends ServiceProvider
             \App\Models\VendorSetting::class,
             \App\Models\VendorPromotion::class,
             \App\Models\VendorCertificationClaim::class,
+            // COAs on coupon pages, approved by Julia (Dec 2026).
+            \App\Models\VendorCoa::class,
         ] as $model) {
             $model::saved(fn () => self::queueFrontendBust());
             $model::deleted(fn () => self::queueFrontendBust());

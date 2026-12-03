@@ -1,0 +1,293 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use App\Models\Brand;
+use App\Models\VendorCoa;
+use App\Models\VendorProfileChange;
+use App\Models\VendorPromotion;
+use App\Support\CoaUpload;
+use App\Support\VendorSubmissions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+/**
+ * /vendor/coupon-page: what a vendor adds to its own coupon page. Sales,
+ * COAs, and its city and region. Each waits for Julia in
+ * /admin/vendor-submissions before it shows (Colin, Dec 4 2026: "Vendors
+ * submit, Julia approves"). Vendors can withdraw or end their own items
+ * at any time without review.
+ */
+class CouponPageController extends Controller
+{
+    /** Sale times are entered and shown in Eastern time, like the admin promo form. */
+    private const TZ = 'America/New_York';
+
+    public function show(Request $request)
+    {
+        $brand = $this->brand($request);
+        $vs = $brand->vendorSetting;
+        $ready = VendorSubmissions::ready();
+        $code = strtoupper(trim((string) $vs?->coupon_code));
+
+        return Inertia::render('Vendor/CouponPage', [
+            'ready' => $ready,
+            'brand' => [
+                'name' => $brand->name,
+                'code' => $code !== '' ? $code : null,
+                // The page only exists while the vendor is active with a code.
+                'page_url' => ($brand->is_active && $code !== '') ? "/coupon/{$brand->slug}" : null,
+            ],
+            'sales' => $ready ? $this->sales($brand) : [],
+            'coas' => $ready ? $this->coas($brand) : [],
+            'location' => $ready ? $this->location($brand) : null,
+            'maxPending' => VendorSubmissions::MAX_PENDING,
+        ]);
+    }
+
+    public function storeSale(Request $request)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+
+        $data = $request->validate([
+            'title' => 'required|string|max:160',
+            'description' => 'nullable|string|max:500',
+            'percent' => 'nullable|numeric|min:1|max:100',
+            'code' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'starts_at' => 'nullable|date',
+            'ends_at' => 'required|date',
+            'stacks_with_affiliate' => 'nullable|boolean',
+        ], [
+            'title.required' => 'Describe the sale in a few words.',
+            'title.max' => 'Keep the sale line to 160 characters.',
+            'code.regex' => 'Codes can use letters, numbers, dashes and underscores.',
+            'ends_at.required' => 'Pick when the sale ends.',
+        ]);
+
+        // The form sends Eastern wall-clock times with no zone.
+        $starts = ! empty($data['starts_at']) ? Carbon::parse($data['starts_at'], self::TZ)->utc() : null;
+        $ends = Carbon::parse($data['ends_at'], self::TZ)->utc();
+        if ($ends->isPast()) {
+            throw ValidationException::withMessages(['ends_at' => 'The end has to be in the future.']);
+        }
+        if ($starts && $ends->lte($starts)) {
+            throw ValidationException::withMessages(['ends_at' => 'The sale has to end after it starts.']);
+        }
+        $this->limitPending(
+            VendorPromotion::where('brand_id', $brand->id)->where('status', VendorSubmissions::PENDING)->count(),
+            'title'
+        );
+
+        $code = trim((string) ($data['code'] ?? ''));
+        $description = trim((string) ($data['description'] ?? ''));
+        $promo = new VendorPromotion([
+            'brand_id' => $brand->id,
+            'promo_type' => $code !== '' ? VendorPromotion::TYPE_COUPON_SITEWIDE : VendorPromotion::TYPE_NOCODE_SITEWIDE,
+            'title' => trim($data['title']),
+            'description' => $description !== '' ? $description : null,
+            'percent' => $data['percent'] ?? null,
+            'code' => $code !== '' ? $code : null,
+            // Only when the vendor says so: the banner tells shoppers.
+            'stacks_with_affiliate' => $request->boolean('stacks_with_affiliate'),
+            'starts_at' => $starts,
+            'ends_at' => $ends,
+            // Goes live when Julia approves it.
+            'is_active' => false,
+        ]);
+        $promo->forceFill([
+            'status' => VendorSubmissions::PENDING,
+            'submitted_by_user_id' => $request->user()->id,
+        ])->save();
+
+        return back()->with('success', 'Sale sent for review. It shows on your coupon page once approved.');
+    }
+
+    /** Withdraws a sale waiting for review, or ends an approved one now. */
+    public function destroySale(Request $request, int $id)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+        $promo = VendorPromotion::where('brand_id', $brand->id)->findOrFail($id);
+
+        if ($promo->status !== VendorSubmissions::APPROVED) {
+            $promo->delete();
+
+            return back()->with('success', 'Sale withdrawn.');
+        }
+
+        $promo->is_active = false;
+        if (! $promo->ends_at || $promo->ends_at->isFuture()) {
+            $promo->ends_at = now();
+        }
+        $promo->save();
+
+        return back()->with('success', 'Sale ended. It no longer shows on your coupon page.');
+    }
+
+    public function storeCoa(Request $request)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+        $this->limitPending(
+            VendorCoa::where('brand_id', $brand->id)->where('status', VendorSubmissions::PENDING)->count(),
+            'file'
+        );
+
+        CoaUpload::store($request, $brand, [
+            'status' => VendorSubmissions::PENDING,
+            'submitted_by_user_id' => $request->user()->id,
+        ]);
+
+        return back()->with('success', 'COA sent for review. It shows on your coupon page once approved.');
+    }
+
+    /** Removes one of the vendor's COAs, whatever its review state. */
+    public function destroyCoa(Request $request, int $id)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+        $coa = VendorCoa::where('brand_id', $brand->id)->findOrFail($id);
+
+        Storage::disk('public')->delete($coa->storedPaths());
+        $coa->delete();
+
+        return back()->with('success', 'COA removed.');
+    }
+
+    /** Asks for a new city and region. Replaces a request still waiting. */
+    public function submitLocation(Request $request)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+        $vs = $brand->vendorSetting;
+        abort_unless($vs, 403);
+
+        $data = $request->validate([
+            'city' => 'nullable|string|max:80',
+            'region' => 'nullable|string|max:80',
+        ]);
+        $changes = [];
+        foreach (array_keys(VendorProfileChange::FIELDS) as $field) {
+            $value = trim((string) ($data[$field] ?? ''));
+            $changes[$field] = $value !== '' ? $value : null;
+        }
+        if ($changes === ['city' => $vs->city, 'region' => $vs->region]) {
+            throw ValidationException::withMessages(['city' => 'That is already your city and region.']);
+        }
+
+        VendorProfileChange::updateOrCreate(
+            ['brand_id' => $brand->id, 'status' => VendorSubmissions::PENDING],
+            ['changes' => $changes, 'submitted_by_user_id' => $request->user()->id]
+        );
+
+        return back()->with('success', 'Sent for review. Your coupon page shows the new location once approved.');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function sales(Brand $brand): array
+    {
+        return VendorPromotion::where('brand_id', $brand->id)
+            ->orderByDesc('id')
+            ->limit(30)
+            ->get()
+            ->map(fn (VendorPromotion $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'description' => $p->description,
+                'percent' => $p->percent !== null ? (float) $p->percent : null,
+                'code' => $p->code,
+                'stacks_with_affiliate' => (bool) $p->stacks_with_affiliate,
+                'starts_label' => $p->starts_at ? $this->eastern($p->starts_at) : null,
+                'ends_label' => $p->ends_at ? $this->eastern($p->ends_at) : null,
+                'state' => match (true) {
+                    $p->status === VendorSubmissions::PENDING => 'pending',
+                    $p->status === VendorSubmissions::REJECTED => 'rejected',
+                    $p->isLive() => 'live',
+                    $p->isScheduled() => 'scheduled',
+                    default => 'ended',
+                },
+                'review_note' => $p->review_note,
+                'submitted_label' => $p->created_at?->format('M j, Y'),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function coas(Brand $brand): array
+    {
+        return VendorCoa::where('brand_id', $brand->id)
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (VendorCoa $c) => $c->toCard() + [
+                'status' => $c->status ?: VendorSubmissions::APPROVED,
+                'review_note' => $c->review_note,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return array<string, mixed> */
+    private function location(Brand $brand): array
+    {
+        $vs = $brand->vendorSetting;
+        $requests = VendorProfileChange::where('brand_id', $brand->id)->orderByDesc('id')->limit(5)->get();
+        $pending = $requests->firstWhere('status', VendorSubmissions::PENDING);
+        $last = $requests->first(fn (VendorProfileChange $c) => $c->status !== VendorSubmissions::PENDING);
+
+        return [
+            'city' => $vs?->city,
+            'region' => $vs?->region,
+            'country' => $vs?->location?->name,
+            'pending' => $pending ? [
+                'city' => $pending->changes['city'] ?? null,
+                'region' => $pending->changes['region'] ?? null,
+                'submitted_label' => $pending->updated_at?->format('M j, Y'),
+            ] : null,
+            // The newest decision, so a rejection reason stays visible.
+            'last' => $last ? [
+                'status' => $last->status,
+                'city' => $last->changes['city'] ?? null,
+                'region' => $last->changes['region'] ?? null,
+                'review_note' => $last->review_note,
+                'reviewed_label' => $last->reviewed_at?->format('M j, Y'),
+            ] : null,
+        ];
+    }
+
+    private function brand(Request $request): Brand
+    {
+        $brand = Brand::with('vendorSetting.location:id,name')
+            ->where('user_id', $request->user()->id)
+            ->first();
+        abort_unless($brand, 403);
+
+        return $brand;
+    }
+
+    private function requireReady(): void
+    {
+        if (! VendorSubmissions::ready()) {
+            throw ValidationException::withMessages(['form' => 'This turns on after a pending update. Please try again later.']);
+        }
+    }
+
+    private function limitPending(int $waiting, string $field): void
+    {
+        if ($waiting >= VendorSubmissions::MAX_PENDING) {
+            throw ValidationException::withMessages([
+                $field => 'You already have '.VendorSubmissions::MAX_PENDING.' waiting for review. Please wait until those are reviewed.',
+            ]);
+        }
+    }
+
+    private function eastern(\DateTimeInterface $at): string
+    {
+        return Carbon::instance($at)->setTimezone(self::TZ)->format('M j, Y g:i A').' ET';
+    }
+}

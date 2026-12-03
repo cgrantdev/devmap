@@ -434,6 +434,16 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
     // documentation, Julia verifies in admin queue. See docs/vendor-certifications.md.
     Route::get('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'index'])->name('vendor.certifications');
     Route::post('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'store'])->name('vendor.certifications.store');
+    // Sales, COAs and city/region for the vendor's coupon page. Each waits
+    // for Julia in /admin/vendor-submissions (Colin, Dec 4 2026).
+    Route::get('/coupon-page', [\App\Http\Controllers\Vendor\CouponPageController::class, 'show'])->name('vendor.coupon-page');
+    Route::middleware('throttle:30,1')->group(function () {
+        Route::post('/coupon-page/sales', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeSale'])->name('vendor.coupon-page.sales.store');
+        Route::delete('/coupon-page/sales/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroySale'])->whereNumber('id')->name('vendor.coupon-page.sales.destroy');
+        Route::post('/coupon-page/coas', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeCoa'])->name('vendor.coupon-page.coas.store');
+        Route::delete('/coupon-page/coas/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroyCoa'])->whereNumber('id')->name('vendor.coupon-page.coas.destroy');
+        Route::post('/coupon-page/location', [\App\Http\Controllers\Vendor\CouponPageController::class, 'submitLocation'])->name('vendor.coupon-page.location');
+    });
     Route::get('/storefront-analytics', [VendorDashboardController::class, 'storefrontAnalytics'])->name('vendor.storefront-analytics');
     Route::get('/advertisement-analytics', [VendorDashboardController::class, 'advertisementAnalytics'])->name('vendor.advertisement-analytics');
     Route::get('/reviews', [VendorDashboardController::class, 'reviews'])->name('vendor.reviews');
@@ -635,6 +645,14 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
         ->name('admin.certifications.approve');
     Route::post('/certifications/{id}/reject', [\App\Http\Controllers\Admin\CertificationsController::class, 'reject'])
         ->name('admin.certifications.reject');
+    // What vendors submit from /vendor/coupon-page: sales, COAs, city and
+    // region. Julia approves or rejects; only approved items show.
+    Route::get('/vendor-submissions', [\App\Http\Controllers\Admin\VendorSubmissionsController::class, 'index'])
+        ->name('admin.vendor-submissions');
+    Route::post('/vendor-submissions/{kind}/{id}/approve', [\App\Http\Controllers\Admin\VendorSubmissionsController::class, 'approve'])
+        ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.approve');
+    Route::post('/vendor-submissions/{kind}/{id}/reject', [\App\Http\Controllers\Admin\VendorSubmissionsController::class, 'reject'])
+        ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.reject');
 
     // Affiliate management — unified dashboard for every vendor's affiliate
     // program stats. See docs/affiliate-management.md.

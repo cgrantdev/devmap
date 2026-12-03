@@ -28,6 +28,7 @@ class BlockSeoAgency
 {
     private const BLOCKED_PATH_PREFIXES = [
         'admin/vendors',
+        'admin/vendor-submissions',
         'admin/applicants',
         'admin/users',
         'admin/affiliates',

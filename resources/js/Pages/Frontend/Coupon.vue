@@ -228,25 +228,32 @@
           <span class="font-semibold text-[color:var(--color-ink)]">From {{ brand.name }}:</span> {{ testing.notes }}
         </p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+          <!-- Each card opens the full COA: the image, or the PDF. A PDF
+               shows a picture of its first page when one was uploaded. -->
           <a
             v-for="c in testing.coas"
             :key="c.id"
-            :href="c.image_url"
+            :href="c.file_url || c.image_url"
             target="_blank"
             rel="noopener"
             class="ui-focus group rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-hidden hover:border-[color:var(--color-accent-400)] transition-colors"
           >
             <div class="aspect-[3/4] bg-[color:var(--color-bg)] overflow-hidden">
               <img
+                v-if="c.image_url"
                 :src="c.image_url"
                 :alt="`${c.compound} certificate of analysis from ${brand.name}`"
                 loading="lazy"
                 class="w-full h-full object-cover object-top transition-transform group-hover:scale-[1.02]"
               />
+              <div v-else class="w-full h-full flex flex-col items-center justify-center gap-2 text-[color:var(--color-ink-subtle)] group-hover:text-[color:var(--color-accent-600)] transition-colors">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+                <span class="text-[11px] font-semibold uppercase tracking-[0.14em]">Open PDF</span>
+              </div>
             </div>
             <div class="p-3">
               <div class="text-[13px] font-semibold text-[color:var(--color-ink)] leading-snug">{{ c.compound }}</div>
-              <div class="text-[11.5px] text-[color:var(--color-ink-subtle)] mt-0.5 leading-snug">{{ coaLine(c) }}</div>
+              <div class="text-[11.5px] text-[color:var(--color-ink-subtle)] mt-0.5 leading-snug">{{ coaLine(c) }}<template v-if="c.is_pdf && c.image_url"> · PDF</template></div>
             </div>
           </a>
         </div>

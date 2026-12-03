@@ -281,7 +281,7 @@ class CouponPageTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/admin/vendors/'.$brand->id.'/coas', [
-                'image' => UploadedFile::fake()->image('coa.png', 600, 800),
+                'file' => UploadedFile::fake()->image('coa.png', 600, 800),
                 'compound' => 'BPC-157 10mg',
                 'lab' => 'Janoshik',
                 'purity' => '99.4%',
@@ -296,6 +296,10 @@ class CouponPageTest extends TestCase
         $this->assertSame('BPC-157 10mg', $testing['coas'][0]['compound']);
         $this->assertSame('Janoshik', $testing['coas'][0]['lab']);
         $this->assertSame('Nov 20, 2026', $testing['coas'][0]['tested_on_label']);
+        // An image opens itself; an admin upload is live at once.
+        $this->assertSame($testing['coas'][0]['image_url'], $testing['coas'][0]['file_url']);
+        $this->assertFalse($testing['coas'][0]['is_pdf']);
+        $this->assertSame('approved', $coa->status);
 
         $this->actingAs($admin)
             ->delete('/admin/vendors/'.$brand->id.'/coas/'.$coa->id)
@@ -305,16 +309,20 @@ class CouponPageTest extends TestCase
         $this->assertSame([], $this->props('/coupon/acme')['testing']['coas']);
     }
 
-    public function test_coa_upload_needs_an_image_and_a_compound(): void
+    public function test_coa_upload_needs_an_image_or_pdf_and_a_compound(): void
     {
         Storage::fake('public');
         $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
 
         $this->actingAs($this->admin())
+            ->post('/admin/vendors/'.$brand->id.'/coas', [])
+            ->assertSessionHasErrors(['file', 'compound']);
+        $this->actingAs($this->admin())
             ->post('/admin/vendors/'.$brand->id.'/coas', [
-                'image' => UploadedFile::fake()->create('coa.pdf', 100, 'application/pdf'),
+                'file' => UploadedFile::fake()->create('coa.txt', 10, 'text/plain'),
+                'compound' => 'BPC-157 10mg',
             ])
-            ->assertSessionHasErrors(['image', 'compound']);
+            ->assertSessionHasErrors(['file']);
 
         $this->assertSame(0, VendorCoa::count());
     }
@@ -372,11 +380,15 @@ class CouponPageTest extends TestCase
 
     private function user(string $role): User
     {
-        return User::create([
+        $user = User::create([
             'name' => 'QA '.$role,
             'email' => 'qa-coupon-'.$role.'@example.test',
             'password' => bcrypt('x'),
             'role' => $role,
         ]);
+        // Admin routes need a verified email from everyone but admins.
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $user;
     }
 }

@@ -60,6 +60,12 @@
             <FormField label="Founded Year">
               <input v-model.number="editForm.founded_year" type="number" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15" />
             </FormField>
+            <FormField label="City" :hint="submissionsReady ? 'Shown on the coupon page next to where the vendor ships. Vendors can ask to change it from their dashboard.' : 'Available after the pending database update.'">
+              <input v-model="editForm.city" type="text" maxlength="80" :disabled="!submissionsReady" placeholder="e.g. Austin" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15 disabled:bg-[color:var(--color-bg)]" />
+            </FormField>
+            <FormField label="State or region">
+              <input v-model="editForm.region" type="text" maxlength="80" :disabled="!submissionsReady" placeholder="e.g. Texas" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15 disabled:bg-[color:var(--color-bg)]" />
+            </FormField>
             <FormField label="Ships to" hint="Every country this vendor ships to. Drives the /brands location filter — vendors appear under each region they serve." class="md:col-span-2">
               <!-- Region-grouped picker + search — Colin PMAP Sep 30
                    (#10a). Same shape as onboarding, so admin + vendor
@@ -182,17 +188,21 @@
                mockup). Each upload saves on its own, not with Save. -->
           <FormSection v-if="vendor" title="COAs on the coupon page">
             <p class="text-[12px] text-[color:var(--color-ink-muted)]">
-              Screenshots of COAs the vendor sends us. They show on
+              COAs the vendor sends us. Approved ones show on
               <a :href="`/coupon/${vendor.slug}`" target="_blank" rel="noopener" class="underline">/coupon/{{ vendor.slug }}</a>
-              in this order, marked as supplied by the vendor. The page only exists while the vendor has a coupon code. JPG, PNG or WebP, up to 8 MB.
+              in this order, marked as supplied by the vendor. The page only exists while the vendor has a coupon code.
+              Yours go live at once; vendors' uploads wait in <a href="/admin/vendor-submissions" class="underline">Vendor submissions</a>.
+              An image (JPG, PNG, WebP) or a PDF, up to 10 MB.
             </p>
             <div v-if="coas.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div v-for="c in coas" :key="c.id" class="border border-[color:var(--color-hairline)] bg-white overflow-hidden">
-                <a :href="c.image_url" target="_blank" rel="noopener">
-                  <img :src="c.image_url" :alt="`${c.compound} COA`" class="w-full aspect-[3/4] object-cover object-top bg-[color:var(--color-bg)]" />
+                <a :href="c.file_url || c.image_url" target="_blank" rel="noopener" class="block">
+                  <img v-if="c.image_url" :src="c.image_url" :alt="`${c.compound} COA`" class="w-full aspect-[3/4] object-cover object-top bg-[color:var(--color-bg)]" />
+                  <div v-else class="w-full aspect-[3/4] flex items-center justify-center bg-[color:var(--color-bg)] text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-ink-subtle)]">PDF, no picture</div>
                 </a>
                 <div class="p-2 text-[12px]">
-                  <div class="font-semibold text-[color:var(--color-ink)] truncate">{{ c.compound }}</div>
+                  <div v-if="c.status && c.status !== 'approved'" :class="['mb-1 inline-block text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5', c.status === 'pending' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800']">{{ c.status === 'pending' ? 'Waiting for review' : 'Rejected' }}</div>
+                  <div class="font-semibold text-[color:var(--color-ink)] truncate">{{ c.compound }}<span v-if="c.is_pdf" class="font-normal text-[color:var(--color-ink-subtle)]"> · PDF</span></div>
                   <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date' }}</div>
                   <button type="button" @click="deleteCoa(c)" class="mt-1 text-[11px] font-semibold text-red-700 hover:text-red-900 underline">Remove</button>
                 </div>
@@ -200,8 +210,12 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 border border-[color:var(--color-hairline)] bg-[color:var(--color-bg)]">
               <div class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">COA image</label>
-                <input ref="coaFileInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaFile" class="block w-full text-sm" />
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">COA file <span class="font-normal">(image or PDF)</span></label>
+                <input ref="coaFileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onCoaFile" class="block w-full text-sm" />
+              </div>
+              <div v-if="coaIsPdf" class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Picture of the PDF's first page <span class="font-normal">(optional; without one the card shows "Open PDF")</span></label>
+                <input ref="coaThumbInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaThumb" class="block w-full text-sm" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Compound and size</label>
@@ -221,7 +235,7 @@
               </div>
               <div class="sm:col-span-2 flex items-center justify-end gap-3 flex-wrap">
                 <span v-if="coaError" class="text-[12px] text-red-700">{{ coaError }}</span>
-                <button type="button" @click="uploadCoa" :disabled="!coaForm.image || !coaForm.compound.trim() || coaForm.processing" class="text-[12px] font-semibold text-white bg-[color:var(--color-accent-600)] hover:bg-[color:var(--color-accent-700)] disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1.5">
+                <button type="button" @click="uploadCoa" :disabled="!coaForm.file || !coaForm.compound.trim() || coaForm.processing" class="text-[12px] font-semibold text-white bg-[color:var(--color-accent-600)] hover:bg-[color:var(--color-accent-700)] disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1.5">
                   {{ coaForm.processing ? 'Uploading…' : 'Upload COA' }}
                 </button>
               </div>
@@ -414,6 +428,8 @@
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-semibold text-indigo-900">{{ p.title }}</span>
                         <span class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">{{ promotionTypes[p.promo_type] }}</span>
+                        <a v-if="p.review_status === 'pending'" href="/admin/vendor-submissions" class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 underline">From vendor · waiting for review</a>
+                        <span v-else-if="p.review_status === 'rejected'" class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-800">From vendor · rejected</span>
                         <span v-if="p.is_live" class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-red-600 text-white">● Live</span>
                         <span v-else-if="p.is_scheduled" class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-amber-600 text-white">◷ Scheduled</span>
                         <span v-else-if="promoStatus(p) === 'ended'" class="text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Ended</span>
@@ -771,6 +787,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // City and region need the Dec 2026 vendor-submissions migration.
+  submissionsReady: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 // --- Admin-force trust badges (Colin PMAP Sep 16) --------------------
@@ -901,18 +922,28 @@ watch(() => props.promotions, (v) => { promotions.value = [...(v || [])] })
 const coas = ref([...(props.coas || [])])
 watch(() => props.coas, (v) => { coas.value = [...(v || [])] })
 const coaFileInput = ref(null)
-const coaForm = useForm({ image: null, compound: '', lab: '', purity: '', tested_on: '' })
+const coaThumbInput = ref(null)
+const coaForm = useForm({ file: null, thumbnail: null, compound: '', lab: '', purity: '', tested_on: '' })
 const coaError = computed(() => {
   const e = coaForm.errors
-  return e.image || e.compound || e.lab || e.purity || e.tested_on || ''
+  return e.file || e.thumbnail || e.compound || e.lab || e.purity || e.tested_on || ''
+})
+const coaIsPdf = computed(() => {
+  const f = coaForm.file
+  return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))
 })
 
 function onCoaFile(event) {
-  coaForm.image = event.target.files?.[0] || null
+  coaForm.file = event.target.files?.[0] || null
+  if (!coaIsPdf.value) coaForm.thumbnail = null
+}
+
+function onCoaThumb(event) {
+  coaForm.thumbnail = event.target.files?.[0] || null
 }
 
 function uploadCoa() {
-  if (!props.vendor || !coaForm.image || !coaForm.compound.trim()) return
+  if (!props.vendor || !coaForm.file || !coaForm.compound.trim()) return
   coaForm
     .transform((data) => ({ ...data, _token: usePage().props.csrf_token }))
     .post(`/admin/vendors/${props.vendor.id}/coas`, {
@@ -921,6 +952,7 @@ function uploadCoa() {
       onSuccess: () => {
         coaForm.reset()
         if (coaFileInput.value) coaFileInput.value.value = ''
+        if (coaThumbInput.value) coaThumbInput.value.value = ''
         router.reload({ only: ['coas'] })
       },
       onError: () => toastError('COA upload failed. Check the file and fields.'),
@@ -1011,6 +1043,8 @@ const editForm = useForm({
   shop_url: props.vendor?.settings?.shop_url || '',
   feed_url: props.vendor?.settings?.feed_url || '',
   founded_year: props.vendor?.settings?.founded_year || null,
+  city: props.vendor?.settings?.city || '',
+  region: props.vendor?.settings?.region || '',
   coupon_code: props.vendor?.settings?.coupon_code || '',
   coupon_discount_percent: props.vendor?.settings?.coupon_discount_percent ?? null,
   trustpilot_url: props.vendor?.settings?.trustpilot_url || '',
@@ -1062,6 +1096,8 @@ watch(() => props.vendor, (newVendor) => {
     editForm.shop_url = newVendor.settings?.shop_url || ''
     editForm.feed_url = newVendor.settings?.feed_url || ''
     editForm.founded_year = newVendor.settings?.founded_year || null
+    editForm.city = newVendor.settings?.city || ''
+    editForm.region = newVendor.settings?.region || ''
     editForm.coupon_code = newVendor.settings?.coupon_code || ''
     editForm.coupon_discount_percent = newVendor.settings?.coupon_discount_percent ?? null
     // Boost state comes back from the server after a launch, cancel or

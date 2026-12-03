@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * (see migration): nocode_sitewide, coupon_sitewide, bogo, category.
  * All stack with the affiliate coupon by default so Julia's promo
  * flow never conflicts with our referral tracking.
+ *
+ * Since Dec 2026 vendors can submit sitewide sales from the vendor
+ * dashboard. Those start inactive with status "pending" and go live when
+ * Julia approves them (VendorSubmissions). Admin-made promotions are
+ * approved from the start. The review columns are set in code, never
+ * mass-assigned.
  */
 class VendorPromotion extends Model
 {
@@ -46,6 +52,7 @@ class VendorPromotion extends Model
         'is_active' => 'boolean',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
+        'reviewed_at' => 'datetime',
     ];
 
     public function brand(): BelongsTo
@@ -56,6 +63,16 @@ class VendorPromotion extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class, 'product_category_id');
+    }
+
+    public function submittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by_user_id');
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by_user_id');
     }
 
     /**

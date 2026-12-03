@@ -274,8 +274,11 @@ class VendorSetting extends Model
      */
     public static function codeCheckReady(): bool
     {
-        if (Cache::get(self::CODE_CHECK_READY_KEY)) {
-            return true;
+        // Asked twice per coupon page. Only "yes" is kept, as in
+        // VendorSubmissions::ready().
+        static $ready = false;
+        if ($ready || Cache::get(self::CODE_CHECK_READY_KEY)) {
+            return $ready = true;
         }
         $ready = Schema::hasColumn('vendor_settings', 'code_verified_at')
             && Schema::hasColumn('vendor_settings', 'code_verified_code');

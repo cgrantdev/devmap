@@ -369,6 +369,10 @@ class VendorsController extends Controller
                 'contact_email' => $brand->vendorSetting->contact_email,
                 'phone_number' => $brand->vendorSetting->phone_number,
                 'location_id' => $brand->vendorSetting->location_id,
+                // Shown on the coupon page (Dec 2026). Vendors ask for
+                // changes from /vendor/coupon-page; admins edit here.
+                'city' => $brand->vendorSetting->city,
+                'region' => $brand->vendorSetting->region,
                 'founded_year' => $brand->vendorSetting->founded_year,
                 'coupon_code' => $brand->vendorSetting->coupon_code,
                 'coupon_discount_percent' => $brand->vendorSetting->coupon_discount_percent !== null
@@ -463,6 +467,9 @@ class VendorsController extends Controller
                 'is_active' => (bool) $p->is_active,
                 'is_live' => $p->isLive(),
                 'is_scheduled' => $p->isScheduled(),
+                // Vendor-submitted sales wait in /admin/vendor-submissions.
+                'review_status' => $p->status ?: 'approved',
+                'from_vendor' => $p->submitted_by_user_id !== null,
             ]);
 
         // Category dropdown for the 'category' promo type.
@@ -479,8 +486,11 @@ class VendorsController extends Controller
             'promotionTypes' => \App\Models\VendorPromotion::TYPES,
             'categoryChoices' => $categoryChoices,
             'activeBadges' => $activeBadges,
-            // COA screenshots shown on /coupon/{slug} (Policies tab).
-            'coas' => \App\Models\VendorCoa::cardsFor($brand),
+            // COAs for /coupon/{slug} (Policies tab), with what vendors
+            // sent that still waits in /admin/vendor-submissions.
+            'coas' => \App\Models\VendorCoa::adminCardsFor($brand),
+            // City and region (Dec 2026) need the vendor-submissions migration.
+            'submissionsReady' => \App\Support\VendorSubmissions::ready(),
         ]);
     }
 
@@ -517,6 +527,8 @@ class VendorsController extends Controller
             'contact_email' => 'nullable|email|max:255',
             'phone_number' => 'nullable|string|max:50',
             'location' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:80',
+            'region' => 'nullable|string|max:80',
             'founded_year' => 'nullable|integer|min:1800|max:' . date('Y'),
             'coupon_code' => 'nullable|string|max:50',
             'coupon_discount_percent' => 'nullable|numeric|min:0|max:99',
@@ -639,6 +651,16 @@ class VendorsController extends Controller
             $settings->location_id = $location->id;
         }
         
+        // City and region show on the coupon page. A blank clears them.
+        if (\App\Support\VendorSubmissions::ready()) {
+            foreach (['city', 'region'] as $placeField) {
+                if (array_key_exists($placeField, $validated)) {
+                    $value = trim((string) $validated[$placeField]);
+                    $settings->{$placeField} = $value !== '' ? $value : null;
+                }
+            }
+        }
+
         $settings->founded_year = $validated['founded_year'] ?? $settings->founded_year;
         // array_key_exists so a blanked field clears the code. With ?? a
         // blank kept the old code, so a stuck promo code (Certified Pep's

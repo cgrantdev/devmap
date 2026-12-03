@@ -13,6 +13,7 @@ use App\Support\CompareSlug;
 use App\Support\CouponPageSeo;
 use App\Support\FaqPage;
 use App\Support\ProductRowCurrency;
+use App\Support\VendorSubmissions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -58,11 +59,14 @@ class CouponController extends Controller
             ->where('is_active', true)
             // feed_last_synced_at dates prices for vendors synced by their
             // own command; read in priceRows(). The code check columns feed
-            // the "Code last verified" card. Neither is serialized.
+            // the "Code last verified" card, and city and region (approved
+            // in /admin/vendor-submissions) the shipping card and About.
+            // None of them is serialized.
             ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect([
                 ...self::BOOST_COLUMNS,
                 'feed_last_synced_at',
                 ...(VendorSetting::codeCheckReady() ? VendorSetting::CODE_CHECK_COLUMNS : []),
+                ...(VendorSubmissions::ready() ? ['city', 'region'] : []),
             ])->with('location')])
             ->firstOrFail();
 
@@ -440,7 +444,8 @@ class CouponController extends Controller
      * policy wins over the tick (Certified Pep ticks same-day but its policy
      * says next business day). Otherwise where the vendor ships, from its
      * ships-to list rather than the "Ships internationally" tick, which
-     * disagreed with that list for 33 of 36 vendors in Dec 2026.
+     * disagreed with that list for 33 of 36 vendors in Dec 2026. The
+     * vendor's approved city, when there is one, says where it ships from.
      *
      * @param  list<string>  $usps
      * @param  list<string>  $shipsTo
@@ -454,11 +459,17 @@ class CouponController extends Controller
             ? (bool) preg_match('/\bsame[\s-]?day\b/i', $policy)
             : in_array('same_day_shipping', $usps, true);
         $destinations = self::shipsToPhrase($shipsTo);
+        $place = self::placePhrase($vs);
 
         if ($sameDay) {
             return [
                 'title' => 'Same-day shipping',
-                'detail' => $destinations ? 'Ships to '.$destinations : 'Stated by '.$brand->name,
+                'detail' => match (true) {
+                    $place !== null && $destinations !== null => "Ships from {$place} to {$destinations}",
+                    $place !== null => "Ships from {$place}",
+                    $destinations !== null => 'Ships to '.$destinations,
+                    default => 'Stated by '.$brand->name,
+                },
             ];
         }
         if ($destinations === null) {
@@ -468,8 +479,27 @@ class CouponController extends Controller
 
         return [
             'title' => 'Ships to '.$destinations,
-            'detail' => $hq ? 'Based in '.self::countryPhrase($hq) : 'Listed by '.$brand->name,
+            'detail' => match (true) {
+                $place !== null => 'Based in '.$place,
+                $hq !== null => 'Based in '.self::countryPhrase($hq),
+                default => 'Listed by '.$brand->name,
+            },
         ];
+    }
+
+    /** "Austin, Texas": the vendor's approved city and region, or null without a city. */
+    private static function placePhrase(VendorSetting $vs): ?string
+    {
+        if (! VendorSubmissions::ready()) {
+            return null;
+        }
+        $city = trim((string) $vs->city);
+        if ($city === '') {
+            return null;
+        }
+        $region = trim((string) $vs->region);
+
+        return $region !== '' ? "{$city}, {$region}" : $city;
     }
 
     /**
@@ -502,7 +532,10 @@ class CouponController extends Controller
 
         return [
             'founded' => $vs->founded_year ?: null,
-            'based_in' => $vs->location?->name ? self::countryPhrase($vs->location->name) : null,
+            // "Austin, Texas, United States" with an approved city.
+            'based_in' => ($place = self::placePhrase($vs))
+                ? implode(', ', array_filter([$place, $vs->location?->name]))
+                : ($vs->location?->name ? self::countryPhrase($vs->location->name) : null),
             'ships_to' => self::shipsToPhrase($shipsTo),
             'shipping' => self::shortText($vs->shipping_info),
             'payment' => $payment ? implode(', ', $payment) : null,
