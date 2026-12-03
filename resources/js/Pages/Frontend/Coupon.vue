@@ -157,8 +157,11 @@
           <span v-if="pricesChecked && !highlights.length" class="text-[12px] text-[color:var(--color-ink-subtle)]">Prices checked {{ pricesChecked }}</span>
         </div>
         <!-- Phones get two columns: the product, and the price with the
-             code with the price before it struck through underneath. -->
-        <div class="rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-x-auto">
+             code with the price before it struck through underneath.
+             Every row is rendered; rows past the first eight are only
+             hidden until "Show all", so they are in the page for search
+             engines (agency spec, Dec 2026). -->
+        <div ref="priceTable" class="rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-x-auto">
           <table class="w-full text-[13px]">
             <thead class="bg-[color:var(--color-bg)] text-[10.5px] uppercase tracking-wider text-[color:var(--color-ink-subtle)]">
               <tr>
@@ -170,7 +173,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-[color:var(--color-hairline)]">
-              <tr v-for="p in visiblePrices" :key="p.id">
+              <tr v-for="(p, i) in prices" v-show="showAllPrices || i < PRICE_PREVIEW" :key="p.id">
                 <td class="px-3 sm:px-4 py-2.5 align-top">
                   <a
                     :href="withSrc(`/go/${p.id}`)"
@@ -197,32 +200,34 @@
         <button
           v-if="prices.length > PRICE_PREVIEW"
           type="button"
-          @click="showAllPrices = !showAllPrices"
+          :aria-expanded="showAllPrices ? 'true' : 'false'"
+          @click="togglePrices"
           class="ui-focus mt-3 h-9 px-4 rounded-[8px] border border-[color:var(--color-hairline)] bg-white text-[13px] font-semibold text-[color:var(--color-ink)] hover:border-[color:var(--color-accent-400)] transition-colors"
         >
           {{ showAllPrices ? 'Show fewer prices' : `Show all ${prices.length} prices` }}
         </button>
         <p class="mt-3 text-[12px] text-[color:var(--color-ink-subtle)] leading-relaxed">
-          Prices update automatically from the {{ brand.name }} catalog. Per mg is shown where the vial size is listed in mg.
+          <template v-if="pricesAuto">Prices update automatically from the {{ brand.name }} catalog.</template>
+          <template v-else>Prices come from the {{ brand.name }} catalog.</template>
+          Per mg is shown where the vial size is listed in mg.
           <template v-if="!hasCodePrices"> Code {{ coupon.code }} applies at checkout.</template>
         </p>
       </section>
 
       <!-- Lab testing and vendor-supplied COAs. Peptidemap tests nothing;
-           the copy says where each claim comes from. Shows as soon as the
-           vendor states testing, before any COA screenshots are uploaded. -->
-      <section v-if="testingStatement || testing.notes || testing.coas.length" class="mb-10">
+           the copy says where each claim comes from. Only once at least one
+           COA is uploaded (agency spec: no data, no section). -->
+      <section v-if="testing.coas.length" class="mb-10">
         <h2 class="text-[17px] font-semibold text-[color:var(--color-ink)] mb-2">{{ brand.name }} lab testing and COAs</h2>
         <p class="text-[13.5px] text-[color:var(--color-ink-muted)] leading-relaxed">
           <template v-if="testingStatement">{{ testingStatement }} </template>
           {{ testingStatement ? 'A COA' : 'A certificate of analysis (COA)' }} is the lab's report on a batch: what was tested, the purity result and the test date.
-          <template v-if="testing.coas.length">These COAs are supplied by {{ brand.name }}.</template>
-          Peptidemap does not test products.
+          These COAs are supplied by {{ brand.name }}. Peptidemap does not test products.
         </p>
         <p v-if="testing.notes" class="mt-3 border-l-2 border-[color:var(--color-hairline)] pl-3 text-[13px] text-[color:var(--color-ink-muted)] leading-relaxed">
           <span class="font-semibold text-[color:var(--color-ink)]">From {{ brand.name }}:</span> {{ testing.notes }}
         </p>
-        <div v-if="testing.coas.length" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
           <a
             v-for="c in testing.coas"
             :key="c.id"
@@ -339,6 +344,7 @@
             <span class="ui-mono text-[12px] font-semibold text-emerald-700 flex-shrink-0">{{ m.percent ? `${m.percent}% off` : m.code }}</span>
           </a>
         </div>
+        <a href="/deals" class="inline-block mt-3 text-[13px] font-semibold text-[color:var(--color-accent-600)] hover:underline">See all vendor coupon codes</a>
       </section>
 
       <p class="mt-10 text-[11px] text-[color:var(--color-ink-subtle)] leading-relaxed">
@@ -349,7 +355,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import ModernLayout from '@/Pages/Layouts/ModernLayout.vue'
 import { withSrc } from '@/composables/useOutbound'
@@ -368,6 +374,8 @@ const props = defineProps({
   // price, final_price, saves, per_mg, currency }.
   prices: { type: Array, default: () => [] },
   pricesChecked: { type: String, default: null },
+  // An import refreshed these prices in the last 30 days.
+  pricesAuto: { type: Boolean, default: false },
   testing: { type: Object, default: () => ({ lab_tested: false, coa_per_batch: false, notes: null, coas: [] }) },
   about: { type: Object, default: () => ({}) },
   compareLinks: { type: Array, default: () => [] },
@@ -391,9 +399,19 @@ const highlights = computed(() => {
     .slice(0, 3)
 })
 
-const visiblePrices = computed(() =>
-  showAllPrices.value ? props.prices : props.prices.slice(0, PRICE_PREVIEW)
-)
+const priceTable = ref(null)
+
+// "Show fewer" from the bottom of a long table would leave the reader far
+// below it, so bring the table's top back into view.
+function togglePrices() {
+  const collapsing = showAllPrices.value
+  showAllPrices.value = !collapsing
+  if (!collapsing) return
+  nextTick(() => {
+    const top = priceTable.value?.getBoundingClientRect().top
+    if (top != null && top < 0) window.scrollBy({ top: top - 96 })
+  })
+}
 
 function money(value, symbol) {
   const n = Number(value)

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Brand;
+use App\Models\ExternalReview;
+use App\Models\Location;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
@@ -16,9 +18,9 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * /coupon/{slug} blocks from the agency's Dec 2026 mockup: live sale
- * banner, sourced vendor facts, every price with the code applied,
- * vendor COAs and other vendors' codes.
+ * /coupon/{slug} blocks from the agency's Dec 2026 mockup and spec: live
+ * sale banner, proof strip, every price with the code applied, vendor
+ * COAs and other vendors' codes.
  */
 class CouponPageTest extends TestCase
 {
@@ -27,9 +29,10 @@ class CouponPageTest extends TestCase
     public function test_prices_show_the_code_applied_most_expensive_first(): void
     {
         $brand = $this->vendor('acme', 'Acme', 'pmap', 10);
-        $this->product($brand, 'Tesamorelin', 'Tesamorelin 10mg', 90, '10mg');
+        $tesamorelin = $this->product($brand, 'Tesamorelin', 'Tesamorelin 10mg', 90, '10mg');
         $this->product($brand, 'Tirzepatide', 'GLP-2 TZ 25MG', 100, '3mL');
         $this->product($brand, 'BPC-157', 'Wolverine Blend', 40, null);
+        $tesamorelin->forceFill(['last_scraped_at' => now()->subDays(2)])->save();
 
         $props = $this->props('/coupon/acme');
         $rows = collect($props['prices'])->keyBy('name');
@@ -41,9 +44,22 @@ class CouponPageTest extends TestCase
         // name next to it.
         $this->assertNull($rows['GLP-2 TZ 25MG']['compound']);
         $this->assertSame('BPC-157', $rows['Wolverine Blend']['compound']);
-        $tesamorelin = collect($props['prices'])->firstWhere('price', 90.0);
-        $this->assertEquals(8.1, $tesamorelin['per_mg']);
-        $this->assertNotNull($props['pricesChecked']);
+        $this->assertEquals(8.1, collect($props['prices'])->firstWhere('price', 90.0)['per_mg']);
+        // The date is the last import, not the last time a row was saved.
+        $this->assertSame(now()->subDays(2)->format('M j, Y'), $props['pricesChecked']);
+        $this->assertTrue($props['pricesAuto']);
+    }
+
+    public function test_hand_entered_prices_get_no_date_and_no_automatic_claim(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+
+        $props = $this->props('/coupon/acme');
+
+        $this->assertCount(1, $props['prices']);
+        $this->assertNull($props['pricesChecked']);
+        $this->assertFalse($props['pricesAuto']);
     }
 
     public function test_a_live_boost_and_promotion_show_as_sales(): void
@@ -83,25 +99,62 @@ class CouponPageTest extends TestCase
         $this->assertStringContainsString('Stacks with PMAP.', $sales[1]['detail']);
     }
 
-    public function test_facts_say_where_each_claim_comes_from(): void
+    public function test_proof_strip_shows_only_the_spec_cards_with_their_sources(): void
     {
         $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
-        VendorSetting::where('brand_id', $brand->id)->update([
-            'usps' => json_encode(['support_24_7', 'lab_tested', 'high_purity']),
+        $brand->forceFill(['rating_average' => 4.5, 'rating_count' => 3])->save();
+        // Imported reviews are not Peptidemap reviews and never move the card.
+        ExternalReview::create([
+            'brand_id' => $brand->id,
+            'source' => 'trustpilot',
+            'source_review_id' => 'tp-1',
+            'rating' => 1,
+            'imported_at' => now(),
         ]);
+        VendorSetting::where('brand_id', $brand->id)->update([
+            'usps' => json_encode(['support_24_7', 'international', 'coa_per_batch', 'high_purity']),
+        ]);
+        // An approved 7+ compound testing claim counts as lab testing.
         VendorCertificationClaim::create([
             'brand_id' => $brand->id,
             'type' => VendorCertificationClaim::TYPE_TESTING_7X,
             'status' => 'approved',
         ]);
+        $this->shipsTo($brand, ['United States']);
 
         $facts = $this->props('/coupon/acme')['facts'];
 
         $this->assertSame(
-            ['Independent testing on 7+ compounds', 'Third-party lab tested', '99%+ purity', '24/7 support'],
+            ['Peptidemap rating', 'Third-party lab tested', 'COA with every batch', '99%+ purity', 'Ships to the United States'],
             array_column($facts, 'title')
         );
+        $this->assertSame('4.5 from 3 reviews', $facts[0]['detail']);
         $this->assertSame('Stated by Acme', $facts[1]['detail']);
+    }
+
+    public function test_the_shipping_policy_decides_same_day_shipping(): void
+    {
+        $says = $this->vendor('says', 'Says Labs', 'PMAP', 10);
+        VendorSetting::where('brand_id', $says->id)->update([
+            'shipping_info' => 'Same Day Shipping. 2-Day Express Delivery.',
+        ]);
+        $this->shipsTo($says, ['United States']);
+
+        // Ticked same-day, but the written policy says otherwise.
+        $ticks = $this->vendor('ticks', 'Ticks Labs', 'PMAP', 10);
+        VendorSetting::where('brand_id', $ticks->id)->update([
+            'usps' => json_encode(['same_day_shipping']),
+            'shipping_info' => 'Orders ship the next business day.',
+        ]);
+        $this->shipsTo($ticks, ['United States', 'Canada']);
+
+        $this->assertContains(
+            ['title' => 'Same-day shipping', 'detail' => 'Ships to the United States'],
+            $this->props('/coupon/says')['facts']
+        );
+        $ticksFacts = $this->props('/coupon/ticks')['facts'];
+        $this->assertNotContains('Same-day shipping', array_column($ticksFacts, 'title'));
+        $this->assertContains('Ships to the United States and Canada', array_column($ticksFacts, 'title'));
     }
 
     public function test_more_codes_list_other_approved_vendors_biggest_discount_first(): void
@@ -118,6 +171,14 @@ class CouponPageTest extends TestCase
         $this->assertSame(['big', 'small', 'plain'], array_column($more, 'slug'));
         $this->assertSame('PLAIN', $more[2]['code']);
         $this->assertNull($more[2]['percent']);
+
+        // Four at most.
+        $this->vendor('mid', 'Mid Labs', 'MID20', 20);
+        $this->vendor('low', 'Low Labs', 'LOW5', 5);
+
+        $more = $this->props('/coupon/acme')['moreCodes'];
+
+        $this->assertSame(['big', 'mid', 'small', 'low'], array_column($more, 'slug'));
     }
 
     public function test_admin_uploads_a_coa_that_the_coupon_page_shows(): void
@@ -184,6 +245,13 @@ class CouponPageTest extends TestCase
         ]);
 
         return $brand;
+    }
+
+    /** @param  list<string>  $countries */
+    private function shipsTo(Brand $brand, array $countries): void
+    {
+        $ids = array_map(fn (string $c) => Location::firstOrCreate(['name' => $c])->id, $countries);
+        VendorSetting::where('brand_id', $brand->id)->firstOrFail()->shipsToLocations()->attach($ids);
     }
 
     private function product(Brand $brand, string $compound, string $name, float $price, ?string $size): Product

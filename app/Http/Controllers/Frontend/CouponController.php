@@ -13,7 +13,6 @@ use App\Support\CompareSlug;
 use App\Support\CouponPageSeo;
 use App\Support\FaqPage;
 use App\Support\ProductRowCurrency;
-use App\Support\VendorRating;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -196,6 +195,8 @@ class CouponController extends Controller
             'facts' => $this->trustFacts($brand, $vs, $usps, $shipsTo),
             'prices' => $prices['rows'],
             'pricesChecked' => $prices['checked']?->format('M j, Y'),
+            // An import has refreshed these prices in the last 30 days.
+            'pricesAuto' => $prices['checked'] !== null && $prices['checked']->gte(now()->subDays(30)),
             'testing' => [
                 'lab_tested' => in_array('lab_tested', $usps, true),
                 'coa_per_batch' => in_array('coa_per_batch', $usps, true),
@@ -211,8 +212,13 @@ class CouponController extends Controller
     /**
      * Every listing with its price before and after the code, most
      * expensive first. Repeat rows of one offer are collapsed. Also the
-     * newest price check and the vendor's two biggest compounds, for the
+     * newest price import and the vendor's two biggest compounds, for the
      * default About block's compare links.
+     *
+     * The price date is the last import only (last_scraped_at). updated_at
+     * also moves when the image mirror or a recategorisation saves a row,
+     * so it says nothing about prices. Vendors whose prices are entered by
+     * hand get no date.
      *
      * @return array{rows: list<array<string, mixed>>, checked: ?Carbon, compare_links: list<array{name: string, url: string}>}
      */
@@ -233,10 +239,9 @@ class CouponController extends Controller
         $checked = null;
         $compounds = [];
         foreach ($products as $product) {
-            foreach ([$product->last_scraped_at, $product->updated_at] as $stamp) {
-                if ($stamp instanceof \DateTimeInterface && ($checked === null || $stamp > $checked)) {
-                    $checked = Carbon::instance($stamp);
-                }
+            $stamp = $product->last_scraped_at;
+            if ($stamp instanceof \DateTimeInterface && ($checked === null || $stamp > $checked)) {
+                $checked = Carbon::instance($stamp);
             }
 
             // Compare links skip the vendor-labelled GLP compounds, like
@@ -354,9 +359,11 @@ class CouponController extends Controller
     }
 
     /**
-     * Up to eight short facts under the code, each with its source: the
-     * rating, approved certification claims, and what the vendor states
-     * about itself. Peptidemap tests neither codes nor products.
+     * The proof strip, as the agency's Dec 2026 spec lists it. A card shows
+     * only when its data exists: the Peptidemap rating (approved reviews
+     * left on Peptidemap, never imported ones), three testing claims the
+     * vendor states, and one shipping card. Peptidemap tests neither codes
+     * nor products.
      *
      * @param  list<string>  $usps
      * @param  list<string>  $shipsTo
@@ -365,65 +372,93 @@ class CouponController extends Controller
     private function trustFacts(Brand $brand, VendorSetting $vs, array $usps, array $shipsTo): array
     {
         $stated = 'Stated by '.$brand->name;
-        $hq = $vs->location?->name;
-        $shipsCount = count($shipsTo);
         $facts = [];
 
-        $rating = VendorRating::stats($brand);
-        if ($rating['has_rating']) {
-            $n = $rating['rating_count'];
+        $reviews = (int) ($brand->rating_count ?? 0);
+        $average = (float) ($brand->rating_average ?? 0);
+        if ($reviews > 0 && $average > 0) {
             $facts[] = [
-                'title' => 'Customer rating',
-                'detail' => number_format($rating['rating'], 1).' from '.number_format($n).' review'.($n === 1 ? '' : 's'),
+                'title' => 'Peptidemap rating',
+                'detail' => number_format($average, 1).' from '.number_format($reviews).' review'.($reviews === 1 ? '' : 's'),
             ];
         }
 
-        // Approved claims. Public copy must not say we verified the vendor.
-        $claims = VendorCertificationClaim::where('brand_id', $brand->id)
-            ->where('status', 'approved')
-            ->pluck('type')
-            ->all();
-        if (in_array(VendorCertificationClaim::TYPE_TESTING_7X, $claims, true)) {
-            $facts[] = ['title' => 'Independent testing on 7+ compounds', 'detail' => 'Vendor-submitted COAs'];
+        // An approved 7+ compound testing claim is third-party testing the
+        // vendor has stated, with COAs Julia reviewed.
+        $tested = in_array('lab_tested', $usps, true)
+            || VendorCertificationClaim::where('brand_id', $brand->id)
+                ->where('type', VendorCertificationClaim::TYPE_TESTING_7X)
+                ->where('status', 'approved')
+                ->exists();
+        if ($tested) {
+            $facts[] = ['title' => 'Third-party lab tested', 'detail' => $stated];
         }
-        if (in_array(VendorCertificationClaim::TYPE_CGMP, $claims, true)) {
-            $facts[] = ['title' => 'cGMP facility', 'detail' => 'Vendor-reported'];
+        if (in_array('coa_per_batch', $usps, true)) {
+            $facts[] = ['title' => 'COA with every batch', 'detail' => $stated];
+        }
+        if (in_array('high_purity', $usps, true)) {
+            $facts[] = ['title' => '99%+ purity', 'detail' => $stated];
         }
 
-        $primary = [
-            'lab_tested' => ['Third-party lab tested', $stated],
-            'coa_per_batch' => ['COA with every batch', $stated],
-            'high_purity' => ['99%+ purity', $stated],
-            'same_day_shipping' => ['Same-day shipping', $hq ? 'Ships from '.self::countryPhrase($hq) : $stated],
-            'international' => ['Ships internationally', $shipsCount > 1 ? "To {$shipsCount} countries" : $stated],
+        if ($shipping = $this->shippingFact($brand, $vs, $usps, $shipsTo)) {
+            $facts[] = $shipping;
+        }
+
+        return $facts;
+    }
+
+    /**
+     * One shipping card. "Same-day shipping" when the vendor's shipping
+     * policy says so, or when they ticked it and wrote no policy; a written
+     * policy wins over the tick (Certified Pep ticks same-day but its policy
+     * says next business day). Otherwise where the vendor ships, from its
+     * ships-to list rather than the "Ships internationally" tick, which
+     * disagreed with that list for 33 of 36 vendors in Dec 2026.
+     *
+     * @param  list<string>  $usps
+     * @param  list<string>  $shipsTo
+     * @return array{title: string, detail: string}|null
+     */
+    private function shippingFact(Brand $brand, VendorSetting $vs, array $usps, array $shipsTo): ?array
+    {
+        $policy = trim((string) $vs->shipping_info);
+        $hasPolicy = $policy !== '' && !preg_match('~^https?://\S+$~i', $policy);
+        $sameDay = $hasPolicy
+            ? (bool) preg_match('/\bsame[\s-]?day\b/i', $policy)
+            : in_array('same_day_shipping', $usps, true);
+        $destinations = self::shipsToPhrase($shipsTo);
+
+        if ($sameDay) {
+            return [
+                'title' => 'Same-day shipping',
+                'detail' => $destinations ? 'Ships to '.$destinations : 'Stated by '.$brand->name,
+            ];
+        }
+        if ($destinations === null) {
+            return null;
+        }
+        $hq = $vs->location?->name;
+
+        return [
+            'title' => 'Ships to '.$destinations,
+            'detail' => $hq ? 'Based in '.self::countryPhrase($hq) : 'Listed by '.$brand->name,
         ];
-        $secondary = [
-            'cgmp' => ['cGMP facility', $stated],
-            'us_manufactured' => ['US-manufactured', $stated],
-            'temp_controlled' => ['Temperature-controlled shipping', $stated],
-            'money_back' => ['Money-back guarantee', $stated],
-            'bulk_discounts' => ['Bulk discounts', $stated],
-            'subscription' => ['Subscription plans', $stated],
-            'support_24_7' => ['24/7 support', $stated],
-        ];
-        $add = function (array $options) use (&$facts, $usps) {
-            foreach ($options as $key => [$title, $detail]) {
-                if (in_array($key, $usps, true) && !in_array($title, array_column($facts, 'title'), true)) {
-                    $facts[] = ['title' => $title, 'detail' => $detail];
-                }
-            }
+    }
+
+    /**
+     * "the United States", "Canada and the United States", "27 countries".
+     *
+     * @param  list<string>  $shipsTo
+     */
+    private static function shipsToPhrase(array $shipsTo): ?string
+    {
+        $count = count($shipsTo);
+
+        return match (true) {
+            $count === 0 => null,
+            $count <= 4 => self::joinList(array_map(fn ($c) => self::countryPhrase($c), $shipsTo)),
+            default => "{$count} countries",
         };
-
-        $add($primary);
-        if ($shipsCount > 0 && !array_intersect(['same_day_shipping', 'international'], $usps)) {
-            $facts[] = [
-                'title' => $shipsCount === 1 ? 'Ships to '.self::countryPhrase($shipsTo[0]) : "Ships to {$shipsCount} countries",
-                'detail' => $hq ? 'Based in '.self::countryPhrase($hq) : 'Listed by '.$brand->name,
-            ];
-        }
-        $add($secondary);
-
-        return array_slice($facts, 0, 8);
     }
 
     /**
@@ -435,18 +470,13 @@ class CouponController extends Controller
      */
     private function aboutFacts(VendorSetting $vs, array $shipsTo, array $rows): array
     {
-        $shipsCount = count($shipsTo);
         $payment = is_array($vs->payment_methods) ? array_values(array_filter($vs->payment_methods, 'is_string')) : [];
         $prices = array_column($rows, 'price');
 
         return [
             'founded' => $vs->founded_year ?: null,
             'based_in' => $vs->location?->name ? self::countryPhrase($vs->location->name) : null,
-            'ships_to' => match (true) {
-                $shipsCount === 0 => null,
-                $shipsCount <= 4 => self::joinList(array_map(fn ($c) => self::countryPhrase($c), $shipsTo)),
-                default => "{$shipsCount} countries",
-            },
+            'ships_to' => self::shipsToPhrase($shipsTo),
             'shipping' => self::shortText($vs->shipping_info),
             'payment' => $payment ? implode(', ', $payment) : null,
             'returns' => self::shortText($vs->return_policy),
@@ -460,8 +490,8 @@ class CouponController extends Controller
     }
 
     /**
-     * Eight more vendors' codes, biggest discount first; codes without a
-     * known % go last. Same vendors the deals page lists.
+     * Four more vendors' codes, biggest discount first; codes without a
+     * known % go last. The page links the full list on /deals.
      *
      * @return list<array{name: string, slug: string, percent: ?int, code: string}>
      */
@@ -483,7 +513,7 @@ class CouponController extends Controller
                 'code' => strtoupper(trim((string) $b->vendorSetting?->coupon_code)),
             ])
             ->sortBy([['percent', 'desc'], ['name', 'asc']])
-            ->take(8)
+            ->take(4)
             ->values()
             ->all();
     }
