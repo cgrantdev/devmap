@@ -100,8 +100,11 @@ class RunBigCommerceIngestJob implements ShouldBeUnique, ShouldQueue
 
                     $description = strip_tags((string) ($p['description'] ?? '')) ?: null;
                     $imageUrl = $this->primaryImage($p);
+                    // custom_url.url starts with a slash ("/product/x/"), so
+                    // joining it to the storefront with another one gave
+                    // limitlesslifenootropics.com//product/x/.
                     $sourceUrl = $storefront
-                        ? ($storefront . '/' . ($p['custom_url']['url'] ?? '') )
+                        ? ($storefront . '/' . ltrim((string) ($p['custom_url']['url'] ?? ''), '/'))
                         : null;
 
                     $variants = $p['variants'] ?? [];
