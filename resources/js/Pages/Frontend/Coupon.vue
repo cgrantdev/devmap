@@ -209,8 +209,9 @@
       </section>
 
       <!-- Lab testing and vendor-supplied COAs. Peptidemap tests nothing;
-           the copy says where each claim comes from. -->
-      <section v-if="testing.coas.length || testing.notes" class="mb-10">
+           the copy says where each claim comes from. Shows as soon as the
+           vendor states testing, before any COA screenshots are uploaded. -->
+      <section v-if="testingStatement || testing.notes || testing.coas.length" class="mb-10">
         <h2 class="text-[17px] font-semibold text-[color:var(--color-ink)] mb-2">{{ brand.name }} lab testing and COAs</h2>
         <p class="text-[13.5px] text-[color:var(--color-ink-muted)] leading-relaxed">
           <template v-if="testingStatement">{{ testingStatement }} </template>
