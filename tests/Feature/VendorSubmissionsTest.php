@@ -139,6 +139,31 @@ class VendorSubmissionsTest extends TestCase
         $this->assertSame(0, VendorCoa::count());
     }
 
+    public function test_a_coa_and_its_picture_fit_under_the_upload_cap(): void
+    {
+        Storage::fake('public');
+        [, $vendor] = $this->vendor();
+
+        // 4.5 MB (4608 KB), under nginx's 5 MB request limit.
+        $this->actingAs($vendor)
+            ->post('/vendor/coupon-page/coas', [
+                'file' => UploadedFile::fake()->create('coa.pdf', 4700, 'application/pdf'),
+                'compound' => 'BPC-157 10mg',
+            ])
+            ->assertSessionHasErrors('file');
+
+        // Each fits alone; together they do not.
+        $this->actingAs($vendor)
+            ->post('/vendor/coupon-page/coas', [
+                'file' => UploadedFile::fake()->create('coa.pdf', 4000, 'application/pdf'),
+                'thumbnail' => UploadedFile::fake()->image('first-page.png', 600, 800)->size(700),
+                'compound' => 'BPC-157 10mg',
+            ])
+            ->assertSessionHasErrors('thumbnail');
+
+        $this->assertSame(0, VendorCoa::count());
+    }
+
     public function test_an_approved_city_shows_on_the_coupon_page(): void
     {
         [$brand, $vendor] = $this->vendor();

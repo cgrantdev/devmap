@@ -132,13 +132,14 @@
             <div>
               <label for="coa-file" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">COA file</label>
               <input id="coa-file" ref="coaFileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onCoaFile" class="block w-full text-[13px]" />
-              <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">JPG, PNG, WebP or PDF, up to 10 MB.</p>
-              <p v-if="coaForm.errors.file" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.file }}</p>
+              <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">JPG, PNG, WebP or PDF, up to {{ coaMaxMb }} MB.</p>
+              <p v-if="coaForm.errors.file" role="alert" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.file }}</p>
             </div>
             <div v-if="coaIsPdf">
               <label for="coa-thumb" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Picture of the first page <span class="font-normal">(optional, shown on the card)</span></label>
               <input id="coa-thumb" ref="coaThumbInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaThumb" class="block w-full text-[13px]" />
-              <p v-if="coaForm.errors.thumbnail" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.thumbnail }}</p>
+              <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">The PDF and this picture can be up to {{ coaMaxMb }} MB together.</p>
+              <p v-if="coaForm.errors.thumbnail" role="alert" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.thumbnail }}</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -213,6 +214,7 @@
 import { computed, ref } from 'vue'
 import { Head, router, useForm, usePage } from '@inertiajs/vue3'
 import Layout from './Layout.vue'
+import { coaSizeErrors, kbToMb } from '@/utils/coaUpload'
 
 const props = defineProps({
   ready: { type: Boolean, default: false },
@@ -225,6 +227,8 @@ const props = defineProps({
   // { city, region, country, pending, last }
   location: { type: Object, default: () => ({}) },
   maxPending: { type: Number, default: 10 },
+  // Largest COA upload in KB, first-page picture included (CoaUpload::MAX_KB).
+  coaMaxKb: { type: Number, default: 4608 },
 })
 
 const page = usePage()
@@ -293,16 +297,29 @@ const coaIsPdf = computed(() => {
   return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))
 })
 
+const coaMaxMb = kbToMb(props.coaMaxKb)
+
+// Over the cap, nginx would answer with its own error page.
+function checkCoaSize() {
+  coaForm.clearErrors('file', 'thumbnail')
+  const errors = coaSizeErrors(coaForm.file, coaForm.thumbnail, props.coaMaxKb)
+  if (errors) coaForm.setError(errors)
+  return !errors
+}
+
 function onCoaFile(event) {
   coaForm.file = event.target.files?.[0] || null
   if (!coaIsPdf.value) coaForm.thumbnail = null
+  checkCoaSize()
 }
 
 function onCoaThumb(event) {
   coaForm.thumbnail = event.target.files?.[0] || null
+  checkCoaSize()
 }
 
 function submitCoa() {
+  if (!checkCoaSize()) return
   coaForm.post('/vendor/coupon-page/coas', {
     forceFormData: true,
     preserveScroll: true,

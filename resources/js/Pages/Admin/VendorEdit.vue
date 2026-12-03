@@ -192,7 +192,7 @@
               <a :href="`/coupon/${vendor.slug}`" target="_blank" rel="noopener" class="underline">/coupon/{{ vendor.slug }}</a>
               in this order, marked as supplied by the vendor. The page only exists while the vendor has a coupon code.
               Yours go live at once; vendors' uploads wait in <a href="/admin/vendor-submissions" class="underline">Vendor submissions</a>.
-              An image (JPG, PNG, WebP) or a PDF, up to 10 MB.
+              An image (JPG, PNG, WebP) or a PDF, up to {{ coaMaxMb }} MB.
             </p>
             <div v-if="coas.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div v-for="c in coas" :key="c.id" class="border border-[color:var(--color-hairline)] bg-white overflow-hidden">
@@ -216,6 +216,7 @@
               <div v-if="coaIsPdf" class="sm:col-span-2">
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Picture of the PDF's first page <span class="font-normal">(optional; without one the card shows "Open PDF")</span></label>
                 <input ref="coaThumbInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaThumb" class="block w-full text-sm" />
+                <p class="mt-1 text-[11px] text-[color:var(--color-ink-muted)]">The PDF and this picture can be up to {{ coaMaxMb }} MB together.</p>
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Compound and size</label>
@@ -234,7 +235,7 @@
                 <input v-model="coaForm.tested_on" type="date" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
               </div>
               <div class="sm:col-span-2 flex items-center justify-end gap-3 flex-wrap">
-                <span v-if="coaError" class="text-[12px] text-red-700">{{ coaError }}</span>
+                <span v-if="coaError" role="alert" class="text-[12px] text-red-700">{{ coaError }}</span>
                 <button type="button" @click="uploadCoa" :disabled="!coaForm.file || !coaForm.compound.trim() || coaForm.processing" class="text-[12px] font-semibold text-white bg-[color:var(--color-accent-600)] hover:bg-[color:var(--color-accent-700)] disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1.5">
                   {{ coaForm.processing ? 'Uploading…' : 'Upload COA' }}
                 </button>
@@ -745,6 +746,7 @@ import FormField from '@/components/admin/FormField.vue'
 import UspPicker from '@/components/UspPicker.vue'
 import { groupLocationsByRegion } from '@/data/locationRegions'
 import { useAdminLoading } from '../../composables/useAdminLoading'
+import { coaSizeErrors, kbToMb } from '@/utils/coaUpload'
 import { useToast as useVueToastification } from 'vue-toastification'
 
 // Only use toast for manual error messages
@@ -786,6 +788,11 @@ const props = defineProps({
   coas: {
     type: Array,
     default: () => [],
+  },
+  // Largest COA upload in KB, first-page picture included (CoaUpload::MAX_KB).
+  coaMaxKb: {
+    type: Number,
+    default: 4608,
   },
   // City and region need the Dec 2026 vendor-submissions migration.
   submissionsReady: {
@@ -933,17 +940,30 @@ const coaIsPdf = computed(() => {
   return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))
 })
 
+const coaMaxMb = kbToMb(props.coaMaxKb)
+
+// Over the cap, nginx would answer with its own error page.
+function checkCoaSize() {
+  coaForm.clearErrors('file', 'thumbnail')
+  const errors = coaSizeErrors(coaForm.file, coaForm.thumbnail, props.coaMaxKb)
+  if (errors) coaForm.setError(errors)
+  return !errors
+}
+
 function onCoaFile(event) {
   coaForm.file = event.target.files?.[0] || null
   if (!coaIsPdf.value) coaForm.thumbnail = null
+  checkCoaSize()
 }
 
 function onCoaThumb(event) {
   coaForm.thumbnail = event.target.files?.[0] || null
+  checkCoaSize()
 }
 
 function uploadCoa() {
   if (!props.vendor || !coaForm.file || !coaForm.compound.trim()) return
+  if (!checkCoaSize()) return
   coaForm
     .transform((data) => ({ ...data, _token: usePage().props.csrf_token }))
     .post(`/admin/vendors/${props.vendor.id}/coas`, {

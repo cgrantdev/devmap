@@ -15,14 +15,22 @@ use Illuminate\Validation\ValidationException;
  */
 class CoaUpload
 {
+    /**
+     * Largest upload in KB (4.5 MB), for the COA and a PDF's first-page
+     * picture together. nginx refuses request bodies over 5 MB with its own
+     * error page before Laravel runs, so raise both together. Both upload
+     * pages get it as coaMaxKb and check files when they are picked.
+     */
+    public const MAX_KB = 4608;
+
     /** @return array<string, string> */
     public static function rules(): array
     {
         return [
-            // The COA: an image, or a PDF. 10 MB.
-            'file' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240',
+            // The COA: an image, or a PDF.
+            'file' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:'.self::MAX_KB,
             // For a PDF, a picture of its first page for the card. Optional.
-            'thumbnail' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'thumbnail' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:'.self::MAX_KB,
             'compound' => 'required|string|max:120',
             'lab' => 'nullable|string|max:120',
             'purity' => 'nullable|string|max:40',
@@ -33,13 +41,17 @@ class CoaUpload
     /** @return array<string, string> */
     public static function messages(): array
     {
+        $mb = self::maxMb();
+
         return [
             'file.required' => 'Choose the COA file.',
+            'file.uploaded' => "The COA file didn't upload. Try again, or use a file under {$mb} MB.",
             'file.mimes' => 'The COA must be a JPG, PNG, WebP or PDF file.',
-            'file.max' => 'The COA file can be up to 10 MB.',
+            'file.max' => "The COA file can be up to {$mb} MB.",
+            'thumbnail.uploaded' => "The first-page picture didn't upload. Try again, or use a smaller picture.",
             'thumbnail.image' => 'The first-page picture must be a JPG, PNG or WebP image.',
             'thumbnail.mimes' => 'The first-page picture must be a JPG, PNG or WebP image.',
-            'thumbnail.max' => 'The first-page picture can be up to 4 MB.',
+            'thumbnail.max' => "The first-page picture can be up to {$mb} MB.",
             'compound.required' => 'Say which product the COA is for.',
             'tested_on.before_or_equal' => 'The test date cannot be in the future.',
         ];
@@ -60,6 +72,13 @@ class CoaUpload
         if ($isPdf && ! $ready) {
             throw ValidationException::withMessages([
                 'file' => 'PDF COAs turn on after the pending database update. Upload an image for now.',
+            ]);
+        }
+        // The picture rides in the same request, so it counts toward the cap.
+        $picture = $request->file('thumbnail');
+        if ($isPdf && $picture && $file->getSize() + $picture->getSize() > self::MAX_KB * 1024) {
+            throw ValidationException::withMessages([
+                'thumbnail' => 'The PDF and its first-page picture can be up to '.self::maxMb().' MB together. Use a smaller picture, or leave it out.',
             ]);
         }
 
@@ -87,6 +106,12 @@ class CoaUpload
         $coa->save();
 
         return $coa;
+    }
+
+    /** MAX_KB for messages: 4.5. */
+    private static function maxMb(): float
+    {
+        return round(self::MAX_KB / 1024, 1);
     }
 
     private static function isPdf(UploadedFile $file): bool

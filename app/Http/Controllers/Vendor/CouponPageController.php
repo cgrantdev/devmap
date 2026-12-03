@@ -46,6 +46,7 @@ class CouponPageController extends Controller
             'coas' => $ready ? $this->coas($brand) : [],
             'location' => $ready ? $this->location($brand) : null,
             'maxPending' => VendorSubmissions::MAX_PENDING,
+            'coaMaxKb' => CoaUpload::MAX_KB,
         ]);
     }
 
