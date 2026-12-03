@@ -45,6 +45,8 @@ class CouponPageTest extends TestCase
         $this->assertNull($rows['GLP-2 TZ 25MG']['compound']);
         $this->assertSame('BPC-157', $rows['Wolverine Blend']['compound']);
         $this->assertEquals(8.1, collect($props['prices'])->firstWhere('price', 90.0)['per_mg']);
+        // Names open the product's page on Peptidemap, not the store.
+        $this->assertSame('/product/acme/tesamorelin-10mg-acme/'.$tesamorelin->id, $rows['Tesamorelin 10mg']['url']);
         // The date is the last import, not the last time a row was saved.
         $this->assertSame(now()->subDays(2)->format('M j, Y'), $props['pricesChecked']);
         $this->assertTrue($props['pricesAuto']);
@@ -171,6 +173,82 @@ class CouponPageTest extends TestCase
         $this->assertContains('Ships to the United States and Canada', array_column($ticksFacts, 'title'));
     }
 
+    public function test_a_code_check_shows_for_thirty_days(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'pmap', 10);
+        $agency = $this->user('seo_agency');
+
+        $props = $this->props('/coupon/acme');
+        $this->assertNull($props['codeVerified']);
+        $this->assertNotContains('Code last verified', array_column($props['facts'], 'title'));
+
+        $this->actingAs($agency)
+            ->put('/admin/seo/coupons/'.$brand->id.'/code-check', ['verified_on' => now()->toDateString()])
+            ->assertSessionHasNoErrors();
+
+        $setting = VendorSetting::where('brand_id', $brand->id)->firstOrFail();
+        $this->assertSame('PMAP', $setting->code_verified_code);
+
+        $props = $this->props('/coupon/acme');
+        $today = now()->format('M j, Y');
+        $this->assertSame($today, $props['codeVerified']);
+        $this->assertSame(['title' => 'Code last verified', 'detail' => $today], $props['facts'][0]);
+
+        $state = $this->actingAs($agency)->get('/admin/seo/coupons/'.$brand->id.'/edit')
+            ->assertOk()->viewData('page')['props']['codeCheck'];
+        $this->assertTrue($state['showing']);
+        $this->assertSame(now()->addDays(30)->format('M j, Y'), $state['until']);
+
+        $this->travel(30)->days();
+        $this->assertSame($today, $this->props('/coupon/acme')['codeVerified']);
+
+        $this->travel(1)->days();
+        $props = $this->props('/coupon/acme');
+        $this->assertNull($props['codeVerified']);
+        $this->assertNotContains('Code last verified', array_column($props['facts'], 'title'));
+    }
+
+    public function test_a_new_code_never_shows_the_old_check(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put('/admin/seo/coupons/'.$brand->id.'/code-check', ['verified_on' => now()->subDays(2)->toDateString()])
+            ->assertSessionHasNoErrors();
+        VendorSetting::where('brand_id', $brand->id)->update(['coupon_code' => 'NEW20']);
+
+        $this->assertNull($this->props('/coupon/acme')['codeVerified']);
+        $state = $this->actingAs($admin)->get('/admin/seo/coupons/'.$brand->id.'/edit')
+            ->viewData('page')['props']['codeCheck'];
+        $this->assertFalse($state['showing']);
+        $this->assertSame('code_changed', $state['hidden_because']);
+        $this->assertSame('PMAP', $state['code']);
+    }
+
+    public function test_a_code_check_cannot_be_future_dated_and_can_be_cleared(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->put('/admin/seo/coupons/'.$brand->id.'/code-check', ['verified_on' => now()->addDays(3)->toDateString()])
+            ->assertSessionHasErrors('verified_on');
+        $this->assertNull(VendorSetting::where('brand_id', $brand->id)->value('code_verified_at'));
+
+        $this->actingAs($admin)
+            ->put('/admin/seo/coupons/'.$brand->id.'/code-check', ['verified_on' => now()->toDateString()])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)
+            ->put('/admin/seo/coupons/'.$brand->id.'/code-check', ['verified_on' => null])
+            ->assertSessionHasNoErrors();
+
+        $setting = VendorSetting::where('brand_id', $brand->id)->firstOrFail();
+        $this->assertNull($setting->code_verified_at);
+        $this->assertNull($setting->code_verified_code);
+        $this->assertNull($this->props('/coupon/acme')['codeVerified']);
+    }
+
     public function test_more_codes_list_other_approved_vendors_biggest_discount_first(): void
     {
         $this->vendor('acme', 'Acme', 'PMAP', 10);
@@ -289,11 +367,16 @@ class CouponPageTest extends TestCase
 
     private function admin(): User
     {
+        return $this->user('admin');
+    }
+
+    private function user(string $role): User
+    {
         return User::create([
-            'name' => 'QA Admin',
-            'email' => 'qa-coupon-admin@example.test',
+            'name' => 'QA '.$role,
+            'email' => 'qa-coupon-'.$role.'@example.test',
             'password' => bcrypt('x'),
-            'role' => 'admin',
+            'role' => $role,
         ]);
     }
 }

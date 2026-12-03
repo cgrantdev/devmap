@@ -570,6 +570,8 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
     Route::get('/seo/coupons', [\App\Http\Controllers\Admin\SeoCouponsController::class, 'index'])->name('admin.seo.coupons');
     Route::get('/seo/coupons/{brand}/edit', [\App\Http\Controllers\Admin\SeoCouponsController::class, 'edit'])->name('admin.seo.coupons.edit');
     Route::put('/seo/coupons/{brand}', [\App\Http\Controllers\Admin\SeoCouponsController::class, 'update'])->name('admin.seo.coupons.update');
+    // "Code last verified" date for the coupon page (agency spec, Dec 2026).
+    Route::put('/seo/coupons/{brand}/code-check', [\App\Http\Controllers\Admin\SeoCouponsController::class, 'codeCheck'])->name('admin.seo.coupons.code-check');
 
     // Per-page analytics — GSC + internal signals for any one URL.
     // Deep-linked from the frontend AdminBar's "Analytics" button.

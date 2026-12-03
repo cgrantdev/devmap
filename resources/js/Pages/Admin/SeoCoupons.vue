@@ -23,6 +23,7 @@
               <th class="text-left px-4 py-3">Vendor</th>
               <th class="text-left px-4 py-3">Code</th>
               <th class="text-left px-4 py-3">Custom copy</th>
+              <th class="text-left px-4 py-3">Code checked</th>
               <th class="px-4 py-3"></th>
             </tr>
           </thead>
@@ -37,18 +38,22 @@
                 <span v-if="r.has_copy" class="text-emerald-700 font-medium">Yes</span>
                 <span v-else class="text-[color:var(--color-ink-subtle)]">Default</span>
               </td>
+              <td class="px-4 py-3 text-[12px] whitespace-nowrap">
+                <span v-if="r.code_checked" class="text-emerald-700 font-medium">{{ r.code_checked }}</span>
+                <span v-else class="text-[color:var(--color-ink-subtle)]">Not shown</span>
+              </td>
               <td class="px-4 py-3 text-right whitespace-nowrap">
                 <Link :href="`/admin/seo/coupons/${r.id}/edit`" class="text-[12px] font-semibold text-[color:var(--color-accent-700)] hover:underline">Edit →</Link>
                 <a :href="r.url" target="_blank" class="ml-3 text-[11px] text-[color:var(--color-ink-muted)] hover:text-[color:var(--color-ink)]">View ↗</a>
               </td>
             </tr>
             <tr v-if="!rows.length">
-              <td colspan="4" class="px-4 py-10 text-center text-[color:var(--color-ink-muted)]">No vendors with a coupon page match.</td>
+              <td colspan="5" class="px-4 py-10 text-center text-[color:var(--color-ink-muted)]">No vendors with a coupon page match.</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="text-[11px] text-[color:var(--color-ink-muted)]">Only active vendors with a coupon code have a coupon page. Codes themselves are managed by the Peptidemap team.</p>
+      <p class="text-[11px] text-[color:var(--color-ink-muted)]">Only active vendors with a coupon code have a coupon page. Codes themselves are managed by the Peptidemap team. "Code checked" is the date the page shows as "Code last verified"; it drops off 30 days after the check, or when the code changes.</p>
     </div>
   </AdminLayout>
 </template>

@@ -17,6 +17,53 @@
         Code <span class="ui-mono font-semibold text-[color:var(--color-ink)]">{{ brand.code || '—' }}</span>. Anything you fill in replaces that part of the page; blank fields keep the default shown in grey.
       </p>
 
+      <!-- "Code last verified" on the page. Its own form, so saving it
+           leaves unsaved copy below as it is. -->
+      <div class="mb-6 bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-3">
+        <h2 class="text-sm font-semibold text-[color:var(--color-ink)]">Code last verified</h2>
+        <p class="text-[12px] text-[color:var(--color-ink-muted)] leading-relaxed">
+          Enter a date only after applying <span class="ui-mono font-semibold text-[color:var(--color-ink)]">{{ brand.code || 'the code' }}</span> at the {{ brand.name }} checkout and seeing the discount.
+          The page shows "Code last verified" with this date for {{ codeCheck.days }} days. It hides sooner if the code changes.
+        </p>
+        <p v-if="!codeCheck.ready" class="text-[12px] text-amber-800">Available after the pending database update.</p>
+        <template v-else>
+          <p class="text-[12px]" :class="checkStatus.tone">{{ checkStatus.text }}</p>
+          <form @submit.prevent="saveCheck(check.verified_on)" class="flex flex-wrap items-end gap-3">
+            <div>
+              <label for="code-verified-on" class="block text-[11px] font-medium text-[color:var(--color-ink-muted)] mb-1">Day you checked the code</label>
+              <input
+                id="code-verified-on"
+                v-model="check.verified_on"
+                type="date"
+                :max="todayLocal"
+                :disabled="!brand.live"
+                :class="['ui-input w-auto', check.errors.verified_on ? 'border-red-500' : '']"
+              />
+            </div>
+            <button
+              type="button"
+              :disabled="!brand.live"
+              @click="check.verified_on = todayLocal"
+              class="h-[38px] text-[12px] font-medium text-[color:var(--color-ink-muted)] hover:text-[color:var(--color-ink)] disabled:opacity-40"
+            >Today</button>
+            <button
+              type="submit"
+              :disabled="check.processing || !brand.live || !check.verified_on"
+              class="bg-[color:var(--color-ink)] text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-40"
+            >{{ check.processing ? 'Saving…' : 'Save date' }}</button>
+            <button
+              v-if="codeCheck.date"
+              type="button"
+              :disabled="check.processing"
+              @click="saveCheck(null)"
+              class="rounded-lg border border-[color:var(--color-hairline)] px-4 py-2 text-sm font-semibold text-[color:var(--color-ink)] disabled:opacity-40"
+            >Clear</button>
+            <span v-if="checkSavedAt" class="self-center text-[12px] text-emerald-700">Saved {{ checkSavedAt }}</span>
+          </form>
+          <p v-if="check.errors.verified_on" class="text-[12px] text-red-600">{{ check.errors.verified_on }}</p>
+        </template>
+      </div>
+
       <form @submit.prevent="submit" class="space-y-6">
         <div class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-4">
           <h2 class="text-sm font-semibold text-[color:var(--color-ink)]">Search snippet</h2>
@@ -95,6 +142,8 @@ const props = defineProps({
   defaults: { type: Object, required: true },
   content: { type: Object, required: true },
   ready: { type: Boolean, default: false },
+  // { ready, days, date, date_label, code, showing, until, hidden_because }
+  codeCheck: { type: Object, default: () => ({ ready: false, days: 30 }) },
 })
 
 const form = useForm({
@@ -115,6 +164,43 @@ function submit() {
   form.put(`/admin/seo/coupons/${props.brand.id}`, {
     preserveScroll: true,
     onSuccess: () => { savedAt.value = new Date().toLocaleTimeString() },
+  })
+}
+
+// The browser's own date, so the agency's "today" is never refused.
+const todayLocal = (() => {
+  const d = new Date()
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 10)
+})()
+
+const check = useForm({ verified_on: props.codeCheck.date || '' })
+const checkSavedAt = ref('')
+
+const checkStatus = computed(() => {
+  const c = props.codeCheck
+  if (!c.date) {
+    return { text: 'Not checked yet. The page shows no date.', tone: 'text-[color:var(--color-ink-subtle)]' }
+  }
+  if (c.showing) {
+    return { text: `The page shows "Code last verified ${c.date_label}" until ${c.until}.`, tone: 'text-emerald-700' }
+  }
+  if (c.hidden_because === 'code_changed') {
+    return { text: `Not shown: ${c.code || 'the code'} was checked on ${c.date_label}, and the code is now ${props.brand.code || 'gone'}.`, tone: 'text-amber-800' }
+  }
+  return { text: `Not shown: the last check, on ${c.date_label}, is more than ${c.days} days old.`, tone: 'text-amber-800' }
+})
+
+// preserveState keeps unsaved copy in the form below.
+function saveCheck(day) {
+  checkSavedAt.value = ''
+  check.transform(() => ({ verified_on: day || null })).put(`/admin/seo/coupons/${props.brand.id}/code-check`, {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => {
+      check.verified_on = props.codeCheck.date || ''
+      checkSavedAt.value = new Date().toLocaleTimeString()
+    },
   })
 }
 </script>

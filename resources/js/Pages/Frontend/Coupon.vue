@@ -87,8 +87,8 @@
         <span v-if="sale.detail" class="text-amber-900"> {{ sale.detail }}</span>
       </div>
 
-      <!-- Facts with their source: rating, approved claims, and what the
-           vendor states about itself. -->
+      <!-- Facts with their source: the last code check, rating, approved
+           claims, and what the vendor states about itself. -->
       <div v-if="facts.length" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-5 mb-8">
         <div
           v-for="f in facts"
@@ -122,8 +122,9 @@
         </div>
       </div>
 
-      <!-- Prices with the code applied. Rows go out through /go/{id}, so
-           clicks are tracked and the code is added where the store allows. -->
+      <!-- Prices with the code applied. Product names open the product's
+           page on Peptidemap (Colin, Dec 4 2026); the Shop button above is
+           the way out to the store. -->
       <section v-if="prices.length" class="mb-10" aria-labelledby="coupon-prices">
         <template v-if="highlights.length">
           <div class="flex items-baseline justify-between gap-x-4 gap-y-1 mb-3 flex-wrap">
@@ -131,12 +132,11 @@
             <span v-if="pricesChecked" class="text-[12px] text-[color:var(--color-ink-subtle)]">Prices checked {{ pricesChecked }}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
-            <a
+            <component
+              :is="p.url ? 'a' : 'div'"
               v-for="p in highlights"
               :key="p.id"
-              :href="withSrc(`/go/${p.id}`)"
-              target="_blank"
-              rel="nofollow sponsored noopener"
+              :href="p.url"
               class="ui-focus group rounded-[12px] border border-[color:var(--color-hairline)] bg-white p-4 hover:border-emerald-300 transition-colors"
             >
               <div class="text-[14px] font-semibold text-[color:var(--color-ink)] leading-snug group-hover:text-emerald-800">{{ p.name }}</div>
@@ -146,7 +146,7 @@
                 <span class="ui-mono text-[13px] text-[color:var(--color-ink-subtle)] line-through">{{ money(p.price, p.currency) }}</span>
               </div>
               <div class="text-[12px] font-semibold text-emerald-700 mt-1.5">You save {{ money(p.saves, p.currency) }}</div>
-            </a>
+            </component>
           </div>
         </template>
 
@@ -176,11 +176,11 @@
               <tr v-for="(p, i) in prices" v-show="showAllPrices || i < PRICE_PREVIEW" :key="p.id">
                 <td class="px-3 sm:px-4 py-2.5 align-top">
                   <a
-                    :href="withSrc(`/go/${p.id}`)"
-                    target="_blank"
-                    rel="nofollow sponsored noopener"
+                    v-if="p.url"
+                    :href="p.url"
                     class="font-medium text-[color:var(--color-ink)] hover:text-[color:var(--color-accent-700)] hover:underline [overflow-wrap:anywhere]"
                   >{{ p.name }}</a>
+                  <span v-else class="font-medium text-[color:var(--color-ink)] [overflow-wrap:anywhere]">{{ p.name }}</span>
                   <div v-if="p.size" class="sm:hidden text-[11.5px] text-[color:var(--color-ink-subtle)] mt-0.5 [overflow-wrap:anywhere]">{{ p.size }}</div>
                 </td>
                 <td class="hidden sm:table-cell px-3 py-2.5 align-top text-[color:var(--color-ink-muted)] [overflow-wrap:anywhere]">{{ p.size || '–' }}</td>
@@ -294,7 +294,8 @@
                 <svg :class="FAQ_CHEVRON" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </summary>
               <p :class="FAQ_ANSWER">
-                {{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. Peptidemap does not test codes — confirm the discount at checkout.
+                <template v-if="codeVerified">{{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. Peptidemap last confirmed it works at checkout on {{ codeVerified }}.</template>
+                <template v-else>{{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. Peptidemap does not test codes — confirm the discount at checkout.</template>
                 <span v-if="coupon.percent_off">The vendor lists it as {{ coupon.percent_off }}% off; confirm at checkout.</span>
               </p>
             </details>
@@ -358,7 +359,6 @@
 import { ref, computed, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import ModernLayout from '@/Pages/Layouts/ModernLayout.vue'
-import { withSrc } from '@/composables/useOutbound'
 
 const props = defineProps({
   brand: { type: Object, required: true },
@@ -370,8 +370,12 @@ const props = defineProps({
   sales: { type: Array, default: () => [] },
   // [{ title, detail }], each detail naming its source.
   facts: { type: Array, default: () => [] },
-  // Every listing, most expensive first: { id, name, compound, size,
-  // price, final_price, saves, per_mg, currency }.
+  // 'Dec 4, 2026': the last day the code was applied at checkout, within
+  // 30 days, or null.
+  codeVerified: { type: String, default: null },
+  // Every listing, most expensive first: { id, url, name, compound, size,
+  // price, final_price, saves, per_mg, currency }. url is the product's
+  // page on Peptidemap, or null.
   prices: { type: Array, default: () => [] },
   pricesChecked: { type: String, default: null },
   // An import refreshed these prices in the last 30 days.

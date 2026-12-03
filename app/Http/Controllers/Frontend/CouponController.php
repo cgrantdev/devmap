@@ -57,8 +57,13 @@ class CouponController extends Controller
         $brand = Brand::where('slug', $slug)
             ->where('is_active', true)
             // feed_last_synced_at dates prices for vendors synced by their
-            // own command; read in priceRows(), never serialized.
-            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect([...self::BOOST_COLUMNS, 'feed_last_synced_at'])->with('location')])
+            // own command; read in priceRows(). The code check columns feed
+            // the "Code last verified" card. Neither is serialized.
+            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect([
+                ...self::BOOST_COLUMNS,
+                'feed_last_synced_at',
+                ...(VendorSetting::codeCheckReady() ? VendorSetting::CODE_CHECK_COLUMNS : []),
+            ])->with('location')])
             ->firstOrFail();
 
         $vs = $brand->vendorSetting;
@@ -88,6 +93,9 @@ class CouponController extends Controller
 
         $couponCode = strtoupper($vs->coupon_code);
         $percentOff = CouponPageSeo::percentOff($vs->coupon_discount_percent);
+        // The day the agency or an admin last applied this code at
+        // checkout, if within 30 days (set in Coupon SEO).
+        $codeVerified = VendorSetting::codeCheckReady() ? $vs->codeVerifiedOn() : null;
 
         $affiliateUrl = $vs->referral_url ?: ($vs->shop_url ?: $vs->website);
 
@@ -194,7 +202,8 @@ class CouponController extends Controller
             ] : null,
             'seo' => $seo,
             'sales' => $this->liveSales($brand, $vs, $couponCode),
-            'facts' => $this->trustFacts($brand, $vs, $usps, $shipsTo),
+            'facts' => $this->trustFacts($brand, $vs, $usps, $shipsTo, $codeVerified),
+            'codeVerified' => $codeVerified?->format('M j, Y'),
             'prices' => $prices['rows'],
             'pricesChecked' => $prices['checked']?->format('M j, Y'),
             // An import has refreshed these prices in the last 30 days.
@@ -292,8 +301,13 @@ class CouponController extends Controller
                 $size .= 'mg';
             }
 
+            // The product's own page on Peptidemap (Colin, Dec 4 2026). The
+            // Shop button is the way out to the store.
+            $productSlug = trim((string) ($row['slug'] ?? ''));
+
             $rows[] = [
                 'id' => $row['id'],
+                'url' => $productSlug !== '' ? "/product/{$brand->slug}/{$productSlug}/{$row['id']}" : null,
                 'name' => $name,
                 'compound' => $showCompound ? $compound : null,
                 'size' => $size !== '' ? $size : null,
@@ -369,19 +383,23 @@ class CouponController extends Controller
 
     /**
      * The proof strip, as the agency's Dec 2026 spec lists it. A card shows
-     * only when its data exists: the Peptidemap rating (approved reviews
-     * left on Peptidemap, never imported ones), three testing claims the
-     * vendor states, and one shipping card. Peptidemap tests neither codes
-     * nor products.
+     * only when its data exists: the last code check (within 30 days, for
+     * the code shown), the Peptidemap rating (approved reviews left on
+     * Peptidemap, never imported ones), three testing claims the vendor
+     * states, and one shipping card. Peptidemap tests no products.
      *
      * @param  list<string>  $usps
      * @param  list<string>  $shipsTo
      * @return list<array{title: string, detail: string}>
      */
-    private function trustFacts(Brand $brand, VendorSetting $vs, array $usps, array $shipsTo): array
+    private function trustFacts(Brand $brand, VendorSetting $vs, array $usps, array $shipsTo, ?Carbon $codeVerified): array
     {
         $stated = 'Stated by '.$brand->name;
         $facts = [];
+
+        if ($codeVerified) {
+            $facts[] = ['title' => 'Code last verified', 'detail' => $codeVerified->format('M j, Y')];
+        }
 
         $reviews = (int) ($brand->rating_count ?? 0);
         $average = (float) ($brand->rating_average ?? 0);

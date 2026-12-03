@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class VendorSetting extends Model
 {
@@ -115,6 +116,7 @@ class VendorSetting extends Model
         'coupon_boost_expires_at' => 'datetime',
         'coupon_boost_starts_at' => 'datetime',
         'feed_last_synced_at' => 'datetime',
+        'code_verified_at' => 'date',
         'coupon_boost_percent' => 'float',
         'external_rating_avg' => 'float',
         'affiliate_credentials' => 'encrypted',
@@ -250,6 +252,58 @@ class VendorSetting extends Model
     public function scopeForCard($query)
     {
         return $query->select(self::CARD_COLUMNS);
+    }
+
+    /** Days a code check shows on /coupon/{slug} (agency spec, Dec 2026). */
+    public const CODE_CHECK_DAYS = 30;
+
+    /**
+     * code_verified_at and code_verified_code: the day the agency or an
+     * admin applied the code at checkout and saw the discount, and the code
+     * they applied. Set in Coupon SEO only, never by the vendor, so neither
+     * is fillable. Load them only where the result is mapped, not
+     * serialized.
+     */
+    public const CODE_CHECK_COLUMNS = ['code_verified_at', 'code_verified_code'];
+
+    private const CODE_CHECK_READY_KEY = 'vendor_settings_code_check_ready';
+
+    /**
+     * Whether the code check columns exist (2026_12_04_130000). A failed
+     * migration is silent on deploy, so readers ask before selecting them.
+     */
+    public static function codeCheckReady(): bool
+    {
+        if (Cache::get(self::CODE_CHECK_READY_KEY)) {
+            return true;
+        }
+        $ready = Schema::hasColumn('vendor_settings', 'code_verified_at')
+            && Schema::hasColumn('vendor_settings', 'code_verified_code');
+        if ($ready) {
+            Cache::forever(self::CODE_CHECK_READY_KEY, true);
+        }
+
+        return $ready;
+    }
+
+    /**
+     * The day the live code was last checked at checkout, while that is
+     * no more than CODE_CHECK_DAYS ago. Null once the code changes (a boost
+     * code included), so a new code never shows an old check.
+     */
+    public function codeVerifiedOn(): ?Carbon
+    {
+        $day = $this->code_verified_at;
+        $code = strtoupper(trim((string) $this->coupon_code));
+        if (! $day instanceof \DateTimeInterface || $code === '') {
+            return null;
+        }
+        if (strtoupper(trim((string) $this->code_verified_code)) !== $code) {
+            return null;
+        }
+        $day = Carbon::instance($day)->startOfDay();
+
+        return $day->gte(Carbon::today()->subDays(self::CODE_CHECK_DAYS)) ? $day : null;
     }
 
     /**
