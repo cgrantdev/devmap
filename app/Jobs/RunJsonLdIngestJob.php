@@ -28,10 +28,13 @@ use Illuminate\Support\Sleep;
  *      root reads {root}/sitemap.xml first. Otherwise (or when the root
  *      has no usable sitemap) take every /products/{slug} link (or
  *      configured link pattern) on the listing page.
- *   2. For each unique product URL, GET the page and pull the first
- *      <script type="application/ld+json"> block whose @type is Product.
+ *   2. For each unique product URL, GET the page and read every Product in
+ *      its <script type="application/ld+json"> blocks. A page with no
+ *      Product reads the variants of its ProductGroup instead (Jupiter
+ *      Peptides lists "Single" and "10-Pack" of each size that way).
  *   3. Extract name, image, offers.price, sku, availability, and the size
- *      at the end of the name → stage.
+ *      at the end of the name → stage. A pack of several vials
+ *      ("10-Pack") is marked, so a new product from it is a kit.
  *
  * Pages are fetched half a second apart. A 401, 403 or 429 stops the run
  * and pushes the next one out (a day, or six hours for a rate limit).
@@ -155,8 +158,8 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     /**
      * The size at the end of a product name: "BPC-157 10mg" → "10mg",
      * "IGF-1 LR3 0.1mg" → "0.1mg", "BPC-157 + TB-500 Blend 5mg + 5mg" →
-     * "5mg/5mg". Null when the name does not end in a size ("GHK-Cu Face
-     * Serum 1.5%", "BPC-157 10mg x 10").
+     * "5mg/5mg", "Glutathione · 1,500 mg" → "1500mg". Null when the name
+     * does not end in a size ("GHK-Cu Face Serum 1.5%", "BPC-157 10mg x 10").
      */
     public static function sizeFromName(?string $name): ?string
     {
@@ -164,7 +167,8 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             return null;
         }
         // "10 mg/vial", "10 mg per vial", "1 mg vial": the size is per vial.
-        $name = (string) preg_replace('~\s*(?:/\s*vial|per\s+vial|vials?)\s*$~i', '', trim($name));
+        // "GLOW · 70 mg total": a blend's size is its total.
+        $name = (string) preg_replace('~\s*(?:/\s*vial|per\s+vial|vials?|total)\s*$~i', '', self::withoutThousands(trim($name)));
         $amount = '\d+(?:\.\d+)?\s*(?:mcg|mg|iu|ml|g)';
         if (!preg_match('~(?<![\w.])(' . $amount . '(?:\s*[+/]\s*' . $amount . ')*)\s*$~i', $name, $m)) {
             return null;
@@ -190,6 +194,57 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     }
 
     /**
+     * How many vials a listing sells when it names a pack: "BPC-157 ·
+     * 10 mg - 10-Pack" → 10, "Pack of 5" → 5, "BPC-157 10mg — 10 vials"
+     * → 10. Zero when it names none.
+     */
+    public static function packCount(string $name): int
+    {
+        if (preg_match('~\b(\d+)\s*-?\s*pack\b|\bpack\s+of\s+(\d+)\b|\b(\d+)\s+vials\b~i', $name, $m) !== 1) {
+            return 0;
+        }
+
+        // One group matched; the others are empty.
+        return (int) implode('', array_slice($m, 1));
+    }
+
+    /**
+     * "1,500 mg" → "1500 mg", "10,000 IU" → "10000 IU".
+     */
+    private static function withoutThousands(string $text): string
+    {
+        return (string) preg_replace('/(?<=\d),(?=\d{3}(?!\d))/', '', $text);
+    }
+
+    /**
+     * The size of a ProductGroup variant whose own name leaves it out
+     * ("BPC-157 · 10 mg - 10-Pack"): the group's, from its name ("BPC-157 ·
+     * 10 mg") or else its page URL. Null for a group of several sizes
+     * ("AOD 9604 · 5 mg and 10 mg"), whose variants have to name theirs.
+     */
+    private static function groupSize(mixed $name, string $url): ?string
+    {
+        $name = is_string($name) ? $name : '';
+        $amounts = preg_match_all('~(?<![\w.])\d+(?:\.\d+)?\s*(?:mcg|mg|iu|ml|g)\b~i', self::withoutThousands($name));
+
+        return $amounts > 1 ? null : (self::sizeFromName($name) ?? self::sizeFromUrl($url));
+    }
+
+    /**
+     * raw_data marking a pack of several vials of one size, which
+     * IngestionService::promote() lists as a kit. A pack with no size
+     * (a box of 100 syringes) is not marked.
+     *
+     * @return array<string, int>
+     */
+    private static function packData(string $name, ?string $size): array
+    {
+        $vials = $size !== null ? self::packCount($name) : 0;
+
+        return $vials > 1 ? ['vials' => $vials] : [];
+    }
+
+    /**
      * The staged rows for one Product node: one row per offer when the
      * offers name sizes (V8 Peptides lists each size of a product as an
      * offer named "10 mg"), otherwise one row at the first price in the
@@ -206,8 +261,10 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             return [];
         }
 
+        // Set on the variants of a ProductGroup (see variantsOf()).
+        $group = is_array($product['_group'] ?? null) ? $product['_group'] : null;
         $description = is_string($product['description'] ?? null) ? trim(strip_tags($product['description'])) : null;
-        $url = $this->productUrl($product, $pageUrl);
+        $url = $group !== null ? $this->variantUrl($product, $pageUrl) : $this->productUrl($product, $pageUrl);
         $pack = $this->packNote($description);
         $common = [
             'source_type' => ScrapedProduct::SOURCE_JSON_LD,
@@ -227,14 +284,17 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             foreach ($sized as $offer) {
                 $label = trim((string) $offer['name']);
                 $offerUrl = $this->offerUrl($offer, $url, $label, count($sized) > 1);
+                $listingName = (stripos($name, $label) === false ? $name . ' ' . $label : $name) . $pack;
+                $size = self::sizeFromName($label);
                 $rows[] = $common + [
                     'external_id' => (string) ($offer['sku'] ?? $offerUrl),
                     'source_url' => $offerUrl,
-                    'name' => (stripos($name, $label) === false ? $name . ' ' . $label : $name) . $pack,
+                    'name' => $listingName,
                     'price' => (float) $offer['price'],
                     'stock_status' => $this->stockStatus($offer['availability'] ?? null),
-                    'dosage' => self::sizeFromName($label),
-                    'raw_data' => ['sku' => $offer['sku'] ?? null, 'currency' => $offer['priceCurrency'] ?? null],
+                    'dosage' => $size,
+                    'raw_data' => ['sku' => $offer['sku'] ?? null, 'currency' => $offer['priceCurrency'] ?? null]
+                        + self::packData($listingName, $size),
                 ];
             }
 
@@ -245,19 +305,23 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         if (!$offer || !isset($offer['price'])) {
             return [];
         }
-        $size = $nameSize ?? self::sizeFromUrl($url);
+        $size = $nameSize ?? ($group !== null ? self::groupSize($group['name'] ?? null, $url) : self::sizeFromUrl($url));
         // "Adamax" from /product/adamax-5mg is listed as "Adamax 5mg";
         // "Water 30 mL bottle" already names its size.
-        $namesSize = $size !== null && str_contains(strtolower((string) preg_replace('/\s+/', '', $name)), $size);
+        $namesSize = $size !== null
+            && str_contains(strtolower((string) preg_replace('/\s+/', '', self::withoutThousands($name))), $size);
+        $listingName = ($nameSize === null && $size !== null && !$namesSize ? $name . ' ' . $size : $name) . $pack;
 
         return [$common + [
-            'external_id' => (string) ($product['sku'] ?? $product['@id'] ?? $pageUrl),
+            // Variants of one page each need their own key.
+            'external_id' => (string) ($product['sku'] ?? $product['@id'] ?? ($group !== null ? $url : $pageUrl)),
             'source_url' => $url,
-            'name' => ($nameSize === null && $size !== null && !$namesSize ? $name . ' ' . $size : $name) . $pack,
+            'name' => $listingName,
             'price' => (float) $offer['price'],
             'stock_status' => $this->stockStatus($offer['availability'] ?? null),
             'dosage' => $size,
-            'raw_data' => ['sku' => $product['sku'] ?? null, 'currency' => $offer['priceCurrency'] ?? null],
+            'raw_data' => ['sku' => $product['sku'] ?? null, 'currency' => $offer['priceCurrency'] ?? null]
+                + self::packData($listingName, $size),
         ]];
     }
 
@@ -292,6 +356,30 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         $strip = fn (string $u) => (string) preg_replace('~[?#].*$~', '', $u);
 
         return $url !== '' && str_starts_with($url, 'http') && $strip($url) === $strip($pageUrl) ? $url : $pageUrl;
+    }
+
+    /**
+     * A ProductGroup variant's own URL on this page: its url or its
+     * offer's (".../bpc157-10mg?variant=69a5..."), else the page with its
+     * SKU as a fragment, so each variant is its own product.
+     */
+    private function variantUrl(array $variant, string $pageUrl): string
+    {
+        $strip = fn (string $u) => (string) preg_replace('~[?#].*$~', '', $u);
+        $offers = $variant['offers'] ?? null;
+        $offer = is_array($offers) && array_is_list($offers) ? ($offers[0] ?? null) : $offers;
+        $candidates = [$variant['url'] ?? null, is_array($offer) ? ($offer['url'] ?? null) : null];
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && $candidate !== $pageUrl && str_starts_with($candidate, 'http')
+                && $strip($candidate) === $strip($pageUrl)) {
+                return $candidate;
+            }
+        }
+
+        $key = $variant['sku'] ?? $variant['name'] ?? null;
+        $fragment = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(is_scalar($key) ? (string) $key : '')), '-');
+
+        return $fragment !== '' ? $pageUrl . '#' . $fragment : $pageUrl;
     }
 
     /**
@@ -444,7 +532,8 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     /**
      * Every Product node in the page's JSON-LD blocks: top-level objects,
      * arrays of blocks, @graph members, and a Product one level inside
-     * another node (WebPage.mainEntity).
+     * another node (WebPage.mainEntity). A page with no Product node gives
+     * the variants of its ProductGroups instead.
      *
      * @return list<array<string, mixed>>
      */
@@ -452,34 +541,72 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     {
         preg_match_all('#<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>#si', $html, $matches);
         $found = [];
+        $variants = [];
         foreach ($matches[1] ?? [] as $raw) {
             $decoded = json_decode(trim($raw), true);
             if (!is_array($decoded)) continue;
             foreach (array_is_list($decoded) ? $decoded : [$decoded] as $node) {
                 if (!is_array($node)) continue;
-                if ($this->isProductType($node['@type'] ?? null)) {
-                    $found[] = $node;
-                    continue;
-                }
-                foreach ($node as $key => $value) {
-                    if (!is_array($value)) continue;
-                    $children = $key === '@graph' && array_is_list($value) ? $value : (array_is_list($value) ? [] : [$value]);
-                    foreach ($children as $child) {
-                        if (is_array($child) && $this->isProductType($child['@type'] ?? null)) {
-                            $found[] = $child;
+                $candidates = [$node];
+                if (!$this->hasType($node, 'Product') && !$this->hasType($node, 'ProductGroup')) {
+                    $candidates = [];
+                    foreach ($node as $key => $value) {
+                        if (!is_array($value)) continue;
+                        $children = $key === '@graph' && array_is_list($value) ? $value : (array_is_list($value) ? [] : [$value]);
+                        foreach ($children as $child) {
+                            if (is_array($child)) $candidates[] = $child;
                         }
+                    }
+                }
+                foreach ($candidates as $candidate) {
+                    if ($this->hasType($candidate, 'Product')) {
+                        $found[] = $candidate;
+                    } elseif ($this->hasType($candidate, 'ProductGroup')) {
+                        array_push($variants, ...$this->variantsOf($candidate));
                     }
                 }
             }
         }
 
+        return $found !== [] ? $found : $variants;
+    }
+
+    /**
+     * The variants of a ProductGroup, each a Product that carries the
+     * group's description and image when it has none of its own, and the
+     * group's name under _group (for the size; see listingsFor()).
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function variantsOf(array $group): array
+    {
+        $variants = $group['hasVariant'] ?? null;
+        if (!is_array($variants)) {
+            return [];
+        }
+
+        $found = [];
+        foreach (array_is_list($variants) ? $variants : [$variants] as $variant) {
+            // A bare {"@id": ...} reference has no name or price to read.
+            if (!is_array($variant) || !isset($variant['offers'])) {
+                continue;
+            }
+            $found[] = $variant + [
+                'name' => $group['name'] ?? null,
+                'description' => $group['description'] ?? null,
+                'image' => $group['image'] ?? null,
+                '_group' => ['name' => $group['name'] ?? null],
+            ];
+        }
+
         return $found;
     }
 
-    private function isProductType(mixed $type): bool
+    private function hasType(array $node, string $type): bool
     {
-        if (is_string($type)) return $type === 'Product';
-        if (is_array($type)) return in_array('Product', $type, true);
+        $value = $node['@type'] ?? null;
+        if (is_string($value)) return $value === $type;
+        if (is_array($value)) return in_array($type, $value, true);
         return false;
     }
 

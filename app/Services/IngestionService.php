@@ -318,6 +318,7 @@ class IngestionService
                     'description' => $staged->description,
                     'brand_id' => $brandId,
                     'product_category_id' => $categoryId,
+                    'product_type' => $this->isPackOfVials($staged) ? 'Kit' : null,
                     'size_mg' => $this->sizeFrom($staged->dosage),
                     'price' => $staged->price,
                     'discount_price' => $staged->discount_price,
@@ -381,6 +382,23 @@ class IngestionService
         $size = $this->sizeFrom($staged->dosage);
 
         return $size !== null && trim((string) $product->size_mg) === '' ? ['size_mg' => $size] : [];
+    }
+
+    /**
+     * True when the JSON-LD importer read a pack of several vials off the
+     * listing ("BPC-157 · 10 mg - 10-Pack"; RunJsonLdIngestJob::packData()),
+     * so a new product from it is a kit rather than one vial. Other
+     * importers keep the store's own fields in raw_data, so only that
+     * importer's rows are read.
+     */
+    private function isPackOfVials(ScrapedProduct $staged): bool
+    {
+        $raw = $staged->raw_data;
+
+        return $staged->source_type === ScrapedProduct::SOURCE_JSON_LD
+            && is_array($raw)
+            && is_numeric($raw['vials'] ?? null)
+            && (int) $raw['vials'] > 1;
     }
 
     /**

@@ -21,7 +21,8 @@ use Tests\TestCase;
  * Importers for vendors that declined API keys (25 Nov 2026): the JSON-LD
  * importer's per-size offers, several products per page, URL sizes and
  * WooCommerce price specs; the WooCommerce Store API importer; and feed
- * rows whose URLs are not /product/ paths.
+ * rows whose URLs are not /product/ paths. Also the JSON-LD importer's
+ * ProductGroup variants and packs (Jupiter Peptides, 4 Dec 2026).
  */
 class VendorImportersTest extends TestCase
 {
@@ -140,6 +141,7 @@ class VendorImportersTest extends TestCase
         $single = Product::where('product_url', $page.'#variant-5')->firstOrFail();
         $this->assertSame('BPC-157 10 mg — 10 vials', $single->name);
         $this->assertSame('10mg', $single->size_mg);
+        $this->assertSame('Kit', $single->product_type);
         $combo = Product::where('product_url', $page.'#variant-18')->firstOrFail();
         $this->assertSame('10mg/10mg', $combo->size_mg);
         $this->assertEquals(330, (float) $combo->price);
@@ -191,6 +193,136 @@ class VendorImportersTest extends TestCase
         $this->assertSame('10mg', RunJsonLdIngestJob::sizeFromUrl('https://x.example/product/SS-31-10-mg'));
         $this->assertNull(RunJsonLdIngestJob::sizeFromUrl('https://x.example/product/retatrutide'));
         $this->assertNull(RunJsonLdIngestJob::sizeFromUrl('https://x.example/bpc-157-canada.html'));
+        // Jupiter Peptides' names.
+        $this->assertSame('1500mg', RunJsonLdIngestJob::sizeFromName('Glutathione · 1,500 mg'));
+        $this->assertSame('10000iu', RunJsonLdIngestJob::sizeFromName('HCG · 10,000 IU'));
+        $this->assertSame('70mg', RunJsonLdIngestJob::sizeFromName('GLOW · 70 mg total'));
+        $this->assertSame('15iu', RunJsonLdIngestJob::sizeFromName('HGH 191AA 10-Pack · 15 IU per vial'));
+        $this->assertSame('5mg', RunJsonLdIngestJob::sizeFromName('AOD 9604 · 5 mg and 10 mg - Single 5MG'));
+        $this->assertNull(RunJsonLdIngestJob::sizeFromName('BPC-157 · 10 mg - 10-Pack'));
+    }
+
+    public function test_packs_are_read_from_names(): void
+    {
+        $this->assertSame(10, RunJsonLdIngestJob::packCount('BPC-157 · 10 mg - 10-Pack'));
+        $this->assertSame(10, RunJsonLdIngestJob::packCount('HGH 191AA 10-Pack · 15 IU per vial'));
+        $this->assertSame(5, RunJsonLdIngestJob::packCount('Semax 10mg (Pack of 5)'));
+        $this->assertSame(10, RunJsonLdIngestJob::packCount('BPC-157 10 mg — 10 vials'));
+        $this->assertSame(0, RunJsonLdIngestJob::packCount('BPC-157 · 10 mg - Single'));
+        $this->assertSame(0, RunJsonLdIngestJob::packCount('Kisspeptin-10 · 10 mg - Single'));
+    }
+
+    public function test_a_product_group_lists_each_variant_and_a_pack_as_a_kit(): void
+    {
+        // Jupiter Peptides: a ProductGroup per page; a single vial and a
+        // 10-pack of each size, each offer on its own ?variant= URL.
+        $config = $this->config('jupiter-test', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'CAD',
+            ['url_pattern' => '~^/catalog/item-details/product/[^/]+/?$~i']);
+        $page = 'https://shop.example.com/catalog/item-details/product/bpc157-10mg';
+        $syringes = 'https://shop.example.com/catalog/item-details/product/syringes';
+        $variant = fn (string $option, string $sku, float $price, string $id) => [
+            '@type' => 'Product',
+            'name' => 'BPC-157 · 10 mg - '.$option,
+            'sku' => $sku,
+            'offers' => ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/InStock', 'url' => $page.'?variant='.$id],
+        ];
+        $this->fakeSite([
+            $page => [[
+                '@type' => 'ProductGroup',
+                'name' => 'BPC-157 · 10 mg',
+                'url' => $page,
+                'description' => 'BPC-157 is a pentadecapeptide.',
+                'image' => ['https://shop.example.com/bpc-157.webp'],
+                'offers' => ['@type' => 'AggregateOffer', 'lowPrice' => 58.99, 'highPrice' => 464.99, 'priceCurrency' => 'CAD'],
+                'hasVariant' => [
+                    $variant('Single', 'JP-BPC157-10MG', 58.99, 'a1'),
+                    $variant('10-Pack', 'JP-BPC157-10MG-10', 464.99, 'a2'),
+                ],
+            ]],
+            // A box of 100 syringes has no size, so it is not a kit.
+            $syringes => [[
+                '@type' => 'Product',
+                'name' => 'Disposable Syringes — 1mL / 30G / 8mm (100 Pack)',
+                'url' => $syringes,
+                'offers' => ['@type' => 'Offer', 'price' => 19.99, 'priceCurrency' => 'CAD', 'url' => $syringes],
+            ]],
+        ]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $single = Product::where('product_url', $page.'?variant=a1')->firstOrFail();
+        $this->assertSame('BPC-157 · 10 mg - Single', $single->name);
+        $this->assertSame('10mg', $single->size_mg);
+        $this->assertEquals(58.99, (float) $single->price);
+        $this->assertNull($single->product_type);
+        $pack = Product::where('product_url', $page.'?variant=a2')->firstOrFail();
+        $this->assertSame('BPC-157 · 10 mg - 10-Pack', $pack->name);
+        $this->assertSame('10mg', $pack->size_mg);
+        $this->assertEquals(464.99, (float) $pack->price);
+        $this->assertSame('Kit', $pack->product_type);
+        $this->assertNull(Product::where('product_url', $syringes)->value('product_type'));
+        $this->assertSame(3, Product::where('brand_id', $config->vendor_id)->count());
+
+        // Variants carry the group's description and image.
+        $staged = ScrapedProduct::where('external_id', 'JP-BPC157-10MG-10')->firstOrFail();
+        $this->assertSame('BPC-157 is a pentadecapeptide.', $staged->description);
+        $this->assertSame('https://shop.example.com/bpc-157.webp', $staged->image_url);
+    }
+
+    public function test_a_variant_takes_its_size_only_from_a_group_of_one_size(): void
+    {
+        $config = $this->config('jupiter-sizes', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'CAD',
+            ['url_pattern' => '~^/catalog/item-details/product/[^/]+/?$~i']);
+        $aod = 'https://shop.example.com/catalog/item-details/product/aod9604-5mg-10mg';
+        $glow = 'https://shop.example.com/catalog/item-details/product/glow-blend';
+        $offer = fn (string $page, string $id, float $price) => ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => 'CAD', 'url' => $page.'?variant='.$id];
+        $this->fakeSite([
+            $aod => [[
+                '@type' => 'ProductGroup',
+                'name' => 'AOD 9604 · 5 mg and 10 mg',
+                'hasVariant' => [
+                    ['@type' => 'Product', 'name' => 'AOD 9604 · 5 mg and 10 mg - Single 5MG', 'sku' => 'JP-AOD-5', 'offers' => $offer($aod, 'b1', 59.99)],
+                    ['@type' => 'Product', 'name' => 'AOD 9604 · 5 mg and 10 mg - 10-Pack', 'sku' => 'JP-AOD-X', 'offers' => $offer($aod, 'b2', 784.99)],
+                ],
+            ]],
+            $glow => [[
+                '@type' => 'ProductGroup',
+                'name' => 'GLOW · 70 mg total',
+                'hasVariant' => [
+                    ['@type' => 'Product', 'name' => 'GLOW · 70 mg total - 10-Pack', 'sku' => 'JP-GLOW-10', 'offers' => $offer($glow, 'c1', 784.99)],
+                ],
+            ]],
+        ]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $this->assertSame('5mg', Product::where('product_url', $aod.'?variant=b1')->value('size_mg'));
+        // Two sizes in the group and none in the variant: no size is
+        // guessed, and an unsized pack is not marked as a kit.
+        $unsized = Product::where('product_url', $aod.'?variant=b2')->firstOrFail();
+        $this->assertNull($unsized->size_mg);
+        $this->assertNull($unsized->product_type);
+        $glowPack = Product::where('product_url', $glow.'?variant=c1')->firstOrFail();
+        $this->assertSame('70mg', $glowPack->size_mg);
+        $this->assertSame('GLOW · 70 mg total - 10-Pack', $glowPack->name);
+        $this->assertSame('Kit', $glowPack->product_type);
+    }
+
+    public function test_a_page_with_a_product_ignores_its_product_group(): void
+    {
+        // Stores already read through their Product nodes keep their listings.
+        $config = $this->config('group-and-product', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD');
+        $page = 'https://shop.example.com/products/tb-500';
+        $this->fakeSite([$page => [
+            ['@type' => 'Product', 'name' => 'TB-500 10mg', 'url' => $page, 'offers' => ['@type' => 'Offer', 'price' => '55.00', 'priceCurrency' => 'USD']],
+            ['@type' => 'ProductGroup', 'name' => 'TB-500', 'hasVariant' => [
+                ['@type' => 'Product', 'name' => 'TB-500 5mg', 'sku' => 'TB-5', 'offers' => ['@type' => 'Offer', 'price' => '35.00', 'priceCurrency' => 'USD', 'url' => $page.'?variant=5']],
+            ]],
+        ]]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $this->assertSame([$page], Product::where('brand_id', $config->vendor_id)->pluck('product_url')->all());
     }
 
     public function test_the_woo_store_api_lists_each_variation_and_skips_add_ons(): void
