@@ -33,15 +33,17 @@
         <form v-if="!claims[type] || claims[type].status !== 'approved'" @submit.prevent="submit(type)" class="mt-4 pt-4 border-t border-slate-100 space-y-3">
           <div>
             <label class="block text-[12px] font-semibold text-slate-700 mb-1">Supporting document</label>
-            <input :ref="el => (fileRefs[type] = el)" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="block w-full text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 file:cursor-pointer cursor-pointer" />
-            <p class="mt-1 text-[11px] text-slate-500">PDF, PNG, JPG, or WebP · up to 15 MB. Facility audit, cert, or batch COAs.</p>
+            <input :ref="el => (fileRefs[type] = el)" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" @change="pickFile(type, $event)" class="block w-full text-sm text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600 file:cursor-pointer cursor-pointer" />
+            <p class="mt-1 text-[11px] text-slate-500">PDF, PNG, JPG, or WebP · up to {{ maxMb }} MB. Facility audit, cert, or batch COAs.</p>
+            <p v-if="forms[type].errors.document || forms[type].errors.type" role="alert" class="mt-1 text-[12px] text-red-600">{{ forms[type].errors.document || forms[type].errors.type }}</p>
           </div>
           <div>
             <label class="block text-[12px] font-semibold text-slate-700 mb-1">Notes for the reviewer (optional)</label>
-            <textarea v-model="notesDraft[type]" rows="3" placeholder="Anything the reviewer should know…" class="w-full text-[13px] border border-slate-200 rounded p-2 focus:outline-none focus:border-slate-400"></textarea>
+            <textarea v-model="forms[type].notes" rows="3" maxlength="2000" placeholder="Anything the reviewer should know…" class="w-full text-[13px] border border-slate-200 rounded p-2 focus:outline-none focus:border-slate-400"></textarea>
+            <p v-if="forms[type].errors.notes" role="alert" class="mt-1 text-[12px] text-red-600">{{ forms[type].errors.notes }}</p>
           </div>
           <div class="flex items-center justify-end">
-            <button type="submit" class="text-[13px] font-semibold text-white bg-slate-800 hover:bg-slate-900 px-4 py-2 rounded">Submit for review →</button>
+            <button type="submit" :disabled="forms[type].processing" class="text-[13px] font-semibold text-white bg-slate-800 hover:bg-slate-900 px-4 py-2 rounded disabled:opacity-60 disabled:cursor-wait">{{ forms[type].processing ? 'Uploading…' : 'Submit for review →' }}</button>
           </div>
         </form>
       </div>
@@ -50,13 +52,28 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive } from 'vue'
 import { Head, useForm, usePage } from '@inertiajs/vue3'
 import VendorLayout from '@/Pages/Layouts/ModernLayout.vue'
 
-const props = defineProps({ brand: Object, claims: Object, availableTypes: Object })
-const notesDraft = reactive({})
+const props = defineProps({
+  brand: Object,
+  claims: Object,
+  availableTypes: Object,
+  // CertificationsController::MAX_DOCUMENT_KB, under nginx's 5 MB body limit.
+  maxDocumentKb: { type: Number, default: 4608 },
+})
+const page = usePage()
 const fileRefs = reactive({})
+const maxBytes = props.maxDocumentKb * 1024
+const maxMb = Math.round(props.maxDocumentKb / 102.4) / 10
+const tooBig = `The document can be up to ${maxMb} MB.`
+
+// One form per badge type, so errors and the uploading state stay on the
+// card that sent them.
+const forms = Object.fromEntries(
+  Object.keys(props.availableTypes || {}).map((type) => [type, useForm({ type, document: null, notes: '' })])
+)
 
 function statusPill(s) {
   const map = {
@@ -70,22 +87,35 @@ function formatDate(iso) {
   if (!iso) return ''
   return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
 }
+function pickFile(type, event) {
+  const form = forms[type]
+  form.document = event.target.files?.[0] || null
+  form.clearErrors('document')
+  if (form.document && form.document.size > maxBytes) form.setError('document', tooBig)
+}
+
 function submit(type) {
-  const fileInput = fileRefs[type]
-  const file = fileInput?.files?.[0]
-  if (!file) { alert('Please attach a document.'); return }
-  const form = useForm({
-    _token: usePage().props.csrf_token,
-    type,
-    document: file,
-    notes: notesDraft[type] || '',
-  })
-  form.post('/vendor/certifications', {
-    forceFormData: true,
-    onSuccess: () => {
-      notesDraft[type] = ''
-      if (fileInput) fileInput.value = ''
-    },
-  })
+  const form = forms[type]
+  if (!form.document) {
+    form.setError('document', 'Choose the document to upload.')
+    return
+  }
+  // nginx would answer a bigger file with its own error page, so stop it here.
+  if (form.document.size > maxBytes) {
+    form.setError('document', tooBig)
+    return
+  }
+  form
+    .transform((data) => ({ ...data, _token: page.props.csrf_token }))
+    .post('/vendor/certifications', {
+      forceFormData: true,
+      // Stay put on a validation error so the message shows by this form;
+      // on success go to the top, where the confirmation is.
+      preserveScroll: 'errors',
+      onSuccess: () => {
+        form.reset()
+        if (fileRefs[type]) fileRefs[type].value = ''
+      },
+    })
 }
 </script>

@@ -17,6 +17,15 @@ use Inertia\Inertia;
  */
 class CertificationsController extends Controller
 {
+    /**
+     * Production nginx refuses request bodies over 5 MB (client_max_body_size
+     * in the Forge site config), and answers with its own 413 page before
+     * Laravel runs, so a bigger file never gets a validation message. Keep
+     * this under that limit, and raise both together. The page checks the
+     * same number before uploading.
+     */
+    private const MAX_DOCUMENT_KB = 4608; // 4.5 MB
+
     public function index(Request $request)
     {
         $brand = $this->brandForUser($request);
@@ -40,6 +49,7 @@ class CertificationsController extends Controller
             'brand' => ['id' => $brand->id, 'name' => $brand->name, 'slug' => $brand->slug],
             'claims' => $claims,
             'availableTypes' => VendorCertificationClaim::TYPE_LABELS,
+            'maxDocumentKb' => self::MAX_DOCUMENT_KB,
         ]);
     }
 
@@ -48,10 +58,17 @@ class CertificationsController extends Controller
         $brand = $this->brandForUser($request);
         abort_unless($brand, 403);
 
+        $maxMb = round(self::MAX_DOCUMENT_KB / 1024, 1);
         $validated = $request->validate([
             'type' => 'required|string|in:' . implode(',', VendorCertificationClaim::TYPES),
-            'document' => 'required|file|mimes:pdf,png,jpg,jpeg,webp|max:15360', // 15 MB
+            'document' => 'required|file|mimes:pdf,png,jpg,jpeg,webp|max:' . self::MAX_DOCUMENT_KB,
             'notes' => 'nullable|string|max:2000',
+        ], [
+            'document.required' => 'Choose the document to upload.',
+            'document.uploaded' => "The document didn't upload. Try again, or use a file under {$maxMb} MB.",
+            'document.mimes' => 'The document must be a PDF, PNG, JPG or WebP file.',
+            'document.max' => "The document can be up to {$maxMb} MB.",
+            'notes.max' => 'Keep the notes to 2,000 characters.',
         ]);
 
         // Reuse existing row if there is one — vendor re-submitting after
