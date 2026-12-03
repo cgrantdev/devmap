@@ -56,7 +56,9 @@ class CouponController extends Controller
     {
         $brand = Brand::where('slug', $slug)
             ->where('is_active', true)
-            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect(self::BOOST_COLUMNS)->with('location')])
+            // feed_last_synced_at dates prices for vendors synced by their
+            // own command; read in priceRows(), never serialized.
+            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect([...self::BOOST_COLUMNS, 'feed_last_synced_at'])->with('location')])
             ->firstOrFail();
 
         $vs = $brand->vendorSetting;
@@ -215,10 +217,13 @@ class CouponController extends Controller
      * newest price import and the vendor's two biggest compounds, for the
      * default About block's compare links.
      *
-     * The price date is the last import only (last_scraped_at). updated_at
-     * also moves when the image mirror or a recategorisation saves a row,
-     * so it says nothing about prices. Vendors whose prices are entered by
-     * hand get no date.
+     * The price date is the last import only: products.last_scraped_at
+     * (IngestionService and the push API), or the vendor's
+     * feed_last_synced_at for vendors synced by their own command
+     * (vistara:sync and the like write products directly). updated_at also
+     * moves when the image mirror or a recategorisation saves a row, so it
+     * says nothing about prices. Vendors whose prices are entered by hand
+     * get no date.
      *
      * @return array{rows: list<array<string, mixed>>, checked: ?Carbon, compare_links: list<array{name: string, url: string}>}
      */
@@ -252,6 +257,10 @@ class CouponController extends Controller
                 $compounds[$compareSlug] ??= ['name' => trim($category->name), 'url' => '/compare/'.$compareSlug, 'count' => 0];
                 $compounds[$compareSlug]['count']++;
             }
+        }
+        $feedSynced = $brand->vendorSetting?->feed_last_synced_at;
+        if ($feedSynced instanceof \DateTimeInterface && ($checked === null || $feedSynced > $checked)) {
+            $checked = Carbon::instance($feedSynced);
         }
         uasort($compounds, fn ($a, $b) => $b['count'] <=> $a['count']);
         $compareLinks = array_map(

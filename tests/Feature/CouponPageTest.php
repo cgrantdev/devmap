@@ -62,6 +62,20 @@ class CouponPageTest extends TestCase
         $this->assertFalse($props['pricesAuto']);
     }
 
+    public function test_a_vendor_sync_command_run_dates_the_prices(): void
+    {
+        // vistara:sync and the like write products directly and record the
+        // run on the vendor, not on each product.
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+        VendorSetting::where('brand_id', $brand->id)->update(['feed_last_synced_at' => now()->subDay()]);
+
+        $props = $this->props('/coupon/acme');
+
+        $this->assertSame(now()->subDay()->format('M j, Y'), $props['pricesChecked']);
+        $this->assertTrue($props['pricesAuto']);
+    }
+
     public function test_a_live_boost_and_promotion_show_as_sales(): void
     {
         $brand = $this->vendor('acme', 'Acme', 'PMAP', 15);
