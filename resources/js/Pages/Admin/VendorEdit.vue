@@ -530,6 +530,11 @@
 
         <!-- INTEGRATION TAB -->
         <div v-show="activeTab === 'integration'">
+          <!-- Private signup flag (vendor_settings.api_access_refused_at).
+               It used to be a note appended to the public description. -->
+          <div v-if="vendor?.settings?.api_access_refused_at" class="mb-6 px-4 py-3 bg-rose-50 border border-rose-200 text-rose-800 text-[13px]">
+            <span class="font-semibold">Refused API access</span> at signup ({{ new Date(vendor.settings.api_access_refused_at).toLocaleDateString() }}): manual updates only. Only staff see this.
+          </div>
           <FormSection title="Platform" :columns="2">
             <FormField label="E-Commerce Platform" hint="Select the vendor's store platform for automatic product sync">
               <select v-model="editForm.api_platform" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15">

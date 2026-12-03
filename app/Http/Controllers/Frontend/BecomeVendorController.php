@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Mail;
@@ -207,11 +208,6 @@ class BecomeVendorController extends Controller
                     $description = "Unique Selling Points:\n" . $validated['uniqueSellingPoints'];
                 }
             }
-            // Note: applicant explicitly opted out of providing API access.
-            // Surfaces in the admin /applicants queue so staff know to follow up.
-            if (!empty($validated['refuseApiAccess'])) {
-                $description .= ($description ? "\n\n" : '') . "[Refused API access — manual updates only]";
-            }
 
             // Create VendorSetting
             $settings = new VendorSetting([
@@ -247,6 +243,15 @@ class BecomeVendorController extends Controller
                     default => null,
                 },
             ]);
+
+            // The applicant declined API access. Staff follow up from
+            // /admin/applicants, which reads this private column. It used to
+            // be a note appended to description, which is public storefront
+            // copy on /brand/{slug} and /coupon/{slug}. The column check
+            // covers the deploy window before migrate runs.
+            if (!empty($validated['refuseApiAccess']) && Schema::hasColumn('vendor_settings', 'api_access_refused_at')) {
+                $settings->api_access_refused_at = now();
+            }
 
             // Handle logo upload — accept PNG/JPG/WebP/SVG. PNG/JPG/WebP get
             // converted to WebP for storage savings; SVG is kept as-is since

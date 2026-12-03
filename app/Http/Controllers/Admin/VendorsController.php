@@ -58,6 +58,9 @@ class VendorsController extends Controller
                     'founded_year' => $settings?->founded_year,
                     'logo_url' => $settings?->logo ? asset('storage/' . $settings->logo) : null,
                     'has_api_keys' => $hasApiKeys,
+                    // Ticked "refuse API access" at signup (private column;
+                    // the note used to sit in the public description).
+                    'api_access_refused_at' => $settings?->api_access_refused_at?->toIso8601String(),
                     'submitted_at' => $brand->created_at->diffForHumans(),
                     'submitted_at_iso' => $brand->created_at->toIso8601String(),
                 ];
@@ -412,6 +415,7 @@ class VendorsController extends Controller
                 'logo_url' => $brand->vendorSetting->logo ? asset('storage/' . $brand->vendorSetting->logo) : null,
                 'api_platform' => $brand->vendorSetting->api_platform,
                 'has_api_key' => !empty($brand->vendorSetting->api_key),
+                'api_access_refused_at' => $brand->vendorSetting->api_access_refused_at?->toIso8601String(),
             ] : null,
         ];
 

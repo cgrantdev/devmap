@@ -121,6 +121,7 @@ class VendorSetting extends Model
         'affiliate_stats_json' => 'array',
         'affiliate_stats_updated_at' => 'datetime',
         'commission_rate_pct' => 'float',
+        'api_access_refused_at' => 'datetime',
     ];
 
     /**
@@ -131,7 +132,10 @@ class VendorSetting extends Model
      * api_key and affiliate_credentials are encrypted at rest. feed_url
      * and api_route are ingestion endpoints and can carry query tokens.
      * affiliate_stats_json and commission_rate_pct are commercial terms,
-     * not a public price.
+     * not a public price. api_access_refused_at is a staff follow-up flag
+     * (the applicant declined API access at signup); until Dec 2026 it was
+     * a note appended to the public description. Not fillable:
+     * BecomeVendorController sets it at signup.
      *
      * Admin and vendor code reads these in PHP. makeVisible() is for the
      * feed URL on the admin edit form only. The API key and affiliate
@@ -146,6 +150,7 @@ class VendorSetting extends Model
         'affiliate_credentials',
         'affiliate_stats_json',
         'commission_rate_pct',
+        'api_access_refused_at',
     ];
 
     /**

@@ -43,7 +43,10 @@
                 <span class="w-1 h-1 rounded-full bg-emerald-500"></span>
                 API key provided
               </span>
-              <span v-else class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded bg-amber-50 text-amber-700">
+              <span v-if="applicant.api_access_refused_at" class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded bg-rose-50 text-rose-700" title="Ticked “refuse API access” at signup. Only staff see this.">
+                Refused API access
+              </span>
+              <span v-if="!applicant.has_api_keys && !applicant.api_access_refused_at" class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded bg-amber-50 text-amber-700">
                 No API key
               </span>
             </div>
@@ -92,6 +95,12 @@
             <div class="flex flex-wrap gap-1.5">
               <span v-for="m in applicant.payment_methods" :key="m" class="px-2 py-0.5 text-[11px] bg-[color:var(--color-hairline-soft)] text-[color:var(--color-ink-muted)] rounded">{{ m }}</span>
             </div>
+          </div>
+
+          <!-- API access refusal: private flag, not part of the public description -->
+          <div v-if="applicant.api_access_refused_at" class="md:col-span-2">
+            <div class="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-ink-subtle)] font-semibold mb-1.5">API access</div>
+            <p class="text-rose-700">Refused at signup: manual updates only. Follow up about API keys, a product feed, or a scraper.</p>
           </div>
 
           <!-- Description -->
