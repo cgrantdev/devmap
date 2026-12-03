@@ -156,13 +156,15 @@
           </h2>
           <span v-if="pricesChecked && !highlights.length" class="text-[12px] text-[color:var(--color-ink-subtle)]">Prices checked {{ pricesChecked }}</span>
         </div>
-        <div class="rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-hidden">
+        <!-- Phones get two columns: the product, and the price with the
+             code with the price before it struck through underneath. -->
+        <div class="rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-x-auto">
           <table class="w-full text-[13px]">
             <thead class="bg-[color:var(--color-bg)] text-[10.5px] uppercase tracking-wider text-[color:var(--color-ink-subtle)]">
               <tr>
                 <th scope="col" class="text-left font-semibold px-3 sm:px-4 py-2.5">Product</th>
                 <th scope="col" class="hidden sm:table-cell text-left font-semibold px-3 py-2.5">Size</th>
-                <th scope="col" class="text-right font-semibold px-3 py-2.5">Price</th>
+                <th scope="col" class="text-right font-semibold px-3 py-2.5" :class="{ 'hidden sm:table-cell': hasCodePrices }">Price</th>
                 <th v-if="hasCodePrices" scope="col" class="text-right font-semibold px-3 sm:px-4 md:px-3 py-2.5">With {{ coupon.code }}</th>
                 <th scope="col" class="hidden md:table-cell text-right font-semibold px-4 py-2.5">{{ hasCodePrices ? `Per mg with ${coupon.code}` : 'Per mg' }}</th>
               </tr>
@@ -174,16 +176,19 @@
                     :href="withSrc(`/go/${p.id}`)"
                     target="_blank"
                     rel="nofollow sponsored noopener"
-                    class="font-medium text-[color:var(--color-ink)] hover:text-[color:var(--color-accent-700)] hover:underline break-words"
+                    class="font-medium text-[color:var(--color-ink)] hover:text-[color:var(--color-accent-700)] hover:underline [overflow-wrap:anywhere]"
                   >{{ p.name }}</a>
-                  <div v-if="p.size" class="sm:hidden text-[11.5px] text-[color:var(--color-ink-subtle)] mt-0.5">{{ p.size }}</div>
+                  <div v-if="p.size" class="sm:hidden text-[11.5px] text-[color:var(--color-ink-subtle)] mt-0.5 [overflow-wrap:anywhere]">{{ p.size }}</div>
                 </td>
-                <td class="hidden sm:table-cell px-3 py-2.5 align-top text-[color:var(--color-ink-muted)]">{{ p.size || '–' }}</td>
+                <td class="hidden sm:table-cell px-3 py-2.5 align-top text-[color:var(--color-ink-muted)] [overflow-wrap:anywhere]">{{ p.size || '–' }}</td>
                 <td
                   class="px-3 py-2.5 align-top text-right ui-mono whitespace-nowrap"
-                  :class="hasCodePrices ? 'text-[color:var(--color-ink-subtle)] line-through' : 'text-[color:var(--color-ink)] font-semibold'"
+                  :class="hasCodePrices ? 'hidden sm:table-cell text-[color:var(--color-ink-subtle)] line-through' : 'text-[color:var(--color-ink)] font-semibold'"
                 >{{ money(p.price, p.currency) }}</td>
-                <td v-if="hasCodePrices" class="px-3 sm:px-4 md:px-3 py-2.5 align-top text-right ui-mono whitespace-nowrap font-semibold text-emerald-700">{{ money(p.final_price, p.currency) }}</td>
+                <td v-if="hasCodePrices" class="px-3 sm:px-4 md:px-3 py-2.5 align-top text-right ui-mono whitespace-nowrap">
+                  <div class="font-semibold text-emerald-700">{{ money(p.final_price, p.currency) }}</div>
+                  <div class="sm:hidden text-[11.5px] text-[color:var(--color-ink-subtle)] line-through mt-0.5">{{ money(p.price, p.currency) }}</div>
+                </td>
                 <td class="hidden md:table-cell px-4 py-2.5 align-top text-right ui-mono whitespace-nowrap text-[color:var(--color-ink-muted)]">{{ p.per_mg != null ? `${money(p.per_mg, p.currency)}/mg` : '–' }}</td>
               </tr>
             </tbody>
@@ -329,7 +334,7 @@
             :href="`/coupon/${m.slug}`"
             class="ui-focus flex items-center justify-between gap-2 rounded-[10px] border border-[color:var(--color-hairline)] bg-white px-3.5 py-3 hover:border-[color:var(--color-accent-400)] transition-colors"
           >
-            <span class="text-[13px] font-semibold text-[color:var(--color-ink)] truncate">{{ m.name }}</span>
+            <span class="min-w-0 text-[13px] font-semibold text-[color:var(--color-ink)] leading-snug">{{ m.name }}</span>
             <span class="ui-mono text-[12px] font-semibold text-emerald-700 flex-shrink-0">{{ m.percent ? `${m.percent}% off` : m.code }}</span>
           </a>
         </div>
