@@ -40,7 +40,7 @@
                     <input
                       type="text"
                       v-model="argValues[cmd.signature][arg]"
-                      :placeholder="arg === '--limit' ? '20' : 'slug'"
+                      :placeholder="{ '--limit': '20', '--lines': '100', '--file': 'vendor-syncs' }[arg] ?? 'slug'"
                       class="h-7 px-2 w-24 text-[12px] border border-[color:var(--color-hairline)] rounded ui-mono"
                     />
                   </template>

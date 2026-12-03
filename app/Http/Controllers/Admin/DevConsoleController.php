@@ -224,8 +224,8 @@ class DevConsoleController extends Controller
             'args' => [],
         ],
         'tail-log' => [
-            'label' => 'Dump last 100 lines of laravel.log',
-            'args' => [],
+            'label' => 'Dump the end of a log: laravel (default) or vendor-syncs (daily vendor sync output)',
+            'args' => ['--file' => 'string', '--lines' => 'int'],
         ],
     ];
 

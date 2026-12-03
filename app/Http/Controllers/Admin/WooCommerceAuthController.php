@@ -26,7 +26,10 @@ class WooCommerceAuthController extends Controller
         $callbackUrl = url("/api/woo-auth-callback");
         $returnUrl = url("/admin/vendors/{$vendorId}/edit");
 
-        $authUrl = $storeUrl . '/woocommerce-auth/v1/authorize?' . http_build_query([
+        // WooCommerce's endpoint is /wc-auth/v1/authorize. The old
+        // /woocommerce-auth/ path is a 404 on every store, so this button
+        // never produced a key (checked on honestpeptide.com, Dec 2026).
+        $authUrl = $storeUrl . '/wc-auth/v1/authorize?' . http_build_query([
             'app_name' => 'PeptideMaps',
             'scope' => 'read',
             'user_id' => $vendorId,

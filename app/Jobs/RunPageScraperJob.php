@@ -62,6 +62,21 @@ class RunPageScraperJob implements ShouldBeUnique, ShouldQueue
             return;
         }
 
+        // Skip pages that more than one of our products points at, such
+        // as one page with a size picker behind our 5mg and 10mg rows.
+        // The page gives one price, and promote() finds the live product
+        // by URL, so every size's price landed on the first of them. A
+        // store API or feed prices each size; this job leaves them as
+        // they are.
+        $sharedUrls = $products->countBy('product_url')->filter(fn ($n) => $n > 1);
+        $products = $products->reject(fn ($p) => $sharedUrls->has($p->product_url))->values();
+        $skippedShared = $sharedUrls->sum();
+
+        if ($products->isEmpty()) {
+            $this->recordFailure("All {$skippedShared} products share a page with another size; nothing this scraper can price.");
+            return;
+        }
+
         $selectors = $this->config->selectors ?? [];
         $stagedCount = 0;
         $errorCount = 0;
@@ -119,13 +134,16 @@ class RunPageScraperJob implements ShouldBeUnique, ShouldQueue
             'brand_id' => $brandId,
             'products_scraped' => $stagedCount,
             'errors' => $errorCount,
+            'skipped_shared_page' => $skippedShared,
         ]);
 
         $this->config->last_run_at = now();
         $this->config->success_count++;
-        $this->config->last_error = $errorCount > 0
-            ? "{$errorCount} product(s) failed to scrape"
-            : null;
+        $notes = array_filter([
+            $errorCount > 0 ? "{$errorCount} product(s) failed to scrape" : null,
+            $skippedShared > 0 ? "{$skippedShared} skipped: they share a page with another size" : null,
+        ]);
+        $this->config->last_error = $notes ? implode('; ', $notes) : null;
         $this->config->calculateNextRunAt();
         $this->config->save();
     }

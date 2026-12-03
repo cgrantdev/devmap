@@ -108,6 +108,16 @@ Schedule::command('alerts:send-price-drops')
     ->withoutOverlapping(180)
     ->runInBackground();
 
+// The six daily vendor syncs below append their output to one log, each
+// run under a dated header, so a failing sync leaves a trace. Their
+// output used to go nowhere: Zenith's sync last succeeded Oct 26 and
+// nothing recorded why (found Dec 4). Read it in /admin/dev/console:
+// tail-log with --file vendor-syncs.
+$syncLog = storage_path('logs/vendor-syncs.log');
+$syncHeader = fn (string $command) => function () use ($syncLog, $command) {
+    @file_put_contents($syncLog, PHP_EOL . "== {$command} " . now()->toDateTimeString() . ' UTC' . PHP_EOL, FILE_APPEND);
+};
+
 // Daily vendor feed sync — re-fetch every vendor's saved feed URL
 // and upsert products. Colin/Rudy Sep 22: without this the /vendor
 // import UI was one-shot and stock/pricing went stale silently.
@@ -115,6 +125,8 @@ Schedule::command('alerts:send-price-drops')
 Schedule::command('feeds:sync-vendors')
     ->dailyAt('05:00')
     ->withoutOverlapping(180)
+    ->before($syncHeader('feeds:sync-vendors'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // Purgo Labs targeted scraper — no feed URL, no Woo, so the generic
@@ -123,6 +135,8 @@ Schedule::command('feeds:sync-vendors')
 Schedule::command('purgo:sync')
     ->dailyAt('05:30')
     ->withoutOverlapping(180)
+    ->before($syncHeader('purgo:sync'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // Australian Research Peptides — well-structured llms.txt + per-product
@@ -130,6 +144,8 @@ Schedule::command('purgo:sync')
 Schedule::command('arp:sync')
     ->dailyAt('05:45')
     ->withoutOverlapping(180)
+    ->before($syncHeader('arp:sync'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // Zenith Bioscience — public REST catalog (PRICETOOL_CATALOG_API_CONTRACT),
@@ -137,6 +153,8 @@ Schedule::command('arp:sync')
 Schedule::command('zenith:sync')
     ->dailyAt('06:00')
     ->withoutOverlapping(180)
+    ->before($syncHeader('zenith:sync'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // Vistara Labs — central price library at /peptide-library/prices/.
@@ -144,6 +162,8 @@ Schedule::command('zenith:sync')
 Schedule::command('vistara:sync')
     ->dailyAt('06:30')
     ->withoutOverlapping(180)
+    ->before($syncHeader('vistara:sync'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // My Peptides UK — public paginated JSON API, no auth. Skip
@@ -151,6 +171,8 @@ Schedule::command('vistara:sync')
 Schedule::command('mypeptides:sync')
     ->dailyAt('06:15')
     ->withoutOverlapping(180)
+    ->before($syncHeader('mypeptides:sync'))
+    ->appendOutputTo($syncLog)
     ->runInBackground();
 
 // Daily affiliate-stats pull. Hits each configured vendor's affiliate

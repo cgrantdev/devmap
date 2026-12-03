@@ -255,6 +255,37 @@ class VendorCatalogImportTest extends TestCase
         $this->assertTrue($fresh->next_run_at->greaterThan(now()->addHours(23)));
     }
 
+    public function test_the_page_scraper_skips_a_page_two_sizes_share(): void
+    {
+        $config = $this->config('shared-page-vendor', ['type' => ScrapingConfig::TYPE_PAGE_SCRAPE]);
+        $make = fn (string $name, string $url) => Product::create([
+            'name' => $name,
+            'slug' => \Illuminate\Support\Str::slug($name).'-shared-page-vendor',
+            'brand_id' => $config->vendor_id,
+            'price' => 10,
+            'product_url' => $url,
+            'status' => 'active',
+        ]);
+        $small = $make('BPC-157 5mg', 'https://shop.example.com/products/bpc-157');
+        $large = $make('BPC-157 10mg', 'https://shop.example.com/products/bpc-157');
+        $own = $make('TB-500 10mg', 'https://shop.example.com/products/tb-500-10mg');
+        Http::fake([
+            'shop.example.com/products/*' => Http::response(
+                '<script type="application/ld+json">{"@type":"Product","name":"Page product",'
+                .'"image":"https://shop.example.com/img/p.jpg","offers":{"@type":"Offer","price":"55.00"}}</script>'
+            ),
+            '*' => Http::response('', 404),
+        ]);
+
+        (new RunPageScraperJob($config))->handle(app(IngestionService::class));
+
+        Http::assertNotSent(fn ($request) => $request->url() === 'https://shop.example.com/products/bpc-157');
+        $this->assertEquals(10.0, (float) $small->fresh()->price);
+        $this->assertEquals(10.0, (float) $large->fresh()->price);
+        $this->assertEquals(55.0, (float) $own->fresh()->price);
+        $this->assertStringContainsString('2 skipped', $config->fresh()->last_error);
+    }
+
     public function test_the_migration_moves_capital_precision_labs_to_its_sitemap(): void
     {
         $brand = Brand::create(['name' => 'Capital Precision Labs', 'slug' => 'capital-precision-labs', 'is_active' => true]);

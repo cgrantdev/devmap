@@ -307,6 +307,10 @@ XML;
                 'stock_status' => $r['stock_status'] ?? null,
                 'description' => $r['description'] ?? null,
                 'external_id' => $extId ?: null,
+                // The vendor's own file or feed set this price just now.
+                // /coupon/{slug} dates prices from this column, and the
+                // upload path recorded no date at all before (Dec 2026).
+                'last_scraped_at' => now(),
             ];
 
             if ($existing) {
@@ -355,11 +359,20 @@ XML;
             // sync URL in the import UI (Rudy Sep 22).
             $vs = $brand->vendorSetting ?: new \App\Models\VendorSetting(['brand_id' => $brand->id]);
             $vs->feed_url = $request->url;
-            $vs->feed_last_synced_at = now();
             $vs->save();
 
             [$rows, $diagnostic] = $this->parseFeed($response->body());
-            return $this->ingestRows($brand->id, $rows, $diagnostic);
+            $result = $this->ingestRows($brand->id, $rows, $diagnostic);
+
+            // Date the sync only once the feed gave us rows to import. It
+            // was stamped before parsing, so a feed that parsed to nothing
+            // still showed as freshly synced.
+            if (!empty($rows)) {
+                $vs->feed_last_synced_at = now();
+                $vs->save();
+            }
+
+            return $result;
         } catch (\Exception $e) {
             Log::warning('vendor xml url import failed', ['brand_id' => $brand->id, 'err' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Error importing from URL: ' . $e->getMessage());

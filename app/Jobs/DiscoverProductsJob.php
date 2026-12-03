@@ -110,6 +110,9 @@ class DiscoverProductsJob implements ShouldQueue
                 'lab_tested' => false,
                 'hidden' => $isUncategorized, // Hide uncategorized products from frontend
                 'auto_scraped' => true,
+                // A price read off the store just now. /coupon/{slug} dates
+                // prices from this column; discovered rows had no date.
+                'last_scraped_at' => (float) ($p['price'] ?? 0) > 0 ? now() : null,
             ]);
             $created++;
         }

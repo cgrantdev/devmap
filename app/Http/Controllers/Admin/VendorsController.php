@@ -703,9 +703,12 @@ class VendorsController extends Controller
             $settings->api_platform = $validated['api_platform'];
         }
         // Only update api_key if a non-empty value was sent (blank = don't change)
-        if (!empty($validated['api_key'])) {
+        $keyEntered = !empty($validated['api_key']);
+        if ($keyEntered) {
             $settings->api_key = $validated['api_key'];
         }
+        // Read before save(): did this save change how we import?
+        $integrationChanged = $keyEntered || $settings->isDirty(['api_platform', 'shop_url']);
 
         $settings->save();
 
@@ -721,9 +724,16 @@ class VendorsController extends Controller
             'settings.referral_url' => $settings->fresh()->referral_url,
         ]);
 
-        // Auto-create/update ScrapingConfig when platform is set
-        if ($settings->api_platform) {
-            $this->syncScrapingConfig($brand, $settings);
+        // Auto-create/update ScrapingConfig when platform is set, but only
+        // when this save changed the platform, the store URL or the key, or
+        // the vendor has no config yet. Every save used to rewrite the
+        // config: a coupon edit re-enabled a scraper switched off on
+        // purpose (Amino Club, Mr Peps, Aug 31), reset it to daily, and
+        // copied the stored api_key over a key the vendor had since
+        // reconnected with.
+        if ($settings->api_platform
+            && ($integrationChanged || !ScrapingConfig::where('vendor_id', $brand->id)->exists())) {
+            $this->syncScrapingConfig($brand, $settings, $keyEntered);
         }
 
         return redirect()->route('admin.vendors')->with('success', 'Vendor updated successfully.');
@@ -892,6 +902,8 @@ class VendorsController extends Controller
                         'image_url' => (string) $productData->image,
                         'product_url' => $productUrl,
                         'brand_id' => $brand->id,
+                        // Price from the vendor's feed, read just now.
+                        'last_scraped_at' => now(),
                     ]);
                     $importedCount++;
                 }
@@ -937,6 +949,8 @@ class VendorsController extends Controller
                         'image_url' => (string) $productData->image,
                         'product_url' => $productUrl,
                         'brand_id' => $brand->id,
+                        // Price from the vendor's feed, read just now.
+                        'last_scraped_at' => now(),
                     ]);
                     $importedCount++;
                 }
@@ -1228,8 +1242,11 @@ class VendorsController extends Controller
                     'status' => 'active',
                     'product_url' => $productData['product_url'],
                     'brand_id' => $brand->id,
+                    // Read from the vendor's store just now; /coupon/{slug}
+                    // dates prices from this column.
+                    'last_scraped_at' => now(),
                 ];
-                
+
                 // Use original image URL
                 if (!empty($productData['image_url'])) {
                     $productFields['image_url'] = $productData['image_url'];
@@ -1682,7 +1699,7 @@ class VendorsController extends Controller
         return back()->with('success', 'Scrape triggered! Check back in a minute for results.');
     }
 
-    protected function syncScrapingConfig(Brand $brand, VendorSetting $settings): void
+    protected function syncScrapingConfig(Brand $brand, VendorSetting $settings, bool $keyEntered = false): void
     {
         $typeMap = [
             'woocommerce' => 'woo_api',
@@ -1726,8 +1743,13 @@ class VendorsController extends Controller
             ]
         );
 
-        // For WooCommerce, store API key as consumer_key in auth_credentials
-        if ($settings->api_platform === 'woocommerce' && $settings->api_key) {
+        // For WooCommerce, store API key as consumer_key in auth_credentials:
+        // a key typed in this save, or the stored key on a config created
+        // just now. The stored key can be older than the pair the vendor
+        // reconnected with (plugin, vendor dashboard), and copying it back
+        // over that pair breaks the integration with a 401.
+        if ($settings->api_platform === 'woocommerce' && $settings->api_key
+            && ($keyEntered || $config->wasRecentlyCreated)) {
             $creds = $config->auth_credentials ?? [];
             $creds['consumer_key'] = $settings->api_key;
             $config->auth_credentials = $creds;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\RunPageScraperJob;
 use App\Jobs\RunPythonScraperJob;
 use App\Models\ScrapingConfig;
 use App\Models\ScrapedProduct;
@@ -132,16 +133,25 @@ class ProductScrapingController extends Controller
         }
         
         $config = ScrapingConfig::findOrFail($id);
-        
-        // TODO: Dispatch scraping job here
-        // Example: dispatch(new ScrapeProductsJob($config));
-        RunPythonScraperJob::dispatch($config);
-        
-        $config->last_run_at = now();
+
+        // The config's own importer (WooCommerce, JSON-LD, Store API and the
+        // rest). A Page Scraper config refreshes the pages of the products
+        // we list, as "Update Products" on the vendor page does, and only a
+        // CSS config runs the Python script. This ran the Python script for
+        // every type: it fails without selectors and its error replaced the
+        // config's real last error.
+        $job = $config->dedicatedIngestJob()
+            ?? ($config->type === ScrapingConfig::TYPE_PAGE_SCRAPE
+                ? new RunPageScraperJob($config)
+                : new RunPythonScraperJob($config));
+        dispatch($job);
+
+        // The job sets last_run_at when it succeeds. Setting it here made
+        // every click look like a successful run.
         $config->calculateNextRunAt();
         $config->save();
 
-        return redirect()->back()->with('success', 'Python scraping job queued.');
+        return redirect()->back()->with('success', 'Import job queued.');
     }
 
     public function edit($id)
