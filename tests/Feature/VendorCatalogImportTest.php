@@ -394,6 +394,55 @@ class VendorCatalogImportTest extends TestCase
         $this->assertNull($row->fresh()->product_category_id);
     }
 
+    public function test_the_compound_migration_files_jupiter_and_summit_products(): void
+    {
+        $jupiter = Brand::create(['name' => 'Jupiter Peptides', 'slug' => 'jupiter-peptides', 'is_active' => true]);
+        $summit = Brand::create(['name' => 'Summit Research', 'slug' => 'summit-research', 'is_active' => true]);
+        $other = Brand::create(['name' => 'Other Vendor', 'slug' => 'other-vendor-jss', 'is_active' => true]);
+        $category = function (string $slug, string $name): ProductCategory {
+            $row = ProductCategory::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]);
+            $row->update(['is_active' => true]);
+
+            return $row;
+        };
+        $bpc = $category('bpc-157', 'BPC-157');
+        $blend = $category('bpc-157-tb-500', 'BPC-157 / TB-500 Blend');
+        $ipamorelin = $category('ipamorelin', 'Ipamorelin');
+        $cjcIpa = $category('cjc-1295-ipamorelin', 'CJC-1295 / Ipamorelin Blend');
+        $cerebrolysin = $category('cerebrolysin', 'Cerebrolysin');
+        $product = fn (Brand $brand, string $name, ?int $categoryId) => Product::create([
+            'name' => $name,
+            'slug' => strtolower((string) preg_replace('/[^A-Za-z0-9]+/', '-', $name)).'-'.$brand->slug,
+            'brand_id' => $brand->id,
+            'product_category_id' => $categoryId,
+            'price' => 50,
+            'status' => 'active',
+        ]);
+        $jupiterBlend = $product($jupiter, 'BPC-157 + TB-500 · 20 mg total - 10-Pack', $bpc->id);
+        $jupiterBpc = $product($jupiter, 'BPC-157 · 10 mg - Single', $bpc->id);
+        $unfiled = $product($jupiter, 'Cerebrolysin · 60 mg - Single 60mg', null);
+        $summitBlend = $product($summit, 'CJC/Ipa 10mg', $ipamorelin->id);
+        $otherBlend = $product($other, 'BPC-157 + TB-500 Wolverine 10mg', $bpc->id);
+        $aliasBefore = CategoryAlias::where('keyword', 'bpc-157 + tb-500')->value('product_category_id');
+
+        $migration = require database_path('migrations/2026_12_04_160000_jupiter_summit_compounds.php');
+        $migration->up();
+
+        $this->assertEquals($blend->id, $jupiterBlend->fresh()->product_category_id);
+        $this->assertEquals($bpc->id, $jupiterBpc->fresh()->product_category_id);
+        $this->assertEquals($cerebrolysin->id, $unfiled->fresh()->product_category_id);
+        $this->assertEquals($cjcIpa->id, $summitBlend->fresh()->product_category_id);
+        $this->assertEquals($bpc->id, $otherBlend->fresh()->product_category_id, 'other vendors are left alone');
+        $this->assertEquals($blend->id, CategoryAlias::where('keyword', 'bpc-157 + tb-500')->value('product_category_id'));
+
+        $migration->down();
+
+        $this->assertEquals($bpc->id, $jupiterBlend->fresh()->product_category_id);
+        $this->assertNull($unfiled->fresh()->product_category_id);
+        $this->assertEquals($ipamorelin->id, $summitBlend->fresh()->product_category_id);
+        $this->assertEquals($aliasBefore, CategoryAlias::where('keyword', 'bpc-157 + tb-500')->value('product_category_id'));
+    }
+
     public function test_vendor_page_paging_has_a_unique_tiebreaker(): void
     {
         $brand = Brand::create(['name' => 'Tied Prices', 'slug' => 'tied-prices', 'is_active' => true]);
