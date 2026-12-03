@@ -178,6 +178,56 @@
             </FormField>
           </FormSection>
 
+          <!-- COA screenshots for the vendor's coupon page (Dec 2026
+               mockup). Each upload saves on its own, not with Save. -->
+          <FormSection v-if="vendor" title="COAs on the coupon page">
+            <p class="text-[12px] text-[color:var(--color-ink-muted)]">
+              Screenshots of COAs the vendor sends us. They show on
+              <a :href="`/coupon/${vendor.slug}`" target="_blank" rel="noopener" class="underline">/coupon/{{ vendor.slug }}</a>
+              in this order, marked as supplied by the vendor. The page only exists while the vendor has a coupon code. JPG, PNG or WebP, up to 8 MB.
+            </p>
+            <div v-if="coas.length" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div v-for="c in coas" :key="c.id" class="border border-[color:var(--color-hairline)] bg-white overflow-hidden">
+                <a :href="c.image_url" target="_blank" rel="noopener">
+                  <img :src="c.image_url" :alt="`${c.compound} COA`" class="w-full aspect-[3/4] object-cover object-top bg-[color:var(--color-bg)]" />
+                </a>
+                <div class="p-2 text-[12px]">
+                  <div class="font-semibold text-[color:var(--color-ink)] truncate">{{ c.compound }}</div>
+                  <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date' }}</div>
+                  <button type="button" @click="deleteCoa(c)" class="mt-1 text-[11px] font-semibold text-red-700 hover:text-red-900 underline">Remove</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 border border-[color:var(--color-hairline)] bg-[color:var(--color-bg)]">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">COA image</label>
+                <input ref="coaFileInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaFile" class="block w-full text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Compound and size</label>
+                <input v-model="coaForm.compound" type="text" maxlength="120" placeholder="e.g. BPC-157 10mg" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Lab <span class="font-normal">(optional)</span></label>
+                <input v-model="coaForm.lab" type="text" maxlength="120" placeholder="e.g. Janoshik" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Purity <span class="font-normal">(optional, as printed)</span></label>
+                <input v-model="coaForm.purity" type="text" maxlength="40" placeholder="e.g. 99.4%" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Test date <span class="font-normal">(optional)</span></label>
+                <input v-model="coaForm.tested_on" type="date" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2 flex items-center justify-end gap-3 flex-wrap">
+                <span v-if="coaError" class="text-[12px] text-red-700">{{ coaError }}</span>
+                <button type="button" @click="uploadCoa" :disabled="!coaForm.image || !coaForm.compound.trim() || coaForm.processing" class="text-[12px] font-semibold text-white bg-[color:var(--color-accent-600)] hover:bg-[color:var(--color-accent-700)] disabled:opacity-50 disabled:cursor-not-allowed px-4 py-1.5">
+                  {{ coaForm.processing ? 'Uploading…' : 'Upload COA' }}
+                </button>
+              </div>
+            </div>
+          </FormSection>
+
           <!-- Admin-force trust badges — Colin PMAP Sep 16. Bypasses
                the vendor doc-upload flow when Julia has proof out-of-
                band (email, previous claim, phone verification). Grants
@@ -711,6 +761,11 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // COA screenshots for /coupon/{slug}: { id, compound, lab, purity, tested_on, tested_on_label, image_url }.
+  coas: {
+    type: Array,
+    default: () => [],
+  },
 })
 
 // --- Admin-force trust badges (Colin PMAP Sep 16) --------------------
@@ -835,6 +890,48 @@ function deletePromo(p) {
 
 // Keep local promotions ref in sync when props update after a reload.
 watch(() => props.promotions, (v) => { promotions.value = [...(v || [])] })
+// --------------------------------------------------------------------
+
+// --- COAs on the coupon page (Dec 2026) ------------------------------
+const coas = ref([...(props.coas || [])])
+watch(() => props.coas, (v) => { coas.value = [...(v || [])] })
+const coaFileInput = ref(null)
+const coaForm = useForm({ image: null, compound: '', lab: '', purity: '', tested_on: '' })
+const coaError = computed(() => {
+  const e = coaForm.errors
+  return e.image || e.compound || e.lab || e.purity || e.tested_on || ''
+})
+
+function onCoaFile(event) {
+  coaForm.image = event.target.files?.[0] || null
+}
+
+function uploadCoa() {
+  if (!props.vendor || !coaForm.image || !coaForm.compound.trim()) return
+  coaForm
+    .transform((data) => ({ ...data, _token: usePage().props.csrf_token }))
+    .post(`/admin/vendors/${props.vendor.id}/coas`, {
+      forceFormData: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        coaForm.reset()
+        if (coaFileInput.value) coaFileInput.value.value = ''
+        router.reload({ only: ['coas'] })
+      },
+      onError: () => toastError('COA upload failed. Check the file and fields.'),
+    })
+}
+
+function deleteCoa(c) {
+  if (!props.vendor || !c?.id) return
+  if (!confirm(`Remove the ${c.compound} COA?`)) return
+  const form = useForm({ _token: usePage().props.csrf_token })
+  form.delete(`/admin/vendors/${props.vendor.id}/coas/${c.id}`, {
+    preserveScroll: true,
+    onSuccess: () => { router.reload({ only: ['coas'] }) },
+    onError: () => toastError('COA delete failed.'),
+  })
+}
 // --------------------------------------------------------------------
 
 

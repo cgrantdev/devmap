@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
-use App\Models\ExternalReview;
 use App\Models\Product;
 use App\Models\VendorReview;
+use App\Support\VendorRating;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Inertia\Inertia;
@@ -218,29 +218,14 @@ HTML;
      */
     private function ratingStats(Brand $brand): array
     {
-        $nativeAvg = (float) ($brand->rating_average ?? 0);
-        $nativeCount = (int) ($brand->rating_count ?? 0);
-
-        // Merge external reviews if present.
-        $ext = ExternalReview::where('brand_id', $brand->id)
-            ->whereNotNull('rating')
-            ->selectRaw('AVG(rating) as avg, COUNT(*) as cnt')
-            ->first();
-        $extAvg = $ext && $ext->cnt ? (float) $ext->avg : 0;
-        $extCount = $ext ? (int) $ext->cnt : 0;
-
-        $totalCount = $nativeCount + $extCount;
-        $avg = $totalCount > 0
-            ? (($nativeAvg * $nativeCount) + ($extAvg * $extCount)) / $totalCount
-            : 0;
-
+        $rating = VendorRating::stats($brand);
         $productCount = Product::visible()->where('brand_id', $brand->id)->where('status', 'active')->count();
 
         return [
-            'rating' => round($avg, 1),
-            'rating_count' => $totalCount,
+            'rating' => $rating['rating'],
+            'rating_count' => $rating['rating_count'],
             'product_count' => $productCount,
-            'has_rating' => $totalCount > 0,
+            'has_rating' => $rating['has_rating'],
         ];
     }
 

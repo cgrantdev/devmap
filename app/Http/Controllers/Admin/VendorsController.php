@@ -475,6 +475,8 @@ class VendorsController extends Controller
             'promotionTypes' => \App\Models\VendorPromotion::TYPES,
             'categoryChoices' => $categoryChoices,
             'activeBadges' => $activeBadges,
+            // COA screenshots shown on /coupon/{slug} (Policies tab).
+            'coas' => \App\Models\VendorCoa::cardsFor($brand),
         ]);
     }
 

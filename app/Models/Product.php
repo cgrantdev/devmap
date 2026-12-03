@@ -10,6 +10,13 @@ class Product extends Model
 {
     use HasFactory;
 
+    /**
+     * Compounds whose vendors label products under their own name ("GLP-3
+     * RT 10mg") rather than the pharma name. Show the vendor's label and
+     * never put the compound name next to it (Colin Sep 14).
+     */
+    public const VENDOR_LABEL_COMPOUNDS = ['Semaglutide', 'Tirzepatide', 'Retatrutide'];
+
     protected static function booted(): void
     {
         static::addGlobalScope(new DemoScope());
@@ -201,8 +208,7 @@ class Product extends Model
         // their careful labeling with the compound name, which is exactly
         // what got Instant Peptides pinged. For these compounds, keep the
         // vendor's raw name verbatim.
-        static $preserveVendorLabelFor = ['Semaglutide', 'Tirzepatide', 'Retatrutide'];
-        if (in_array($categoryName, $preserveVendorLabelFor, true) && !empty($this->name)) {
+        if (in_array($categoryName, self::VENDOR_LABEL_COMPOUNDS, true) && !empty($this->name)) {
             return $this->name;
         }
 

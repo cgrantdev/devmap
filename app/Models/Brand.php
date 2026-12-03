@@ -181,6 +181,12 @@ class Brand extends Model
         return $this->hasMany(VendorPromotion::class);
     }
 
+    /** COA screenshots shown on the vendor's coupon page. */
+    public function coas()
+    {
+        return $this->hasMany(VendorCoa::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function livePromotions()
     {
         return $this->hasMany(VendorPromotion::class)

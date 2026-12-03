@@ -6,8 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\PageContent;
 use App\Models\Product;
+use App\Models\VendorCertificationClaim;
+use App\Models\VendorCoa;
+use App\Models\VendorSetting;
+use App\Support\CompareSlug;
 use App\Support\CouponPageSeo;
 use App\Support\FaqPage;
+use App\Support\ProductRowCurrency;
+use App\Support\VendorRating;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 /**
@@ -22,14 +30,34 @@ use Inertia\Inertia;
  * "{Brand} Coupon Code" as the H1 + code prominent + click-through
  * to the affiliate URL closes the intent gap. Same brand data,
  * one narrow purpose.
+ *
+ * Dec 2026, the agency's coupon-page mockup (BioCollex): live sale
+ * banner, vendor facts, every price with the code applied, vendor
+ * COAs and links to other vendors' codes, for every vendor. The H1,
+ * intro, About copy and FAQs stay with the agency's coupon editor.
  */
 class CouponController extends Controller
 {
+    /**
+     * Read by couponBoostActive() and standardCoupon() for the sale
+     * banner. Not storefront fields: this page maps them into its own
+     * props and never serializes the model.
+     */
+    private const BOOST_COLUMNS = [
+        'coupon_boost_starts_at',
+        'coupon_boost_code',
+        'coupon_discount_previous_percent',
+        'coupon_code_previous',
+    ];
+
+    /** Sale end dates are entered and shown in Eastern time. */
+    private const SALE_TZ = 'America/New_York';
+
     public function show(string $slug)
     {
         $brand = Brand::where('slug', $slug)
             ->where('is_active', true)
-            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->with('location')])
+            ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect(self::BOOST_COLUMNS)->with('location')])
             ->firstOrFail();
 
         $vs = $brand->vendorSetting;
@@ -129,6 +157,11 @@ class CouponController extends Controller
         }
         session(['page_seo_data' => $seo]);
 
+        $prices = $this->priceRows($brand);
+        $shipsTo = $vs->shipsToLocations()->pluck('name')->values()->all();
+        $usps = is_array($vs->usps) ? array_values(array_filter($vs->usps, 'is_string')) : [];
+        $coas = VendorCoa::cardsFor($brand);
+
         return Inertia::render('Frontend/Coupon', [
             'brand' => [
                 'id' => $brand->id,
@@ -159,6 +192,337 @@ class CouponController extends Controller
                 'faqs' => $copyFaqs,
             ] : null,
             'seo' => $seo,
+            'sales' => $this->liveSales($brand, $vs, $couponCode),
+            'facts' => $this->trustFacts($brand, $vs, $usps, $shipsTo),
+            'prices' => $prices['rows'],
+            'pricesChecked' => $prices['checked']?->format('M j, Y'),
+            'testing' => [
+                'lab_tested' => in_array('lab_tested', $usps, true),
+                'coa_per_batch' => in_array('coa_per_batch', $usps, true),
+                'notes' => self::clip($vs->independent_testing_notes, 600),
+                'coas' => $coas,
+            ],
+            'about' => $this->aboutFacts($vs, $shipsTo, $prices['rows']),
+            'compareLinks' => $prices['compare_links'],
+            'moreCodes' => $this->moreCodes($brand),
         ]);
+    }
+
+    /**
+     * Every listing with its price before and after the code, most
+     * expensive first. Repeat rows of one offer are collapsed. Also the
+     * newest price check and the vendor's two biggest compounds, for the
+     * default About block's compare links.
+     *
+     * @return array{rows: list<array<string, mixed>>, checked: ?Carbon, compare_links: list<array{name: string, url: string}>}
+     */
+    private function priceRows(Brand $brand): array
+    {
+        $products = Product::with([
+                'brand' => fn ($q) => $q->forCard(),
+                'brand.vendorSetting' => fn ($q) => $q->forCard(),
+                'brand.vendorSetting.location:id,name',
+                'category:id,name,slug,is_active',
+            ])
+            ->visible()
+            ->where('brand_id', $brand->id)
+            ->where('status', 'active')
+            ->orderBy('products.id')
+            ->get();
+
+        $checked = null;
+        $compounds = [];
+        foreach ($products as $product) {
+            foreach ([$product->last_scraped_at, $product->updated_at] as $stamp) {
+                if ($stamp instanceof \DateTimeInterface && ($checked === null || $stamp > $checked)) {
+                    $checked = Carbon::instance($stamp);
+                }
+            }
+
+            // Compare links skip the vendor-labelled GLP compounds, like
+            // the compound line on the rows below.
+            $category = $product->category;
+            $compareSlug = $category ? CompareSlug::canonical($category->slug) : null;
+            if ($compareSlug && $category->is_active && !in_array(trim($category->name), Product::VENDOR_LABEL_COMPOUNDS, true)) {
+                $compounds[$compareSlug] ??= ['name' => trim($category->name), 'url' => '/compare/'.$compareSlug, 'count' => 0];
+                $compounds[$compareSlug]['count']++;
+            }
+        }
+        uasort($compounds, fn ($a, $b) => $b['count'] <=> $a['count']);
+        $compareLinks = array_map(
+            fn ($c) => ['name' => $c['name'], 'url' => $c['url']],
+            array_slice(array_values($compounds), 0, 2)
+        );
+
+        $rows = [];
+        $cards = ProductRowCurrency::collapseDuplicates($products->map(fn (Product $p) => ProductRowCurrency::cardRow($p)));
+        foreach ($cards as $row) {
+            $price = (float) ($row['price'] ?? 0);
+            $sale = (float) ($row['discount_price'] ?? 0);
+            // The vendor's own sale price counts as the price before the code.
+            $listed = ($sale > 0 && ($price <= 0 || $sale < $price)) ? $sale : $price;
+            if ($listed <= 0) {
+                continue;
+            }
+            $final = (float) ($row['final_price'] ?? $listed);
+
+            $name = trim((string) ($row['display_name'] ?: $row['name']));
+            $compound = trim((string) ($row['category']['name'] ?? ''));
+            // Shown under the name, except where the name already starts
+            // with it or the vendor labels the compound its own way.
+            $showCompound = $compound !== ''
+                && !in_array($compound, Product::VENDOR_LABEL_COMPOUNDS, true)
+                && !str_starts_with(mb_strtolower($name), mb_strtolower($compound));
+            $size = trim((string) ($row['size_mg'] ?? ''));
+            if (preg_match('/^\d+(\.\d+)?$/', $size)) {
+                $size .= 'mg';
+            }
+
+            $rows[] = [
+                'id' => $row['id'],
+                'name' => $name,
+                'compound' => $showCompound ? $compound : null,
+                'size' => $size !== '' ? $size : null,
+                'price' => round($listed, 2),
+                'final_price' => round($final, 2),
+                'saves' => round(max(0, $listed - $final), 2),
+                'per_mg' => $row['price_per_mg'],
+                'currency' => $row['currency_symbol'],
+            ];
+        }
+        usort($rows, fn ($a, $b) => [$b['price'], $a['name']] <=> [$a['price'], $b['name']]);
+
+        return ['rows' => $rows, 'checked' => $checked, 'compare_links' => $compareLinks];
+    }
+
+    /**
+     * Sales running now: a coupon boost (the code's % raised for a set
+     * time) and the vendor's live storefront promotions. Each shows as a
+     * banner until it ends, then the standing offer is all that's left.
+     *
+     * @return list<array{title: string, code: ?string, ends_label: ?string, detail: ?string}>
+     */
+    private function liveSales(Brand $brand, VendorSetting $vs, string $code): array
+    {
+        $sales = [];
+
+        if ($vs->couponBoostActive()) {
+            [$standardPercent, $standardCode] = $vs->standardCoupon();
+            $pct = CouponPageSeo::percentOff($vs->coupon_discount_percent);
+            $standardPct = CouponPageSeo::percentOff($standardPercent);
+            $after = null;
+            if ($standardCode && $standardPct) {
+                $after = strcasecmp(trim((string) $standardCode), $code) === 0
+                    ? "Then the standing {$standardPct}% offer returns."
+                    : "Then the standing {$standardPct}% offer returns with code ".strtoupper(trim((string) $standardCode)).'.';
+            }
+            $sales[] = [
+                'title' => $pct ? "{$pct}% off with code {$code}" : "Code {$code}",
+                'code' => null,
+                'ends_label' => $this->saleEnd($vs->coupon_boost_expires_at),
+                'detail' => $after,
+            ];
+        }
+
+        $promotions = $brand->livePromotions()
+            ->with('category:id,name,slug')
+            ->orderBy('ends_at')
+            ->orderBy('id')
+            ->get();
+        foreach ($promotions as $promo) {
+            $detail = implode(' ', array_filter([
+                $promo->description ? rtrim(trim($promo->description), '.').'.' : null,
+                $promo->terms ? rtrim(trim($promo->terms), '.').'.' : null,
+                $promo->category ? 'Applies to '.$promo->category->name.'.' : null,
+                $promo->stacks_with_affiliate ? "Stacks with {$code}." : null,
+            ]));
+            $sales[] = [
+                // The banner adds its own full stop.
+                'title' => rtrim(trim((string) $promo->title), '.!'),
+                'code' => $promo->code ? strtoupper(trim($promo->code)) : null,
+                'ends_label' => $this->saleEnd($promo->ends_at),
+                'detail' => $detail !== '' ? $detail : null,
+            ];
+        }
+
+        return $sales;
+    }
+
+    private function saleEnd(?\DateTimeInterface $endsAt): ?string
+    {
+        return $endsAt ? Carbon::instance($endsAt)->setTimezone(self::SALE_TZ)->format('M j') : null;
+    }
+
+    /**
+     * Up to eight short facts under the code, each with its source: the
+     * rating, approved certification claims, and what the vendor states
+     * about itself. Peptidemap tests neither codes nor products.
+     *
+     * @param  list<string>  $usps
+     * @param  list<string>  $shipsTo
+     * @return list<array{title: string, detail: string}>
+     */
+    private function trustFacts(Brand $brand, VendorSetting $vs, array $usps, array $shipsTo): array
+    {
+        $stated = 'Stated by '.$brand->name;
+        $hq = $vs->location?->name;
+        $shipsCount = count($shipsTo);
+        $facts = [];
+
+        $rating = VendorRating::stats($brand);
+        if ($rating['has_rating']) {
+            $n = $rating['rating_count'];
+            $facts[] = [
+                'title' => 'Customer rating',
+                'detail' => number_format($rating['rating'], 1).' from '.number_format($n).' review'.($n === 1 ? '' : 's'),
+            ];
+        }
+
+        // Approved claims. Public copy must not say we verified the vendor.
+        $claims = VendorCertificationClaim::where('brand_id', $brand->id)
+            ->where('status', 'approved')
+            ->pluck('type')
+            ->all();
+        if (in_array(VendorCertificationClaim::TYPE_TESTING_7X, $claims, true)) {
+            $facts[] = ['title' => 'Independent testing on 7+ compounds', 'detail' => 'Vendor-submitted COAs'];
+        }
+        if (in_array(VendorCertificationClaim::TYPE_CGMP, $claims, true)) {
+            $facts[] = ['title' => 'cGMP facility', 'detail' => 'Vendor-reported'];
+        }
+
+        $primary = [
+            'lab_tested' => ['Third-party lab tested', $stated],
+            'coa_per_batch' => ['COA with every batch', $stated],
+            'high_purity' => ['99%+ purity', $stated],
+            'same_day_shipping' => ['Same-day shipping', $hq ? 'Ships from '.self::countryPhrase($hq) : $stated],
+            'international' => ['Ships internationally', $shipsCount > 1 ? "To {$shipsCount} countries" : $stated],
+        ];
+        $secondary = [
+            'cgmp' => ['cGMP facility', $stated],
+            'us_manufactured' => ['US-manufactured', $stated],
+            'temp_controlled' => ['Temperature-controlled shipping', $stated],
+            'money_back' => ['Money-back guarantee', $stated],
+            'bulk_discounts' => ['Bulk discounts', $stated],
+            'subscription' => ['Subscription plans', $stated],
+            'support_24_7' => ['24/7 support', $stated],
+        ];
+        $add = function (array $options) use (&$facts, $usps) {
+            foreach ($options as $key => [$title, $detail]) {
+                if (in_array($key, $usps, true) && !in_array($title, array_column($facts, 'title'), true)) {
+                    $facts[] = ['title' => $title, 'detail' => $detail];
+                }
+            }
+        };
+
+        $add($primary);
+        if ($shipsCount > 0 && !array_intersect(['same_day_shipping', 'international'], $usps)) {
+            $facts[] = [
+                'title' => $shipsCount === 1 ? 'Ships to '.self::countryPhrase($shipsTo[0]) : "Ships to {$shipsCount} countries",
+                'detail' => $hq ? 'Based in '.self::countryPhrase($hq) : 'Listed by '.$brand->name,
+            ];
+        }
+        $add($secondary);
+
+        return array_slice($facts, 0, 8);
+    }
+
+    /**
+     * Facts for the default About block. Agency body copy replaces it.
+     *
+     * @param  list<string>  $shipsTo
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>
+     */
+    private function aboutFacts(VendorSetting $vs, array $shipsTo, array $rows): array
+    {
+        $shipsCount = count($shipsTo);
+        $payment = is_array($vs->payment_methods) ? array_values(array_filter($vs->payment_methods, 'is_string')) : [];
+        $prices = array_column($rows, 'price');
+
+        return [
+            'founded' => $vs->founded_year ?: null,
+            'based_in' => $vs->location?->name ? self::countryPhrase($vs->location->name) : null,
+            'ships_to' => match (true) {
+                $shipsCount === 0 => null,
+                $shipsCount <= 4 => self::joinList(array_map(fn ($c) => self::countryPhrase($c), $shipsTo)),
+                default => "{$shipsCount} countries",
+            },
+            'shipping' => self::shortText($vs->shipping_info),
+            'payment' => $payment ? implode(', ', $payment) : null,
+            'returns' => self::shortText($vs->return_policy),
+            'catalog' => $prices ? [
+                'count' => count($rows),
+                'min' => min($prices),
+                'max' => max($prices),
+                'currency' => $rows[0]['currency'],
+            ] : null,
+        ];
+    }
+
+    /**
+     * Eight more vendors' codes, biggest discount first; codes without a
+     * known % go last. Same vendors the deals page lists.
+     *
+     * @return list<array{name: string, slug: string, percent: ?int, code: string}>
+     */
+    private function moreCodes(Brand $brand): array
+    {
+        return Brand::where('is_active', true)
+            ->where('id', '!=', $brand->id)
+            ->whereHas('vendorSetting', function ($q) {
+                $q->where('approval_status', 'approved')
+                    ->whereNotNull('coupon_code')
+                    ->where('coupon_code', '!=', '');
+            })
+            ->with(['vendorSetting' => fn ($q) => $q->select(['id', 'brand_id', 'coupon_code', 'coupon_discount_percent'])])
+            ->get(['id', 'name', 'slug'])
+            ->map(fn (Brand $b) => [
+                'name' => $b->name,
+                'slug' => $b->slug,
+                'percent' => CouponPageSeo::percentOff($b->vendorSetting?->coupon_discount_percent),
+                'code' => strtoupper(trim((string) $b->vendorSetting?->coupon_code)),
+            ])
+            ->sortBy([['percent', 'desc'], ['name', 'asc']])
+            ->take(8)
+            ->values()
+            ->all();
+    }
+
+    /** "the United States", "Canada". */
+    private static function countryPhrase(string $country): string
+    {
+        $country = trim($country);
+        $needsThe = str_starts_with($country, 'United ')
+            || in_array($country, ['Netherlands', 'Czech Republic', 'Philippines', 'Bahamas'], true);
+
+        return ($needsThe ? 'the ' : '').$country;
+    }
+
+    /** @param  list<string>  $items */
+    private static function joinList(array $items): string
+    {
+        if (count($items) < 2) {
+            return implode('', $items);
+        }
+        $last = array_pop($items);
+
+        return implode(', ', $items).' and '.$last;
+    }
+
+    /** A vendor-written line short enough for a facts list, or null. */
+    private static function shortText(?string $text, int $max = 160): ?string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
+
+        return ($text !== '' && mb_strlen($text) <= $max) ? $text : null;
+    }
+
+    /** Vendor-written text cut at a word near $max characters, or null. */
+    private static function clip(?string $text, int $max): ?string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $text));
+
+        // Fourth argument: cut at a word boundary.
+        return $text !== '' ? Str::limit($text, $max, '…', true) : null;
     }
 }
