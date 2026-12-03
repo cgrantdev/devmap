@@ -8,29 +8,29 @@
   
         <Link
           href="/vendor/import"
-          class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
+          class="self-start md:self-auto inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"
         >
           Import / Update Products
         </Link>
       </div>
-  
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
           <div class="text-sm text-gray-500">Total Products</div>
           <div class="mt-2 text-3xl font-bold text-gray-900">{{ stats.totalProducts || 0 }}</div>
         </div>
-  
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
           <div class="text-sm text-gray-500">Active Products</div>
           <div class="mt-2 text-3xl font-bold text-gray-900">{{ stats.activeProducts || 0 }}</div>
         </div>
-  
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
           <div class="text-sm text-gray-500">Hidden Products</div>
           <div class="mt-2 text-3xl font-bold text-gray-900">{{ stats.hiddenProducts || 0 }}</div>
         </div>
-  
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+
+        <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
           <div class="text-sm text-gray-500">Average Rating</div>
           <div class="mt-2 text-3xl font-bold text-gray-900">{{ stats.averageRating || '0.0' }}</div>
         </div>

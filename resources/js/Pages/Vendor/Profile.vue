@@ -1,6 +1,6 @@
 <template>
   <Layout>
-    <div class="mb-8 flex items-center justify-between">
+    <div class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-900">Vendor Profile</h1>
         <p class="text-gray-600 mt-2">{{ isEditing ? 'Edit your vendor information' : 'View your vendor signup information' }}</p>
@@ -8,7 +8,7 @@
       <div v-if="!isEditing && vendor">
         <button
           @click="startEditing"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 whitespace-nowrap transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-edit">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -64,7 +64,7 @@
               :class="{ 'border-red-500': form.errors.website }"
               placeholder="https://example.com"
             />
-            <div v-else class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div v-else class="p-3 bg-gray-50 rounded-lg border border-gray-200 break-words">
               <a v-if="vendor.settings?.website" :href="vendor.settings.website" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline">
                 {{ vendor.settings.website }}
               </a>
@@ -111,7 +111,7 @@
             <label class="block text-sm font-medium text-gray-700 mb-1">Company Logo</label>
             <div v-if="isEditing" class="space-y-3">
               <div v-if="logoPreview || vendor.settings?.logo" class="flex items-center gap-4">
-                <img :src="logoPreview || vendor.settings?.logo" alt="Logo Preview" class="h-24 w-auto object-contain border border-gray-300 rounded">
+                <img :src="logoPreview || vendor.settings?.logo" alt="Logo Preview" class="h-24 w-auto max-w-[60%] sm:max-w-none object-contain border border-gray-300 rounded">
                 <button
                   type="button"
                   @click="removeLogo"
@@ -129,7 +129,7 @@
               <p class="text-sm text-gray-500">Accepted format: PNG only (Max: 2MB)</p>
             </div>
             <div v-else-if="vendor.settings?.logo" class="p-3 bg-gray-50 rounded-lg border border-gray-200">
-              <img :src="vendor.settings.logo" alt="Company Logo" class="h-24 w-auto object-contain">
+              <img :src="vendor.settings.logo" alt="Company Logo" class="h-24 w-auto max-w-full object-contain">
             </div>
             <div v-else class="p-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-500">
               No logo uploaded
@@ -160,7 +160,7 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 break-words">
               <a :href="`mailto:${vendor.user?.email || vendor.settings?.contact_email}`" class="text-blue-600 hover:text-blue-800">
                 {{ vendor.user?.email || vendor.settings?.contact_email || 'N/A' }}
               </a>
@@ -178,7 +178,7 @@
               :class="{ 'border-red-500': form.errors.contact_email }"
               placeholder="contact@example.com"
             />
-            <div v-else class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div v-else class="p-3 bg-gray-50 rounded-lg border border-gray-200 break-words">
               <a v-if="vendor.settings?.contact_email" :href="`mailto:${vendor.settings.contact_email}`" class="text-blue-600 hover:text-blue-800">
                 {{ vendor.settings.contact_email }}
               </a>

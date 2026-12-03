@@ -9,8 +9,8 @@
     </div>
 
     <!-- Stat cards -->
-    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
-      <div v-for="stat in statCards" :key="stat.label" class="bg-white rounded-[12px] border border-[color:var(--color-hairline)] p-5 shadow-[var(--shadow-xs)]">
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-8">
+      <div v-for="stat in statCards" :key="stat.label" class="bg-white rounded-[12px] border border-[color:var(--color-hairline)] p-4 sm:p-5 shadow-[var(--shadow-xs)] last:col-span-2 md:last:col-span-1">
         <div class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">{{ stat.label }}</div>
         <div class="mt-2 ui-mono text-2xl font-bold text-[color:var(--color-ink)]">{{ stat.value }}</div>
       </div>
@@ -18,7 +18,7 @@
 
     <!-- Last 30 days summary -->
     <div class="bg-white rounded-[14px] border border-[color:var(--color-hairline)] shadow-[var(--shadow-xs)] mb-8 overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-5 border-b border-[color:var(--color-hairline)]">
+      <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-5 border-b border-[color:var(--color-hairline)]">
         <div>
           <h2 class="text-[15px] font-semibold text-[color:var(--color-ink)]">Last 30 days</h2>
           <p class="text-[12px] text-[color:var(--color-ink-subtle)] mt-0.5">Storefront traffic, outbound clicks, and new reviews. Change is vs. the previous 30 days.</p>
@@ -31,9 +31,9 @@
         </Link>
       </div>
       <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[color:var(--color-hairline)] divide-y lg:divide-y-0">
-        <div v-for="s in summary30" :key="s.label" class="p-6">
+        <div v-for="s in summary30" :key="s.label" class="p-4 sm:p-6">
           <div class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">{{ s.label }}</div>
-          <div class="mt-2 flex items-baseline gap-2">
+          <div class="mt-2 flex flex-wrap lg:flex-nowrap items-baseline gap-x-2">
             <span class="ui-mono text-2xl font-bold text-[color:var(--color-ink)]">{{ s.value }}</span>
             <span
               v-if="s.change !== null && s.change !== undefined"
@@ -73,14 +73,14 @@
 
     <!-- Recent Products -->
     <div class="bg-white rounded-[14px] border border-[color:var(--color-hairline)] shadow-[var(--shadow-xs)] overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-5 border-b border-[color:var(--color-hairline)]">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-5 border-b border-[color:var(--color-hairline)]">
         <div>
           <h2 class="text-[15px] font-semibold text-[color:var(--color-ink)]">Recent products</h2>
           <p class="text-[12px] text-[color:var(--color-ink-subtle)] mt-0.5">Your latest catalog items</p>
         </div>
         <Link
           href="/vendor/products"
-          class="h-8 px-3 text-[12px] font-semibold text-white bg-gradient-to-b from-[#5B5FE8] to-[#4338CA] rounded-[8px] shadow-sm hover:-translate-y-[0.5px] transition-all inline-flex items-center gap-1.5"
+          class="flex-shrink-0 h-8 px-3 text-[12px] font-semibold text-white bg-gradient-to-b from-[#5B5FE8] to-[#4338CA] rounded-[8px] shadow-sm hover:-translate-y-[0.5px] transition-all inline-flex items-center gap-1.5"
         >
           View all
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -88,13 +88,15 @@
       </div>
 
       <div v-if="recentProducts.length > 0">
-        <table class="w-full text-sm">
+        <!-- Phones show only the Product column, with price, rating and
+             status on a second line; table-fixed lets long names truncate. -->
+        <table class="w-full text-sm table-fixed sm:table-auto">
           <thead>
             <tr class="border-b border-[color:var(--color-hairline)] bg-[color:var(--color-bg)]">
-              <th class="px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Product</th>
-              <th class="px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Price</th>
-              <th class="px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Rating</th>
-              <th class="px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Status</th>
+              <th class="px-4 sm:px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Product</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Price</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Rating</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Status</th>
             </tr>
           </thead>
           <tbody>
@@ -103,23 +105,40 @@
               :key="product.id"
               class="border-b border-[color:var(--color-hairline-soft)] hover:bg-[color:var(--color-hairline-soft)] transition-colors"
             >
-              <td class="px-6 py-3.5">
+              <td class="px-4 sm:px-6 py-3.5">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 flex-shrink-0 bg-[color:var(--color-hairline-soft)] border border-[color:var(--color-hairline)] rounded-[6px] overflow-hidden flex items-center justify-center">
                     <img v-if="product.image_url" :src="product.image_url" :alt="product.name" class="w-full h-full object-cover" loading="lazy" />
                     <span v-else class="text-[10px] font-bold text-[color:var(--color-ink-muted)]">{{ product.name.substring(0, 2).toUpperCase() }}</span>
                   </div>
-                  <span class="text-[13px] font-medium text-[color:var(--color-ink)] truncate max-w-[200px]">{{ product.name }}</span>
+                  <div class="min-w-0">
+                    <span class="block text-[13px] font-medium text-[color:var(--color-ink)] truncate sm:max-w-[200px]">{{ product.name }}</span>
+                    <div class="sm:hidden mt-1 flex items-center gap-2.5 text-[12px] text-[color:var(--color-ink-muted)]">
+                      <span class="ui-mono text-[color:var(--color-ink)]">{{ formatPrice(product.price) }}</span>
+                      <span class="inline-flex items-center gap-1">
+                        <svg class="w-3 h-3 text-[color:var(--color-caution)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1.1 6.3L10 15.3 4.4 18.3l1.1-6.3L1 7.6l6.2-.9L10 1z"/></svg>
+                        <span class="ui-mono">{{ product.rating_average || '0.0' }}</span>
+                      </span>
+                      <span
+                        :class="[
+                          'inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-sm',
+                          product.hidden
+                            ? 'bg-[color:var(--color-danger-bg)] text-[color:var(--color-danger)]'
+                            : 'bg-[color:var(--color-verified-bg)] text-[#065F46]',
+                        ]"
+                      >{{ product.hidden ? 'Hidden' : 'Active' }}</span>
+                    </div>
+                  </div>
                 </div>
               </td>
-              <td class="px-6 py-3.5 ui-mono text-[13px] text-[color:var(--color-ink)]">{{ formatPrice(product.price) }}</td>
-              <td class="px-6 py-3.5">
+              <td class="hidden sm:table-cell px-6 py-3.5 ui-mono text-[13px] text-[color:var(--color-ink)]">{{ formatPrice(product.price) }}</td>
+              <td class="hidden sm:table-cell px-6 py-3.5">
                 <div class="flex items-center gap-1">
                   <svg class="w-3.5 h-3.5 text-[color:var(--color-caution)]" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1.1 6.3L10 15.3 4.4 18.3l1.1-6.3L1 7.6l6.2-.9L10 1z"/></svg>
                   <span class="ui-mono text-[13px] text-[color:var(--color-ink)]">{{ product.rating_average || '0.0' }}</span>
                 </div>
               </td>
-              <td class="px-6 py-3.5">
+              <td class="hidden sm:table-cell px-6 py-3.5">
                 <span
                   :class="[
                     'inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-sm',

@@ -1,20 +1,20 @@
 <template>
   <Layout>
-    <div class="p-8 max-w-3xl">
+    <div class="sm:p-8 max-w-3xl">
       <h1 class="text-3xl font-bold text-slate-900 mb-2">Integrations</h1>
       <p class="text-slate-600 mb-8">
         Connect your WooCommerce store so PeptideMap automatically imports and keeps your products in sync.
       </p>
 
       <!-- Connected state -->
-      <div v-if="config && config.has_credentials" class="bg-white border border-green-200 rounded-lg p-6 mb-6">
-        <div class="flex items-start justify-between">
+      <div v-if="config && config.has_credentials" class="bg-white border border-green-200 rounded-lg p-4 sm:p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div class="flex items-center gap-2 mb-2">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-green-500"></span>
               <span class="font-semibold text-green-700">Connected</span>
             </div>
-            <div class="text-sm text-slate-700 mb-1">Store: <span class="font-mono">{{ config.store_url }}</span></div>
+            <div class="text-sm text-slate-700 mb-1">Store: <span class="font-mono break-all">{{ config.store_url }}</span></div>
             <div class="text-sm text-slate-600">Sync frequency: {{ config.frequency }}</div>
             <div class="text-sm text-slate-500 mt-2">
               Last sync: {{ config.last_run_at || 'never' }} · Next: {{ config.next_run_at || '—' }}
@@ -26,7 +26,7 @@
               Last error: {{ config.last_error }}
             </div>
           </div>
-          <div class="flex flex-col gap-2">
+          <div class="mt-4 sm:mt-0 flex sm:flex-col gap-2">
             <button @click="syncNow" class="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
               Sync now
             </button>
@@ -38,7 +38,7 @@
       </div>
 
       <!-- Form -->
-      <div class="bg-white border border-slate-200 rounded-lg p-6">
+      <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
         <h2 class="text-lg font-semibold text-slate-900 mb-4">
           {{ config && config.has_credentials ? 'Update connection' : 'Connect WooCommerce store' }}
         </h2>

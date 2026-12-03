@@ -8,7 +8,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download XML template
         </a>
-        <span class="text-gray-400">·</span>
+        <span class="hidden sm:inline text-gray-400">·</span>
         <span class="text-gray-500">Also accepts Google Merchant (RSS) and Atom feeds.</span>
       </div>
 
@@ -82,40 +82,47 @@
         <p class="text-gray-600 mt-1">Total: {{ products.length }} products</p>
       </div>
       
+      <!-- Phones show the picture and name columns; price and the links
+           move under the name instead of scrolling off to the right. -->
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead class="bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">URL</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th class="pl-4 pr-2 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+              <th class="pl-2 pr-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">URL</th>
+              <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-for="product in products" :key="product.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex-shrink-0 h-16 w-16">
-                  <img v-if="product.image_url" :src="product.image_url" alt="Product" class="h-16 w-16 object-cover rounded" loading="lazy">
-                  <div v-else class="h-16 w-16 bg-gray-200 rounded flex items-center justify-center">
+              <td class="pl-4 pr-2 sm:px-6 py-4 whitespace-nowrap">
+                <div class="flex-shrink-0 h-14 w-14 sm:h-16 sm:w-16">
+                  <img v-if="product.image_url" :src="product.image_url" alt="Product" class="h-14 w-14 sm:h-16 sm:w-16 object-cover rounded" loading="lazy">
+                  <div v-else class="h-14 w-14 sm:h-16 sm:w-16 bg-gray-200 rounded flex items-center justify-center">
                     <span class="text-gray-400 text-xs">No Image</span>
                   </div>
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
+              <td class="pl-2 pr-4 sm:px-6 py-4 sm:whitespace-nowrap">
                 <div class="text-sm font-medium text-gray-900">{{ product.name }}</div>
+                <div class="sm:hidden mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  <span class="text-gray-900">{{ product.price }}</span>
+                  <a v-if="product.product_url" :href="product.product_url" target="_blank" class="text-indigo-600 hover:text-indigo-900">View Product</a>
+                  <button @click="deleteProduct(product.id)" class="font-medium text-red-600 hover:text-red-900">Delete</button>
+                </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
+              <td class="hidden sm:table-cell px-6 py-4 whitespace-nowrap">
                 <div class="text-sm text-gray-900">{{ product.price }}</div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
+              <td class="hidden sm:table-cell px-6 py-4 whitespace-nowrap">
                 <a v-if="product.product_url" :href="product.product_url" target="_blank" class="text-indigo-600 hover:text-indigo-900 text-sm">
                   View Product
                 </a>
                 <span v-else class="text-gray-400 text-sm">No URL</span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <td class="hidden sm:table-cell px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <button @click="deleteProduct(product.id)" class="text-red-600 hover:text-red-900">
                   Delete
                 </button>

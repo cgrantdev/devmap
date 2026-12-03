@@ -92,7 +92,9 @@
             </div>
             <label v-if="brand.code" class="flex items-center gap-2 text-[13px] text-[color:var(--color-ink)]">
               <input v-model="saleForm.stacks_with_affiliate" type="checkbox" class="rounded" />
-              Shoppers can use this sale together with code <span class="ui-mono font-semibold">{{ brand.code }}</span>
+              <!-- One wrapping line next to the checkbox on phones; from sm up
+                   the wrapper drops out so the layout matches the original. -->
+              <span class="sm:contents">Shoppers can use this sale together with code <span class="ui-mono font-semibold">{{ brand.code }}</span></span>
             </label>
             <div class="flex justify-end">
               <button type="submit" :disabled="saleForm.processing || !saleForm.title.trim() || !saleForm.ends_at" class="bg-[color:var(--color-ink)] text-white rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40">

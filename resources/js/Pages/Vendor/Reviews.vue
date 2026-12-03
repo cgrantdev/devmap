@@ -6,8 +6,8 @@
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
+      <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="bg-blue-500 w-12 h-12 rounded-lg flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square w-6 h-6 text-white" aria-hidden="true">
@@ -19,7 +19,7 @@
         <div class="text-sm text-gray-600">Total Reviews</div>
       </div>
 
-      <div class="bg-white rounded-lg border border-gray-200 p-6">
+      <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="bg-green-500 w-12 h-12 rounded-lg flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star w-6 h-6 text-white" aria-hidden="true">
@@ -31,7 +31,7 @@
         <div class="text-sm text-gray-600">Average Rating</div>
       </div>
 
-      <div class="bg-white rounded-lg border border-gray-200 p-6">
+      <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="bg-yellow-500 w-12 h-12 rounded-lg flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock w-6 h-6 text-white" aria-hidden="true">
@@ -44,7 +44,7 @@
         <div class="text-sm text-gray-600">Pending Reviews</div>
       </div>
 
-      <div class="bg-white rounded-lg border border-gray-200 p-6">
+      <div class="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="bg-purple-500 w-12 h-12 rounded-lg flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-circle w-6 h-6 text-white" aria-hidden="true">
@@ -60,7 +60,7 @@
 
     <!-- Reviews List -->
     <div class="bg-white rounded-lg border border-gray-200">
-      <div class="p-6 border-b border-gray-200 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="p-4 sm:p-6 border-b border-gray-200 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 class="text-lg font-semibold text-gray-900">Reviews</h2>
           <p class="text-sm text-gray-500 mt-1">{{ filteredReviews.length }} review(s)</p>
@@ -80,10 +80,12 @@
           </select>
         </div>
       </div>
-      <div class="p-6">
+      <div class="p-4 sm:p-6">
         <div v-if="filteredReviews.length > 0" class="space-y-6">
-          <div v-for="review in filteredReviews" :key="review.id" class="border border-gray-200 rounded-lg p-6">
-            <div class="flex items-start justify-between mb-4">
+          <div v-for="review in filteredReviews" :key="review.id" class="border border-gray-200 rounded-lg p-4 sm:p-6">
+            <!-- Phones: the row wraps and the status badges move to their own
+                 line at the bottom. From sm up it is the original single row. -->
+            <div class="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 sm:gap-0 mb-4">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
                   <span class="text-gray-600 font-medium">{{ review.user_name?.charAt(0).toUpperCase() || 'U' }}</span>
@@ -93,7 +95,7 @@
                   <p class="text-xs text-gray-500">{{ formatDate(review.created_at) }}</p>
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-2 justify-end">
+              <div class="order-last basis-full sm:order-none sm:basis-auto flex flex-wrap items-center gap-2 justify-start sm:justify-end">
                 <span
                   class="px-2 py-1 rounded-full text-xs font-semibold"
                   :class="statusBadgeClass(review.status)"
@@ -189,7 +191,7 @@
             
             <!-- Vendor Reply Section -->
             <div v-if="review.vendor_reply" class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div class="flex items-start justify-between mb-2">
+              <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 mb-2">
                 <div class="text-sm font-semibold text-blue-900">Your Reply</div>
                 <div class="text-xs text-blue-600">{{ formatDate(review.vendor_replied_at) }}</div>
               </div>
@@ -215,7 +217,7 @@
             </div>
             
             <!-- Action Buttons -->
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <button
                 v-if="review.status === 'approved' && !review.vendor_reply"
                 @click="showReplyForm(review.id)"
@@ -273,7 +275,7 @@
                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                 rows="4"
               ></textarea>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="flex flex-wrap items-center gap-2 mt-3">
                 <button
                   @click="submitReply(review.id)"
                   :disabled="!replyTexts[review.id] || isSubmitting"
@@ -299,7 +301,7 @@
                 class="w-full px-3 py-2 border border-red-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 text-sm"
                 rows="3"
               ></textarea>
-              <div class="flex items-center gap-2 mt-3">
+              <div class="flex flex-wrap items-center gap-2 mt-3">
                 <button
                   @click="submitFlag(review.id)"
                   :disabled="!flagReasons[review.id] || isSubmitting"
