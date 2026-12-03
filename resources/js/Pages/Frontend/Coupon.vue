@@ -294,8 +294,7 @@
                 <svg :class="FAQ_CHEVRON" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
               </summary>
               <p :class="FAQ_ANSWER">
-                <template v-if="codeVerified">{{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. Peptidemap last confirmed it works at checkout on {{ codeVerified }}.</template>
-                <template v-else>{{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. Peptidemap does not test codes — confirm the discount at checkout.</template>
+                {{ coupon.code }} is the code {{ brand.name }} supplied to Peptidemap. {{ codeCheckLine }}
                 <span v-if="coupon.percent_off">The vendor lists it as {{ coupon.percent_off }}% off; confirm at checkout.</span>
               </p>
             </details>
@@ -392,6 +391,12 @@ const FAQ_CHEVRON = 'w-4 h-4 flex-shrink-0 text-[color:var(--color-ink-subtle)] 
 const FAQ_ANSWER = 'px-4 pb-4 text-[13.5px] text-[color:var(--color-ink-muted)] leading-relaxed whitespace-pre-line'
 
 const showAllPrices = ref(false)
+
+// A string, not v-if blocks: whitespace after a <template> before the
+// <span> that follows is dropped, which ran the two sentences together.
+const codeCheckLine = computed(() => props.codeVerified
+  ? `Peptidemap last confirmed it works at checkout on ${props.codeVerified}.`
+  : 'Peptidemap does not test codes — confirm the discount at checkout.')
 
 // The code changes at least one price (it has a known %).
 const hasCodePrices = computed(() => props.prices.some(p => p.saves > 0))
