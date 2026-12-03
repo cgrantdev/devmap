@@ -38,10 +38,11 @@
                   <template v-else>
                     <span class="ui-mono">{{ arg }}</span>
                     <input
-                      type="text"
+                      :type="arg === 'token' ? 'password' : 'text'"
                       v-model="argValues[cmd.signature][arg]"
-                      :placeholder="{ '--limit': '20', '--lines': '100', '--file': 'vendor-syncs' }[arg] ?? 'slug'"
-                      class="h-7 px-2 w-24 text-[12px] border border-[color:var(--color-hairline)] rounded ui-mono"
+                      :placeholder="placeholders[arg] ?? 'slug'"
+                      :class="arg === 'brands' ? 'w-72' : 'w-24'"
+                      class="h-7 px-2 text-[12px] border border-[color:var(--color-hairline)] rounded ui-mono"
                     />
                   </template>
                 </label>
@@ -95,6 +96,19 @@ const argValues = reactive(Object.fromEntries(
 ))
 const running = reactive({})
 const results = reactive({})
+
+// Example values shown in empty inputs; anything else shows "slug".
+const placeholders = {
+  '--limit': '20',
+  '--lines': '100',
+  '--file': 'vendor-syncs',
+  brands: 'honest-peptide, vertex-labs',
+  email: 'name@example.com',
+  name: 'name',
+  product_id: '123',
+  category: 'category',
+  token: 'token',
+}
 
 // Laravel's standard CSRF for AJAX: send the XSRF-TOKEN cookie value
 // URL-decoded as the X-XSRF-TOKEN header. Fallback to a meta tag if

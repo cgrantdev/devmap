@@ -227,14 +227,20 @@ class DevConsoleController extends Controller
             'label' => 'Dump the end of a log: laravel (default) or vendor-syncs (daily vendor sync output)',
             'args' => ['--file' => 'string', '--lines' => 'int'],
         ],
+        'scraping:report' => [
+            'label' => 'Read-only import report per vendor: configs, last run and error, staged and live counts (brands: slugs, comma-separated)',
+            'args' => [],
+            'positional' => ['brands' => 'list'],
+        ],
     ];
 
     public function index()
     {
+        // Positional args get an input too; run() reads them from args.
         $commands = collect(self::COMMANDS)->map(fn ($meta, $sig) => [
             'signature' => $sig,
             'label' => $meta['label'],
-            'args' => array_keys($meta['args']),
+            'args' => [...array_keys($meta['args']), ...array_keys($meta['positional'] ?? [])],
         ])->values();
 
         return Inertia::render('Admin/DevConsole', [
@@ -282,7 +288,14 @@ class DevConsoleController extends Controller
             foreach ($meta['positional'] as $name => $type) {
                 $v = $request->input('positional.' . $name) ?? $request->input('args.' . $name);
                 if ($v === null || $v === '') continue;
-                if ($type === 'int') $v = (int) $v;
+                if ($type === 'list') {
+                    // Slugs separated by commas or spaces; anything else is dropped.
+                    $v = array_slice(array_values(array_filter(
+                        preg_split('/[\s,]+/', is_array($v) ? implode(',', $v) : (string) $v) ?: [],
+                        fn ($s) => preg_match('/^[a-z0-9][a-z0-9-]*$/', $s) === 1
+                    )), 0, 60);
+                    if ($v === []) continue;
+                } elseif ($type === 'int') $v = (int) $v;
                 else $v = (string) $v;
                 $args[$name] = $v;
             }
