@@ -583,6 +583,18 @@ class VendorImportersTest extends TestCase
         $this->assertStringContainsString('Integration tab, API Key', (string) $config->fresh()->last_error);
     }
 
+    public function test_a_pasted_link_gives_the_private_feed_its_key(): void
+    {
+        $config = $this->config('private-link', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'api_key' => ' https://feed.example.com/partner-catalog?key=pk-test-4c1d ']);
+        Http::fake(['*' => Http::response(['products' => []])]);
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://feed.example.com/partner-catalog?key=pk-test-4c1d');
+        $this->assertNull($config->fresh()->last_error);
+    }
+
     public function test_a_failed_private_feed_never_shows_its_key(): void
     {
         $config = $this->config('private-down', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);

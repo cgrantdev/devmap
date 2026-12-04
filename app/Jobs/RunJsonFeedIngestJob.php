@@ -78,7 +78,7 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
         $query = [];
         $keyParam = $this->keyParam();
         if ($keyParam !== null) {
-            $this->feedKey = $this->savedKey();
+            $this->feedKey = $this->savedKey($keyParam);
             if ($this->feedKey === null) {
                 $this->recordFailure('No API key saved. Paste the key for this feed on the vendor\'s admin page: Integration tab, API Key.');
                 return;
@@ -384,8 +384,11 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
         return is_string($param) && trim($param) !== '' ? trim($param) : null;
     }
 
-    /** The key saved on the vendor's admin page (Integration tab, API Key). */
-    private function savedKey(): ?string
+    /**
+     * The key saved on the vendor's admin page (Integration tab, API Key).
+     * When the whole link was pasted there, the key is read from it.
+     */
+    private function savedKey(string $param): ?string
     {
         try {
             $key = VendorSetting::where('brand_id', $this->config->vendor_id)->first(['id', 'api_key'])?->api_key;
@@ -393,6 +396,10 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
             return null; // Encrypted under another app key: it must be pasted again.
         }
         $key = trim((string) $key);
+        if (str_contains($key, '://')) {
+            parse_str((string) parse_url($key, PHP_URL_QUERY), $query);
+            $key = is_string($query[$param] ?? null) ? trim($query[$param]) : '';
+        }
 
         return $key === '' ? null : $key;
     }
