@@ -116,6 +116,9 @@ class VendorSetting extends Model
         'coupon_boost_expires_at' => 'datetime',
         'coupon_boost_starts_at' => 'datetime',
         'feed_last_synced_at' => 'datetime',
+        // A check of the prices by hand (App\Support\PriceCheck). Set by
+        // admins and price edits, never from a form, so not fillable.
+        'prices_confirmed_at' => 'datetime',
         'code_verified_at' => 'date',
         'coupon_boost_percent' => 'float',
         'external_rating_avg' => 'float',

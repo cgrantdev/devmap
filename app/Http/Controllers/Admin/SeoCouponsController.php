@@ -96,6 +96,8 @@ class SeoCouponsController extends Controller
             ],
             'ready' => PageContent::ready(),
             'codeCheck' => $this->codeCheckState($vs, $code),
+            // Read only here: which record dates "Prices checked".
+            'priceCheck' => \App\Support\PriceCheck::stateFor($brand->id),
         ]);
     }
 

@@ -479,6 +479,12 @@ class DashboardController extends Controller
 
         $product->fill($validated)->save();
 
+        // For a vendor whose prices are kept by hand, a price change dates
+        // the prices on its coupon page.
+        if ($product->wasChanged(['price', 'discount_price'])) {
+            \App\Support\PriceCheck::priceChangedByHand($product);
+        }
+
         return redirect()
             ->route('vendor.products')
             ->with('success', 'Product updated.');

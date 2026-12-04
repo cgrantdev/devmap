@@ -492,6 +492,9 @@ class VendorsController extends Controller
             'coaMaxKb' => \App\Support\CoaUpload::MAX_KB,
             // City and region (Dec 2026) need the vendor-submissions migration.
             'submissionsReady' => \App\Support\VendorSubmissions::ready(),
+            // "Prices checked" on the coupon page and where it comes from
+            // (Integration tab).
+            'priceCheck' => \App\Support\PriceCheck::stateFor($brand->id),
         ]);
     }
 

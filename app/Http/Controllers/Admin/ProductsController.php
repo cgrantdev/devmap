@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Support\PriceCheck;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -218,9 +219,15 @@ class ProductsController extends Controller
         }
 
         unset($validated['original_price']);
-        
+
         $product->update($validated);
-        
+
+        // For a vendor whose prices are kept by hand, a price change dates
+        // the prices on its coupon page.
+        if ($product->wasChanged(['price', 'discount_price'])) {
+            PriceCheck::priceChangedByHand($product);
+        }
+
         return redirect()->back()
             ->with('success', 'Product updated successfully.');
     }

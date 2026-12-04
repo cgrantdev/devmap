@@ -12,6 +12,7 @@ use App\Models\VendorSetting;
 use App\Support\CompareSlug;
 use App\Support\CouponPageSeo;
 use App\Support\FaqPage;
+use App\Support\PriceCheck;
 use App\Support\ProductRowCurrency;
 use App\Support\VendorSubmissions;
 use Illuminate\Support\Carbon;
@@ -53,18 +54,26 @@ class CouponController extends Controller
     /** Sale end dates are entered and shown in Eastern time. */
     private const SALE_TZ = 'America/New_York';
 
+    /**
+     * Price rows in the page: eight show, the rest wait behind the button
+     * (agency spec, Dec 3 2026). A bigger catalog links its brand page for
+     * the full list.
+     */
+    private const PRICE_ROWS = 50;
+
     public function show(string $slug)
     {
         $brand = Brand::where('slug', $slug)
             ->where('is_active', true)
-            // feed_last_synced_at dates prices for vendors synced by their
-            // own command; read in priceRows(). The code check columns feed
-            // the "Code last verified" card, and city and region (approved
-            // in /admin/vendor-submissions) the shipping card and About.
-            // None of them is serialized.
+            // feed_last_synced_at and prices_confirmed_at date the prices
+            // (PriceCheck). The code check columns feed the "Code last
+            // verified" card, and city and region (approved in
+            // /admin/vendor-submissions) the shipping card and About. None
+            // of them is serialized.
             ->with(['vendorSetting' => fn ($q) => $q->forPublic()->addSelect([
                 ...self::BOOST_COLUMNS,
                 'feed_last_synced_at',
+                ...(PriceCheck::ready() ? ['prices_confirmed_at'] : []),
                 ...(VendorSetting::codeCheckReady() ? VendorSetting::CODE_CHECK_COLUMNS : []),
                 ...(VendorSubmissions::ready() ? ['city', 'region'] : []),
             ])->with('location')])
@@ -171,6 +180,8 @@ class CouponController extends Controller
         session(['page_seo_data' => $seo]);
 
         $prices = $this->priceRows($brand);
+        $rows = $prices['rows'];
+        $priceCheck = PriceCheck::latest($prices['imported'], $vs);
         $shipsTo = $vs->shipsToLocations()->pluck('name')->values()->all();
         $usps = is_array($vs->usps) ? array_values(array_filter($vs->usps, 'is_string')) : [];
         $coas = VendorCoa::cardsFor($brand);
@@ -208,17 +219,22 @@ class CouponController extends Controller
             'sales' => $this->liveSales($brand, $vs, $couponCode),
             'facts' => $this->trustFacts($brand, $vs, $usps, $shipsTo, $codeVerified),
             'codeVerified' => $codeVerified?->format('M j, Y'),
-            'prices' => $prices['rows'],
-            'pricesChecked' => $prices['checked']?->format('M j, Y'),
-            // An import has refreshed these prices in the last 30 days.
-            'pricesAuto' => $prices['checked'] !== null && $prices['checked']->gte(now()->subDays(30)),
+            'prices' => array_slice($rows, 0, self::PRICE_ROWS),
+            'pricesTotal' => count($rows),
+            'highlights' => self::highlights($rows),
+            // The last time the prices were checked: import, sync or by
+            // hand, whichever is newest. No record, no date.
+            'pricesChecked' => $priceCheck['checked']?->format('M j, Y'),
+            // An import or sync has refreshed these prices in the last 30
+            // days. A check by hand never makes this claim.
+            'pricesAuto' => PriceCheck::automatic($priceCheck['automatic']),
             'testing' => [
                 'lab_tested' => in_array('lab_tested', $usps, true),
                 'coa_per_batch' => in_array('coa_per_batch', $usps, true),
                 'notes' => self::clip($vs->independent_testing_notes, 600),
                 'coas' => $coas,
             ],
-            'about' => $this->aboutFacts($vs, $shipsTo, $prices['rows']),
+            'about' => $this->aboutFacts($vs, $shipsTo, $rows),
             'compareLinks' => $prices['compare_links'],
             'moreCodes' => $this->moreCodes($brand),
         ]);
@@ -227,18 +243,14 @@ class CouponController extends Controller
     /**
      * Every listing with its price before and after the code, most
      * expensive first. Repeat rows of one offer are collapsed. Also the
-     * newest price import and the vendor's two biggest compounds, for the
-     * default About block's compare links.
+     * newest import stamp on these listings (products.last_scraped_at, which
+     * every import writes on each product it reads; PriceCheck adds the sync
+     * and hand records) and the vendor's two biggest compounds, for the
+     * default About block's compare links. updated_at also moves when the
+     * image mirror or a recategorisation saves a row, so it says nothing
+     * about prices.
      *
-     * The price date is the last import only: products.last_scraped_at
-     * (IngestionService and the push API), or the vendor's
-     * feed_last_synced_at for vendors synced by their own command
-     * (vistara:sync and the like write products directly). updated_at also
-     * moves when the image mirror or a recategorisation saves a row, so it
-     * says nothing about prices. Vendors whose prices are entered by hand
-     * get no date.
-     *
-     * @return array{rows: list<array<string, mixed>>, checked: ?Carbon, compare_links: list<array{name: string, url: string}>}
+     * @return array{rows: list<array<string, mixed>>, imported: ?Carbon, compare_links: list<array{name: string, url: string}>}
      */
     private function priceRows(Brand $brand): array
     {
@@ -254,12 +266,12 @@ class CouponController extends Controller
             ->orderBy('products.id')
             ->get();
 
-        $checked = null;
+        $imported = null;
         $compounds = [];
         foreach ($products as $product) {
             $stamp = $product->last_scraped_at;
-            if ($stamp instanceof \DateTimeInterface && ($checked === null || $stamp > $checked)) {
-                $checked = Carbon::instance($stamp);
+            if ($stamp instanceof \DateTimeInterface && ($imported === null || $stamp > $imported)) {
+                $imported = Carbon::instance($stamp);
             }
 
             // Compare links skip the vendor-labelled GLP compounds, like
@@ -270,10 +282,6 @@ class CouponController extends Controller
                 $compounds[$compareSlug] ??= ['name' => trim($category->name), 'url' => '/compare/'.$compareSlug, 'count' => 0];
                 $compounds[$compareSlug]['count']++;
             }
-        }
-        $feedSynced = $brand->vendorSetting?->feed_last_synced_at;
-        if ($feedSynced instanceof \DateTimeInterface && ($checked === null || $feedSynced > $checked)) {
-            $checked = Carbon::instance($feedSynced);
         }
         uasort($compounds, fn ($a, $b) => $b['count'] <=> $a['count']);
         $compareLinks = array_map(
@@ -324,7 +332,27 @@ class CouponController extends Controller
         }
         usort($rows, fn ($a, $b) => [$b['price'], $a['name']] <=> [$a['price'], $b['name']]);
 
-        return ['rows' => $rows, 'checked' => $checked, 'compare_links' => $compareLinks];
+        return ['rows' => $rows, 'imported' => $imported, 'compare_links' => $compareLinks];
+    }
+
+    /**
+     * "Where {code} saves the most": the three rows the code saves most on
+     * (the bigger price first on a tie), picked from every row, not only the
+     * ones in the table. None when the code changes no price.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private static function highlights(array $rows): array
+    {
+        $saving = array_filter($rows, fn (array $row) => $row['saves'] > 0);
+        if ($saving === []) {
+            return [];
+        }
+        // usort is stable, so equal rows keep the table's order.
+        usort($rows, fn ($a, $b) => [$b['saves'], $b['price']] <=> [$a['saves'], $a['price']]);
+
+        return array_slice($rows, 0, 3);
     }
 
     /**
@@ -550,22 +578,35 @@ class CouponController extends Controller
     }
 
     /**
-     * Four more vendors' codes, biggest discount first; codes without a
-     * known % go last. The page links the full list on /deals.
+     * Four other vendors' coupon pages, the same four on every visit
+     * (agency spec, Dec 3 2026). Every vendor with a coupon page (an active
+     * brand with a code, as in show() and the sitemap) sits on a ring in a
+     * fixed shuffled order: by crc32 of its id. A page links the vendors
+     * ringSteps() places after it, so every coupon page is linked from
+     * exactly four others (fewer only when there are four vendors or
+     * fewer). Shown biggest discount first; codes without a known % go
+     * last. The page links the full list on /deals.
      *
      * @return list<array{name: string, slug: string, percent: ?int, code: string}>
      */
     private function moreCodes(Brand $brand): array
     {
-        return Brand::where('is_active', true)
-            ->where('id', '!=', $brand->id)
-            ->whereHas('vendorSetting', function ($q) {
-                $q->where('approval_status', 'approved')
-                    ->whereNotNull('coupon_code')
-                    ->where('coupon_code', '!=', '');
-            })
+        $ring = Brand::where('is_active', true)
+            ->whereHas('vendorSetting', fn ($q) => $q->whereNotNull('coupon_code')->where('coupon_code', '!=', ''))
             ->with(['vendorSetting' => fn ($q) => $q->select(['id', 'brand_id', 'coupon_code', 'coupon_discount_percent'])])
             ->get(['id', 'name', 'slug'])
+            ->sort(fn (Brand $a, Brand $b) => [crc32('coupon-links:'.$a->id), $a->id] <=> [crc32('coupon-links:'.$b->id), $b->id])
+            ->values();
+
+        $count = $ring->count();
+        $at = $ring->search(fn (Brand $b) => $b->id === $brand->id);
+        $picks = $at === false
+            // Not on the ring (its code is blank to the database): the
+            // first four others.
+            ? $ring->reject(fn (Brand $b) => $b->id === $brand->id)->take(4)
+            : collect(self::ringSteps($count))->map(fn (int $step) => $ring[($at + $step) % $count]);
+
+        return $picks
             ->map(fn (Brand $b) => [
                 'name' => $b->name,
                 'slug' => $b->slug,
@@ -573,9 +614,31 @@ class CouponController extends Controller
                 'code' => strtoupper(trim((string) $b->vendorSetting?->coupon_code)),
             ])
             ->sortBy([['percent', 'desc'], ['name', 'asc']])
-            ->take(4)
             ->values()
             ->all();
+    }
+
+    /**
+     * How many places along the ring a page's four links sit. Four
+     * different steps between 1 and $count - 1 mean four different
+     * vendors, never the page itself, and four pages linking each vendor.
+     * From 12 vendors: 1, 2, 5 and 11. No two of their differences are
+     * equal, so from 21 vendors no two pages share more than one link.
+     * Fewer vendors spread the four evenly; five or fewer link all the
+     * others.
+     *
+     * @return list<int>
+     */
+    private static function ringSteps(int $count): array
+    {
+        if ($count <= 5) {
+            return $count > 1 ? range(1, $count - 1) : [];
+        }
+        if ($count >= 12) {
+            return [1, 2, 5, 11];
+        }
+
+        return array_map(fn (int $k) => 1 + intdiv($k * $count, 4), range(0, 3));
     }
 
     /** "the United States", "Canada". */

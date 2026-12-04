@@ -673,6 +673,44 @@
               No scraping config yet. Save with a platform selected to create one, or click "Run Scrape Now" after saving.
             </div>
           </FormSection>
+
+          <!-- "Prices checked" on the coupon page (agency spec, Dec 3 2026):
+               the newest of the last import, the last sync run and the last
+               check by hand. See App\Support\PriceCheck. -->
+          <FormSection v-if="vendor" title="Prices checked">
+            <p v-if="!priceCheck.ready" class="text-[13px] text-amber-800">Available after the pending database update.</p>
+            <template v-else>
+              <p class="text-[13px] text-[color:var(--color-ink)]">
+                <template v-if="priceCheck.shown">The coupon page shows "Prices checked {{ priceCheck.shown }}", from {{ priceCheck.source }}.</template>
+                <template v-else>The coupon page shows no "Prices checked" date: there is no record of a price check.</template>
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div v-for="r in priceCheckRows" :key="r.label" class="bg-[color:var(--color-hairline-soft)] border border-[color:var(--color-hairline)] p-3">
+                  <div class="text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)] mb-1">{{ r.label }}</div>
+                  <div class="text-[13px] text-[color:var(--color-ink)] ui-mono">{{ r.value || 'Never' }}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  :disabled="priceCheckBusy"
+                  @click="markPricesChecked"
+                  class="h-9 px-4 text-[13px] font-semibold text-white bg-[color:var(--color-ink)] hover:opacity-90 transition-opacity disabled:opacity-50"
+                >Prices checked today</button>
+                <button
+                  v-if="priceCheck.hand"
+                  type="button"
+                  :disabled="priceCheckBusy"
+                  @click="removePriceCheck"
+                  class="h-9 px-4 text-[13px] font-semibold text-[color:var(--color-ink)] border border-[color:var(--color-hairline)] hover:border-[color:var(--color-ink-subtle)] transition-colors disabled:opacity-50"
+                >Remove check by hand</button>
+              </div>
+              <p class="text-[12px] text-[color:var(--color-ink-subtle)] leading-relaxed">
+                Click "Prices checked today" only after checking every listed price against the {{ vendor.name }} site and fixing any that changed.
+                For a vendor with no import or sync, changing a price here or in the vendor's dashboard also counts as a check.
+              </p>
+            </template>
+          </FormSection>
         </div>
 
         <!-- SEO TAB -->
@@ -798,6 +836,12 @@ const props = defineProps({
   submissionsReady: {
     type: Boolean,
     default: false,
+  },
+  // "Prices checked" on the coupon page: { ready, shown, source, imported,
+  // synced, hand }, dates as 'Dec 3, 2026' or null (PriceCheck::stateFor).
+  priceCheck: {
+    type: Object,
+    default: () => ({ ready: false }),
   },
 })
 
@@ -1014,6 +1058,37 @@ function discoverProducts() {
     onFinish: () => { discoverLoading.value = false },
   })
 }
+
+// --- "Prices checked" on the coupon page (agency spec, Dec 3 2026) -----
+const priceCheckBusy = ref(false)
+const priceCheckRows = computed(() => [
+  { label: 'Last import', value: props.priceCheck?.imported },
+  { label: 'Last sync run', value: props.priceCheck?.synced },
+  { label: 'Checked by hand', value: props.priceCheck?.hand },
+])
+
+function sendPriceCheck(method) {
+  if (!props.vendor) return
+  priceCheckBusy.value = true
+  // preserveState keeps this tab open and any unsaved edits in the form.
+  router.visit(`/admin/vendors/${props.vendor.id}/prices-checked`, {
+    method,
+    data: { _token: usePage().props.csrf_token },
+    preserveScroll: true,
+    preserveState: true,
+    onFinish: () => { priceCheckBusy.value = false },
+  })
+}
+
+function markPricesChecked() {
+  sendPriceCheck('post')
+}
+
+function removePriceCheck() {
+  if (!confirm('Remove the check by hand? The coupon page then dates its prices by the last import or sync, or shows no date.')) return
+  sendPriceCheck('delete')
+}
+// --------------------------------------------------------------------
 
 const bannerPreview = ref(null)
 const logoPreview = ref(null)

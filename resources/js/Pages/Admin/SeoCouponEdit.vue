@@ -64,6 +64,17 @@
         </template>
       </div>
 
+      <!-- "Prices checked" on the page, read only: the Peptidemap team
+           records checks by hand on the vendor's admin page. -->
+      <div v-if="priceCheck.ready" class="mb-6 bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-2">
+        <h2 class="text-sm font-semibold text-[color:var(--color-ink)]">Prices checked</h2>
+        <p class="text-[12px] text-[color:var(--color-ink-muted)] leading-relaxed">
+          <template v-if="priceCheck.shown">The page shows "Prices checked {{ priceCheck.shown }}", from {{ priceCheck.source }}.</template>
+          <template v-else>The page shows no "Prices checked" date: there is no record of a price check for {{ brand.name }}.</template>
+          The date is the newest of the last catalog import, the last run of the vendor's own sync, and the last check by hand, which the Peptidemap team records after checking every price.
+        </p>
+      </div>
+
       <form @submit.prevent="submit" class="space-y-6">
         <div class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-4">
           <h2 class="text-sm font-semibold text-[color:var(--color-ink)]">Search snippet</h2>
@@ -144,6 +155,8 @@ const props = defineProps({
   ready: { type: Boolean, default: false },
   // { ready, days, date, date_label, code, showing, until, hidden_because }
   codeCheck: { type: Object, default: () => ({ ready: false, days: 30 }) },
+  // "Prices checked" on the page: { ready, shown, source, ... } (PriceCheck::stateFor).
+  priceCheck: { type: Object, default: () => ({ ready: false }) },
 })
 
 const form = useForm({

@@ -38,6 +38,9 @@ class CouponPageTest extends TestCase
         $rows = collect($props['prices'])->keyBy('name');
 
         $this->assertSame([100.0, 90.0, 40.0], array_column($props['prices'], 'price'));
+        // Every row is in the page, so the button says "Show all 3 prices".
+        $this->assertSame(3, $props['pricesTotal']);
+        $this->assertSame(['GLP-2 TZ 25MG', 'Tesamorelin 10mg', 'Wolverine Blend'], array_column($props['highlights'], 'name'));
         $this->assertEquals(90.0, $rows['GLP-2 TZ 25MG']['final_price']);
         $this->assertEquals(10.0, $rows['GLP-2 TZ 25MG']['saves']);
         // The vendor's own label for a GLP compound never gets the pharma
@@ -76,6 +79,131 @@ class CouponPageTest extends TestCase
 
         $this->assertSame(now()->subDay()->format('M j, Y'), $props['pricesChecked']);
         $this->assertTrue($props['pricesAuto']);
+    }
+
+    public function test_a_check_by_hand_dates_the_prices_but_never_claims_automatic_updates(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg')
+            ->forceFill(['last_scraped_at' => now()->subDays(40)])->save();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/vendors/'.$brand->id.'/prices-checked')
+            ->assertSessionHasNoErrors();
+
+        $props = $this->props('/coupon/acme');
+        $this->assertSame(now()->format('M j, Y'), $props['pricesChecked']);
+        $this->assertFalse($props['pricesAuto']);
+
+        $state = $this->actingAs($admin)->get('/admin/vendors/'.$brand->id.'/edit')
+            ->assertOk()->viewData('page')['props']['priceCheck'];
+        $this->assertSame(now()->format('M j, Y'), $state['shown']);
+        $this->assertSame('the last check by hand', $state['source']);
+        $this->assertSame(now()->subDays(40)->format('M j, Y'), $state['imported']);
+        $this->assertNull($state['synced']);
+
+        // Removing it brings back the import's date.
+        $this->actingAs($admin)
+            ->delete('/admin/vendors/'.$brand->id.'/prices-checked')
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(now()->subDays(40)->format('M j, Y'), $this->props('/coupon/acme')['pricesChecked']);
+    }
+
+    public function test_a_newer_import_replaces_a_check_by_hand(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $product = $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+        VendorSetting::where('brand_id', $brand->id)->update(['prices_confirmed_at' => now()->subDays(5)]);
+        $product->forceFill(['last_scraped_at' => now()->subDays(2)])->save();
+
+        $props = $this->props('/coupon/acme');
+
+        $this->assertSame(now()->subDays(2)->format('M j, Y'), $props['pricesChecked']);
+        $this->assertTrue($props['pricesAuto']);
+    }
+
+    public function test_changing_a_price_by_hand_dates_a_vendor_without_imports(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $product = $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+        $admin = $this->admin();
+
+        // A save that leaves the prices alone records nothing.
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $this->productForm($product, ['name' => 'BPC-157 10 mg']))
+            ->assertSessionHasNoErrors();
+        $this->assertNull($this->props('/coupon/acme')['pricesChecked']);
+
+        $this->actingAs($admin)
+            ->put('/admin/products/'.$product->id, $this->productForm($product->fresh(), ['price' => 45]))
+            ->assertSessionHasNoErrors();
+
+        $props = $this->props('/coupon/acme');
+        $this->assertSame(now()->format('M j, Y'), $props['pricesChecked']);
+        $this->assertFalse($props['pricesAuto']);
+    }
+
+    public function test_a_vendor_changing_its_own_price_dates_its_prices(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $owner = $this->user('vendor');
+        $brand->user_id = $owner->id;
+        $brand->save();
+        $product = $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+
+        $this->actingAs($owner)
+            ->put('/vendor/products/'.$product->id, ['name' => $product->name, 'price' => 48])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(now()->format('M j, Y'), $this->props('/coupon/acme')['pricesChecked']);
+    }
+
+    public function test_fixing_one_price_never_dates_a_stale_import(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg')
+            ->forceFill(['last_scraped_at' => now()->subDays(40)])->save();
+        $product = $this->product($brand, 'TB-500', 'TB-500 5mg', 30, '5mg');
+
+        $this->actingAs($this->admin())
+            ->put('/admin/products/'.$product->id, $this->productForm($product, ['price' => 35]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(now()->subDays(40)->format('M j, Y'), $this->props('/coupon/acme')['pricesChecked']);
+        $this->assertNull(VendorSetting::where('brand_id', $brand->id)->value('prices_confirmed_at'));
+    }
+
+    public function test_a_big_catalog_puts_fifty_prices_in_the_page(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', 10);
+        foreach (range(1, 55) as $i) {
+            $this->product($brand, 'BPC-157', "BPC-157 Lot {$i}", 10 + $i, '10mg');
+        }
+
+        $props = $this->props('/coupon/acme');
+
+        $this->assertCount(50, $props['prices']);
+        $this->assertSame(55, $props['pricesTotal']);
+        // The same order as the full table: the five cheapest are left out.
+        $this->assertEquals(65.0, $props['prices'][0]['price']);
+        $this->assertEquals(16.0, $props['prices'][49]['price']);
+        // The highlights and the About facts still count every listing.
+        $this->assertSame(['BPC-157 Lot 55', 'BPC-157 Lot 54', 'BPC-157 Lot 53'], array_column($props['highlights'], 'name'));
+        $this->assertSame(55, $props['about']['catalog']['count']);
+        $this->assertEquals(11.0, $props['about']['catalog']['min']);
+    }
+
+    public function test_a_code_without_a_percent_has_no_highlights(): void
+    {
+        $brand = $this->vendor('acme', 'Acme', 'PMAP', null);
+        $this->product($brand, 'BPC-157', 'BPC-157 10mg', 50, '10mg');
+
+        $props = $this->props('/coupon/acme');
+
+        $this->assertCount(1, $props['prices']);
+        $this->assertSame([], $props['highlights']);
     }
 
     public function test_a_live_boost_and_promotion_show_as_sales(): void
@@ -249,28 +377,61 @@ class CouponPageTest extends TestCase
         $this->assertNull($this->props('/coupon/acme')['codeVerified']);
     }
 
-    public function test_more_codes_list_other_approved_vendors_biggest_discount_first(): void
+    public function test_with_few_vendors_more_codes_list_all_the_others_biggest_discount_first(): void
     {
         $this->vendor('acme', 'Acme', 'PMAP', 10);
         $this->vendor('small', 'Small Labs', 'PMAP', 10);
         $this->vendor('big', 'Big Labs', 'BIG40', 40);
         $this->vendor('plain', 'Plain Labs', 'PLAIN', null);
-        $pending = $this->vendor('pending', 'Pending Labs', 'P50', 50);
-        VendorSetting::where('brand_id', $pending->id)->update(['approval_status' => 'pending']);
+        // No coupon page, so never linked.
+        $this->vendor('nocode', 'No Code Labs', null, 30);
+        $this->vendor('closed', 'Closed Labs', 'GONE50', 50)->update(['is_active' => false]);
 
         $more = $this->props('/coupon/acme')['moreCodes'];
 
         $this->assertSame(['big', 'small', 'plain'], array_column($more, 'slug'));
         $this->assertSame('PLAIN', $more[2]['code']);
         $this->assertNull($more[2]['percent']);
+        $this->assertSame(40, $more[0]['percent']);
+    }
 
-        // Four at most.
-        $this->vendor('mid', 'Mid Labs', 'MID20', 20);
-        $this->vendor('low', 'Low Labs', 'LOW5', 5);
+    public function test_more_codes_pick_four_others_per_page_and_link_every_page(): void
+    {
+        $slugs = [];
+        foreach (range(1, 13) as $i) {
+            $slugs[] = $this->vendor("labs-{$i}", "Labs {$i}", "CODE{$i}", $i === 7 ? null : $i * 3)->slug;
+        }
+        $this->vendor('nocode', 'No Code Labs', null, 30);
 
-        $more = $this->props('/coupon/acme')['moreCodes'];
+        $linkedFrom = array_fill_keys($slugs, 0);
+        $sets = [];
+        foreach ($slugs as $slug) {
+            $more = $this->props('/coupon/'.$slug)['moreCodes'];
+            $picked = array_column($more, 'slug');
 
-        $this->assertSame(['big', 'mid', 'small', 'low'], array_column($more, 'slug'));
+            $this->assertCount(4, array_unique($picked), $slug);
+            $this->assertNotContains($slug, $picked);
+            $this->assertSame([], array_diff($picked, $slugs));
+            // Fixed per page: the same four on the next visit.
+            $this->assertSame($more, $this->props('/coupon/'.$slug)['moreCodes']);
+            // Biggest discount first; a code without a % last.
+            $percents = array_map(fn ($m) => $m['percent'] ?? -1, $more);
+            $sorted = $percents;
+            rsort($sorted);
+            $this->assertSame($sorted, $percents, $slug);
+
+            foreach ($picked as $p) {
+                $linkedFrom[$p]++;
+            }
+            $sorted = $picked;
+            sort($sorted);
+            $sets[] = implode(',', $sorted);
+        }
+
+        // Every coupon page is linked from four others (the spec asks for
+        // three or more), and the pages do not all show the same four.
+        $this->assertSame(array_fill_keys($slugs, 4), $linkedFrom);
+        $this->assertCount(13, array_unique($sets));
     }
 
     public function test_admin_uploads_a_coa_that_the_coupon_page_shows(): void
@@ -371,6 +532,25 @@ class CouponPageTest extends TestCase
             'status' => 'active',
             'hidden' => false,
         ]);
+    }
+
+    /**
+     * The admin product form as it would be sent back for $product, with
+     * $changes on top.
+     *
+     * @param  array<string, mixed>  $changes
+     * @return array<string, mixed>
+     */
+    private function productForm(Product $product, array $changes = []): array
+    {
+        return array_merge([
+            'name' => $product->name,
+            'brand_id' => $product->brand_id,
+            'product_category_id' => $product->product_category_id,
+            'price' => $product->price,
+            'discount_price' => $product->discount_price,
+            'size_mg' => $product->size_mg,
+        ], $changes);
     }
 
     private function admin(): User

@@ -158,9 +158,10 @@
         </div>
         <!-- Phones get two columns: the product, and the price with the
              code with the price before it struck through underneath.
-             Every row is rendered; rows past the first eight are only
-             hidden until "Show all", so they are in the page for search
-             engines (agency spec, Dec 2026). -->
+             Up to 50 rows are in the page; rows past the first eight are
+             only hidden until the button, so they are there for search
+             engines. A bigger catalog links its brand page for the rest
+             (agency spec, Dec 3 2026). -->
         <div ref="priceTable" class="rounded-[12px] border border-[color:var(--color-hairline)] bg-white overflow-x-auto">
           <table class="w-full text-[13px]">
             <thead class="bg-[color:var(--color-bg)] text-[10.5px] uppercase tracking-wider text-[color:var(--color-ink-subtle)]">
@@ -197,15 +198,22 @@
             </tbody>
           </table>
         </div>
-        <button
-          v-if="prices.length > PRICE_PREVIEW"
-          type="button"
-          :aria-expanded="showAllPrices ? 'true' : 'false'"
-          @click="togglePrices"
-          class="ui-focus mt-3 h-9 px-4 rounded-[8px] border border-[color:var(--color-hairline)] bg-white text-[13px] font-semibold text-[color:var(--color-ink)] hover:border-[color:var(--color-accent-400)] transition-colors"
-        >
-          {{ showAllPrices ? 'Show fewer prices' : `Show all ${prices.length} prices` }}
-        </button>
+        <div v-if="prices.length > PRICE_PREVIEW || pricesCapped" class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button
+            v-if="prices.length > PRICE_PREVIEW"
+            type="button"
+            :aria-expanded="showAllPrices ? 'true' : 'false'"
+            @click="togglePrices"
+            class="ui-focus h-9 px-4 rounded-[8px] border border-[color:var(--color-hairline)] bg-white text-[13px] font-semibold text-[color:var(--color-ink)] hover:border-[color:var(--color-accent-400)] transition-colors"
+          >
+            {{ showAllPrices ? 'Show fewer prices' : (pricesCapped ? 'Show more prices' : `Show all ${prices.length} prices`) }}
+          </button>
+          <a
+            v-if="pricesCapped"
+            :href="`/brand/${brand.slug}`"
+            class="text-[13px] font-semibold text-[color:var(--color-accent-600)] hover:underline"
+          >See all {{ pricesTotal }} {{ brand.name }} prices</a>
+        </div>
         <p class="mt-3 text-[12px] text-[color:var(--color-ink-subtle)] leading-relaxed">
           <template v-if="pricesAuto">Prices update automatically from the {{ brand.name }} catalog.</template>
           <template v-else>Prices come from the {{ brand.name }} catalog.</template>
@@ -337,7 +345,9 @@
         </div>
       </section>
 
-      <!-- Other vendors' coupon pages, biggest discount first. -->
+      <!-- Four other vendors' coupon pages, the same four on every visit
+           and spread so each page gets links (CouponController::moreCodes),
+           biggest discount first. -->
       <section v-if="moreCodes.length" class="mb-8">
         <h2 class="text-[17px] font-semibold text-[color:var(--color-ink)] mb-3">More peptide vendor coupon codes</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -379,12 +389,18 @@ const props = defineProps({
   // 'Dec 4, 2026': the last day the code was applied at checkout, within
   // 30 days, or null.
   codeVerified: { type: String, default: null },
-  // Every listing, most expensive first: { id, url, name, compound, size,
-  // price, final_price, saves, per_mg, currency }. url is the product's
-  // page on Peptidemap, or null.
+  // The first 50 listings, most expensive first: { id, url, name, compound,
+  // size, price, final_price, saves, per_mg, currency }. url is the
+  // product's page on Peptidemap, or null.
   prices: { type: Array, default: () => [] },
+  // Every listing, counted; more than prices.length when the table is cut.
+  pricesTotal: { type: Number, default: 0 },
+  // The three listings the code saves most on, from every listing; empty
+  // when the code changes no price. Same row shape as prices.
+  highlights: { type: Array, default: () => [] },
+  // The last import, sync or check by hand, whichever is newest, or null.
   pricesChecked: { type: String, default: null },
-  // An import refreshed these prices in the last 30 days.
+  // An import or sync refreshed these prices in the last 30 days.
   pricesAuto: { type: Boolean, default: false },
   testing: { type: Object, default: () => ({ lab_tested: false, coa_per_batch: false, notes: null, coas: [] }) },
   about: { type: Object, default: () => ({}) },
@@ -405,15 +421,13 @@ const codeCheckLine = computed(() => props.codeVerified
   ? `Peptidemap last confirmed it works at checkout on ${props.codeVerified}.`
   : 'Peptidemap does not test codes — confirm the discount at checkout.')
 
-// The code changes at least one price (it has a known %).
-const hasCodePrices = computed(() => props.prices.some(p => p.saves > 0))
+// The code changes at least one price (it has a known %). The server sends
+// highlights only then.
+const hasCodePrices = computed(() => props.highlights.length > 0)
 
-const highlights = computed(() => {
-  if (!hasCodePrices.value) return []
-  return [...props.prices]
-    .sort((a, b) => b.saves - a.saves || b.price - a.price)
-    .slice(0, 3)
-})
+// More listings than the page holds: the button shows the rest of the 50
+// and a link opens the brand page for all of them.
+const pricesCapped = computed(() => props.pricesTotal > props.prices.length)
 
 const priceTable = ref(null)
 

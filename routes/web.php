@@ -635,6 +635,13 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
     Route::delete('/vendors/{brand}/coas/{id}', [\App\Http\Controllers\Admin\VendorCoasController::class, 'destroy'])
         ->name('admin.vendors.coas.destroy');
 
+    // "Prices checked" by hand for the vendor's coupon page (agency spec,
+    // Dec 3 2026). See App\Support\PriceCheck.
+    Route::post('/vendors/{brand}/prices-checked', [\App\Http\Controllers\Admin\VendorPriceCheckController::class, 'store'])
+        ->whereNumber('brand')->name('admin.vendors.prices-checked.store');
+    Route::delete('/vendors/{brand}/prices-checked', [\App\Http\Controllers\Admin\VendorPriceCheckController::class, 'destroy'])
+        ->whereNumber('brand')->name('admin.vendors.prices-checked.destroy');
+
     // Certification claims (cGMP, independent testing). Julia reviews
     // submitted docs + approves/rejects. See docs/vendor-certifications.md.
     Route::get('/certifications', [\App\Http\Controllers\Admin\CertificationsController::class, 'index'])
