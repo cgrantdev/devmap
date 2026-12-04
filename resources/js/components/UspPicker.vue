@@ -6,11 +6,11 @@
        — if a real USP is missing, that's a signal to add it here rather
        than let vendors freeform-type marketing copy. -->
   <div>
-    <div class="flex items-baseline justify-between mb-2">
+    <div class="flex items-baseline justify-between gap-3 mb-2">
       <label class="block text-sm text-slate-700">
         Unique selling points <span v-if="required" class="text-rose-500">*</span> <span class="text-xs text-slate-500 font-normal">— pick the ones that apply</span>
       </label>
-      <span class="text-[11px] ui-mono text-slate-400">{{ (modelValue || []).length }} / {{ OPTIONS.length }}</span>
+      <span class="flex-shrink-0 whitespace-nowrap text-[11px] ui-mono text-slate-400">{{ (modelValue || []).length }} / {{ OPTIONS.length }}</span>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
       <button

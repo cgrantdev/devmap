@@ -325,7 +325,12 @@
         </div>
         <div v-else class="flex flex-wrap gap-1.5">
           <div v-for="key in (vendor.settings?.usps || [])" :key="key" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100">
-            <span class="text-[14px] leading-none">{{ USP_LOOKUP[key]?.icon }}</span>
+            <svg v-if="USP_LOOKUP[key]?.icon === '__US_FLAG__'" class="w-4 h-3 rounded-[1px]" viewBox="0 0 21 15" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="21" height="15" fill="#b22234"/>
+              <path stroke="#fff" stroke-width="1.15" d="M0 2.3h21M0 4.6h21M0 6.9h21M0 9.2h21M0 11.5h21M0 13.8h21"/>
+              <rect width="9" height="8" fill="#3c3b6e"/>
+            </svg>
+            <span v-else class="text-[14px] leading-none">{{ USP_LOOKUP[key]?.icon }}</span>
             <span class="text-[12px] font-medium text-indigo-900 leading-none">{{ USP_LOOKUP[key]?.label || key }}</span>
           </div>
           <span v-if="!(vendor.settings?.usps || []).length" class="text-sm text-gray-500">None selected — click Edit to add.</span>

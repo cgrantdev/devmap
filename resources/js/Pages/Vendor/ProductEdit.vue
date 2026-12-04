@@ -68,7 +68,7 @@
               <label class="block text-[12px] font-medium text-[color:var(--color-ink-muted)] mb-1.5">Retail price *</label>
               <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-ink-subtle)] text-sm">$</span>
-                <input v-model.number="form.price" type="number" step="0.01" min="0" required class="ui-input pl-7" placeholder="39.99" />
+                <input v-model.number="form.price" type="number" step="0.01" min="0" required class="ui-input !pl-7" placeholder="39.99" />
               </div>
               <p v-if="form.errors.price" class="text-[11px] text-red-600 mt-1">{{ form.errors.price }}</p>
             </div>
@@ -76,7 +76,7 @@
               <label class="block text-[12px] font-medium text-[color:var(--color-ink-muted)] mb-1.5">Sale price (optional)</label>
               <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-ink-subtle)] text-sm">$</span>
-                <input v-model.number="form.discount_price" type="number" step="0.01" min="0" class="ui-input pl-7" placeholder="32.99" />
+                <input v-model.number="form.discount_price" type="number" step="0.01" min="0" class="ui-input !pl-7" placeholder="32.99" />
               </div>
               <p class="text-[11px] text-[color:var(--color-ink-subtle)] mt-1">Ignored if ≥ retail.</p>
             </div>

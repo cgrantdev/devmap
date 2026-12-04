@@ -77,7 +77,7 @@
 
     <!-- Products Table -->
     <div class="bg-white rounded-lg shadow">
-      <div class="p-6 border-b">
+      <div class="p-6 border-b border-gray-200">
         <h2 class="text-xl font-semibold">Imported Products</h2>
         <p class="text-gray-600 mt-1">Total: {{ products.length }} products</p>
       </div>

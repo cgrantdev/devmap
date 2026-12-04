@@ -30,8 +30,11 @@
           Full analytics →
         </Link>
       </div>
+      <!-- divide-x/-y draw a line after every cell but the last. In the 2x2
+           layout below lg that puts one on the card's right edge (cell 2) and
+           one on its bottom edge (cell 3), so those two are dropped there. -->
       <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[color:var(--color-hairline)] divide-y lg:divide-y-0">
-        <div v-for="s in summary30" :key="s.label" class="p-4 sm:p-6">
+        <div v-for="s in summary30" :key="s.label" class="p-4 sm:p-6 max-lg:even:border-r-0 max-lg:nth-3:border-b-0">
           <div class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">{{ s.label }}</div>
           <div class="mt-2 flex flex-wrap lg:flex-nowrap items-baseline gap-x-2">
             <span class="ui-mono text-2xl font-bold text-[color:var(--color-ink)]">{{ s.value }}</span>
