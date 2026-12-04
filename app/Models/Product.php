@@ -20,6 +20,24 @@ class Product extends Model
     protected static function booted(): void
     {
         static::addGlobalScope(new DemoScope());
+
+        // The site shows mirrored_image_url over image_url, and
+        // products:sync-external-images copies only rows with no copy.
+        // So a new image_url (an import or an admin edit) drops the copy
+        // of the old picture; the vendor's URL shows until the hourly run
+        // copies the new one (Summit Research's share image, 4 Dec 2026).
+        // Only attributes the model was loaded with are touched.
+        static::updating(function (Product $product) {
+            if (!$product->isDirty('image_url') || $product->isDirty('mirrored_image_url')) {
+                return;
+            }
+            $loaded = $product->getAttributes();
+            foreach (['mirrored_image_url', 'mirrored_image_at', 'mirror_failed_at'] as $column) {
+                if (array_key_exists($column, $loaded)) {
+                    $product->{$column} = null;
+                }
+            }
+        });
     }
 
     protected $fillable = [

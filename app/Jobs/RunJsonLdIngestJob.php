@@ -51,6 +51,10 @@ use Illuminate\Support\Sleep;
  *   - selectors.base_url               (optional) Prepended to relative links.
  *                                      Default: parsed from products_url origin.
  *   - selectors.max_products           (optional, default 200) hard cap
+ *   - selectors.image_pattern          (optional) Regex for the path of the
+ *                                      product photo on the page, used in
+ *                                      place of the JSON-LD image (see
+ *                                      withPagePhoto()).
  *   - auth_credentials.currency_code   (optional) filters offers[] by currency
  */
 class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
@@ -124,6 +128,7 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
                 // one per variant on a page), each as one or more listings.
                 $listedUrls = [];
                 foreach ($this->extractProducts($html) as $product) {
+                    $product = $this->withPagePhoto($product, $html, $absUrl, $selectors);
                     foreach ($this->listingsFor($product, $absUrl, $currency) as $listing) {
                         $listedUrls[] = $listing['source_url'];
                         if ($ingestion->upsertStaged($this->config, $listing)) {
@@ -344,6 +349,73 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
                 'rows' => $retired,
             ]);
         }
+    }
+
+    /**
+     * The product photo from the page itself, for a store whose JSON-LD
+     * gives every product one site-wide picture (Summit Research: a share
+     * image, 4 Dec 2026). selectors.image_pattern is a regex for the
+     * photo's path. Of the <img> tags it matches, the one whose alt names
+     * the product wins, else the first. A WebP copy the page also lists is
+     * used over AVIF, which the image mirror may not read. With the
+     * pattern set, a page without such a photo leaves the product with no
+     * image rather than the site-wide one.
+     *
+     * @param  array<string, mixed>  $product
+     * @param  array<string, mixed>  $selectors
+     * @return array<string, mixed>
+     */
+    private function withPagePhoto(array $product, string $html, string $pageUrl, array $selectors): array
+    {
+        $pattern = $selectors['image_pattern'] ?? null;
+        // A pattern that does not compile changes nothing.
+        if (!is_string($pattern) || $pattern === '' || @preg_match($pattern, '') === false) {
+            return $product;
+        }
+
+        $name = is_string($product['name'] ?? null)
+            ? mb_strtolower(trim(html_entity_decode($product['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8')))
+            : '';
+        $first = null;
+        $named = null;
+        preg_match_all('#<img\b[^>]*>#i', $html, $tags);
+        foreach ($tags[0] as $tag) {
+            if (!preg_match('#\ssrc="([^"]+)"#i', $tag, $src)) {
+                continue;
+            }
+            $url = html_entity_decode($src[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (preg_match($pattern, (string) parse_url($url, PHP_URL_PATH)) !== 1) {
+                continue;
+            }
+            $first ??= $url;
+            if ($name !== '' && preg_match('#\salt="([^"]*)"#i', $tag, $alt)
+                && str_contains(mb_strtolower(html_entity_decode($alt[1], ENT_QUOTES | ENT_HTML5, 'UTF-8')), $name)) {
+                $named = $url;
+                break;
+            }
+        }
+
+        $photo = $named ?? $first;
+        if ($photo !== null && preg_match('/\.avif(?=$|\?)/i', $photo)) {
+            // "x-640.avif?v=2" → "x-640.webp?v=2", or "x-640.webp" when
+            // the page lists the WebP without the query.
+            $webp = (string) preg_replace('/\.avif(?=$|\?)/i', '.webp', $photo);
+            foreach ([$webp, (string) preg_replace('/\?.*$/', '', $webp)] as $candidate) {
+                if (str_contains($html, $candidate)) {
+                    $photo = $candidate;
+                    break;
+                }
+            }
+        }
+        if ($photo !== null && str_starts_with($photo, '//')) {
+            $photo = 'https:' . $photo;
+        } elseif ($photo !== null && !preg_match('#^https?://#i', $photo)) {
+            $photo = $this->originOf($pageUrl) . '/' . ltrim($photo, '/');
+        }
+
+        $product['image'] = $photo;
+
+        return $product;
     }
 
     /**

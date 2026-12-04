@@ -325,6 +325,67 @@ class VendorImportersTest extends TestCase
         $this->assertSame([$page], Product::where('brand_id', $config->vendor_id)->pluck('product_url')->all());
     }
 
+    public function test_the_page_photo_replaces_a_site_wide_json_ld_image(): void
+    {
+        // Summit Research: every product's JSON-LD image is one share image;
+        // the photo is a <picture> on the page (AVIF, with a WebP copy).
+        $config = $this->config('summit-test', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD', [
+            'image_pattern' => '~^(?:/api)?/product-images/~i',
+        ]);
+        $mots = 'https://shop.example.com/products/mots-c-40mg';
+        $selank = 'https://shop.example.com/products/selank-10mg';
+        $semax = 'https://shop.example.com/products/semax-5mg';
+        $share = 'https://shop.example.com/share-images/site.jpg';
+        $product = fn (string $name) => [['@type' => 'Product', 'name' => $name, 'image' => [$share], 'offers' => ['@type' => 'Offer', 'price' => '50.00', 'priceCurrency' => 'USD']]];
+        $this->fakeSite([
+            $mots => $product('MOTS-c 40mg'),
+            $selank => $product('Selank 10mg'),
+            $semax => $product('Semax 5mg'),
+        ], [
+            $mots => '<img src="/logo.png" alt="Shop">'
+                .'<img src="/api/product-images/ab/other-640.avif" alt="KPV 10mg product image">'
+                .'<picture><source type="image/webp" srcset="/api/product-images/cd/mots-320.webp 320w, /api/product-images/cd/mots-640.webp 640w">'
+                .'<img src="/api/product-images/cd/mots-640.avif" alt="MOTS-c 40mg product image"></picture>',
+            $selank => '<picture><source type="image/webp" srcset="/product-images/ef-640.webp 640w">'
+                .'<img src="/product-images/ef-640.avif?v=20261111-mime" alt="Selank 10mg product image"></picture>',
+            $semax => '<img src="/logo.png" alt="Semax 5mg">',
+        ]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $image = fn (string $url) => Product::where('product_url', $url)->value('image_url');
+        $this->assertSame('https://shop.example.com/api/product-images/cd/mots-640.webp', $image($mots));
+        $this->assertSame('https://shop.example.com/product-images/ef-640.webp', $image($selank));
+        // No photo on the page: no image, rather than the share image.
+        $this->assertNull($image($semax));
+    }
+
+    public function test_a_new_image_drops_the_copy_of_the_old_one(): void
+    {
+        $brand = Brand::create(['name' => 'Mirror Test', 'slug' => 'mirror-test', 'is_active' => true]);
+        $product = Product::create([
+            'name' => 'BPC-157 10mg',
+            'slug' => 'bpc-157-mirror-test',
+            'brand_id' => $brand->id,
+            'price' => 50,
+            'image_url' => 'https://shop.example.com/share-images/site.jpg',
+            'status' => 'active',
+        ]);
+        $product->forceFill(['mirrored_image_url' => '/storage/vendor-mirror/old.webp', 'mirrored_image_at' => now()])->save();
+
+        $product->update(['price' => 45]);
+        $this->assertSame('/storage/vendor-mirror/old.webp', $product->fresh()->mirrored_image_url);
+
+        $product->update(['image_url' => 'https://shop.example.com/product-images/bpc-640.webp']);
+        $fresh = $product->fresh();
+        $this->assertNull($fresh->mirrored_image_url);
+        $this->assertNull($fresh->mirrored_image_at);
+
+        // A copy saved together with its image is kept.
+        $fresh->forceFill(['image_url' => 'https://shop.example.com/b.webp', 'mirrored_image_url' => '/storage/vendor-mirror/b.webp'])->save();
+        $this->assertSame('/storage/vendor-mirror/b.webp', $fresh->fresh()->mirrored_image_url);
+    }
+
     public function test_the_woo_store_api_lists_each_variation_and_skips_add_ons(): void
     {
         $config = $this->config('nextself-test', ScrapingConfig::TYPE_WOO_STORE, 'https://shop.example.com', null);
@@ -528,7 +589,11 @@ class VendorImportersTest extends TestCase
      *
      * @param  array<string, list<array<string, mixed>>>  $pages
      */
-    private function fakeSite(array $pages): void
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $pages  URL → its JSON-LD Products
+     * @param  array<string, string>  $bodies  URL → the page's <body> HTML
+     */
+    private function fakeSite(array $pages, array $bodies = []): void
     {
         $sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             .implode('', array_map(fn (string $url) => '<url><loc>'.$url.'</loc></url>', array_keys($pages)))
@@ -539,7 +604,7 @@ class VendorImportersTest extends TestCase
                 fn (array $product) => '<script type="application/ld+json">'.json_encode(['@context' => 'https://schema.org'] + $product).'</script>',
                 $products
             ));
-            $fakes[(string) preg_replace('~^https?://~', '', $url)] = Http::response('<html><head>'.$blocks.'</head><body></body></html>');
+            $fakes[(string) preg_replace('~^https?://~', '', $url)] = Http::response('<html><head>'.$blocks.'</head><body>'.($bodies[$url] ?? '').'</body></html>');
         }
         $fakes['*'] = Http::response('', 404);
         Http::fake($fakes);
