@@ -356,8 +356,9 @@ class VendorImportersTest extends TestCase
         $image = fn (string $url) => Product::where('product_url', $url)->value('image_url');
         $this->assertSame('https://shop.example.com/api/product-images/cd/mots-640.webp', $image($mots));
         $this->assertSame('https://shop.example.com/product-images/ef-640.webp', $image($selank));
-        // No photo on the page: no image, rather than the share image.
-        $this->assertNull($image($semax));
+        // No photo on the page: the JSON-LD image stays, as it can be the
+        // product's own (East Coast Tides' Genetek water).
+        $this->assertSame($share, $image($semax));
     }
 
     public function test_a_new_image_drops_the_copy_of_the_old_one(): void

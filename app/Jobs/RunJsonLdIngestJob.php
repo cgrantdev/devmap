@@ -357,9 +357,9 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
      * image, 4 Dec 2026). selectors.image_pattern is a regex for the
      * photo's path. Of the <img> tags it matches, the one whose alt names
      * the product wins, else the first. A WebP copy the page also lists is
-     * used over AVIF, which the image mirror may not read. With the
-     * pattern set, a page without such a photo leaves the product with no
-     * image rather than the site-wide one.
+     * used over AVIF, which the image mirror may not read. A page without
+     * such a photo keeps its JSON-LD image, which can be its own (East
+     * Coast Tides' Genetek water).
      *
      * @param  array<string, mixed>  $product
      * @param  array<string, mixed>  $selectors
@@ -396,7 +396,10 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         }
 
         $photo = $named ?? $first;
-        if ($photo !== null && preg_match('/\.avif(?=$|\?)/i', $photo)) {
+        if ($photo === null) {
+            return $product;
+        }
+        if (preg_match('/\.avif(?=$|\?)/i', $photo)) {
             // "x-640.avif?v=2" → "x-640.webp?v=2", or "x-640.webp" when
             // the page lists the WebP without the query.
             $webp = (string) preg_replace('/\.avif(?=$|\?)/i', '.webp', $photo);
@@ -407,9 +410,9 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
                 }
             }
         }
-        if ($photo !== null && str_starts_with($photo, '//')) {
+        if (str_starts_with($photo, '//')) {
             $photo = 'https:' . $photo;
-        } elseif ($photo !== null && !preg_match('#^https?://#i', $photo)) {
+        } elseif (!preg_match('#^https?://#i', $photo)) {
             $photo = $this->originOf($pageUrl) . '/' . ltrim($photo, '/');
         }
 
