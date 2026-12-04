@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\RunJsonFeedIngestJob;
 use App\Jobs\RunJsonLdIngestJob;
 use App\Jobs\RunWooStoreIngestJob;
 use App\Models\Brand;
+use App\Models\CategoryAlias;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
+use App\Models\User;
 use App\Models\VendorSetting;
 use App\Services\IngestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,7 +26,8 @@ use Tests\TestCase;
  * importer's per-size offers, several products per page, URL sizes and
  * WooCommerce price specs; the WooCommerce Store API importer; and feed
  * rows whose URLs are not /product/ paths. Also the JSON-LD importer's
- * ProductGroup variants and packs (Jupiter Peptides, 4 Dec 2026).
+ * ProductGroup variants and packs (Jupiter Peptides, 4 Dec 2026), and a
+ * private JSON feed whose key must never be stored (Peptix USA, 5 Dec 2026).
  */
 class VendorImportersTest extends TestCase
 {
@@ -503,6 +508,143 @@ class VendorImportersTest extends TestCase
         $this->assertFalse((bool) $legacy->fresh()->hidden);
     }
 
+    public function test_a_private_feed_sends_the_saved_key_and_never_keeps_it(): void
+    {
+        // Peptix USA's feed: the key goes in the query string, the photo
+        // URLs carry it too, and the store pages are product_url (the
+        // permalink is a back end that 404s). Two pages here.
+        $config = $this->config('private-feed', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'api_platform' => 'custom', 'api_key' => 'pk-test-4c1d']);
+        $item = function (int $id, string $name, string $price, int $amount, string $unit, string $slug): array {
+            $photo = 'https://feed.example.com/partner-catalog/image/'.$slug.'.png?key=pk-test-4c1d&t=tok'.$id;
+
+            return [
+                'id' => $id,
+                'name' => $name,
+                'permalink' => 'https://backend.example.com/product/'.$slug.'/',
+                'product_url' => 'https://shop.example.com/product/'.$slug,
+                'description' => '<p>Supplied for laboratory research.</p>',
+                'price' => $price,
+                'regular_price' => '',
+                'sale_price' => '',
+                'on_sale' => false,
+                'stock_status' => 'instock',
+                'images' => [['src' => $photo, 'srcset' => $photo.' 1024w', 'thumbnail' => $photo]],
+                'attributes' => [['name' => 'Dosage', 'options' => [$amount.' '.strtoupper($unit)]]],
+                'mg_per_vial' => $amount,
+                'unit' => $unit,
+            ];
+        };
+        Http::fake(function (Request $request) use ($item) {
+            if (str_contains($request->url(), '/image/')) {
+                return Http::response('', 404);
+            }
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+            return ($query['page'] ?? '1') === '2'
+                ? Http::response(['page' => 2, 'total_pages' => 2, 'products' => [$item(103, 'Bacteriostatic Water', '20.00', 10, 'ml', 'bac-water')]])
+                : Http::response(['page' => 1, 'total_pages' => 2, 'products' => [$item(761, 'GHK-Cu', '28.00', 100, 'mg', 'ghk-cu')]]);
+        });
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://feed.example.com/partner-catalog?key=pk-test-4c1d');
+        Http::assertSent(fn (Request $request) => $request->url() === 'https://feed.example.com/partner-catalog?key=pk-test-4c1d&page=2');
+
+        $ghk = Product::where('product_url', 'https://shop.example.com/product/ghk-cu')->firstOrFail();
+        $this->assertSame('GHK-Cu — 100mg', $ghk->name);
+        $this->assertSame('100mg', $ghk->size_mg);
+        $this->assertEquals(28, (float) $ghk->price);
+        $this->assertNull($ghk->image_url, 'a photo that could not be copied is left out, never listed with the key');
+        $water = Product::where('product_url', 'https://shop.example.com/product/bac-water')->firstOrFail();
+        $this->assertSame('Bacteriostatic Water — 10ml', $water->name);
+        $this->assertSame('10ml', $water->size_mg);
+
+        $config->refresh();
+        $this->assertSame(1, $config->success_count);
+        $this->assertStringContainsString('2 photos could not be copied', (string) $config->last_error);
+        $kept = json_encode([
+            ScrapedProduct::all()->map->getAttributes()->all(),
+            Product::all()->map->getAttributes()->all(),
+            $config->getAttributes(),
+        ]);
+        $this->assertStringNotContainsString('pk-test-4c1d', $kept);
+        $this->assertStringContainsString('[key]', $kept, 'the staged row keeps the photo URL without the key');
+    }
+
+    public function test_a_private_feed_without_a_saved_key_asks_for_it(): void
+    {
+        $config = $this->config('private-no-key', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
+        Http::fake();
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        Http::assertNothingSent();
+        $this->assertStringContainsString('Integration tab, API Key', (string) $config->fresh()->last_error);
+    }
+
+    public function test_a_failed_private_feed_never_shows_its_key(): void
+    {
+        $config = $this->config('private-down', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'api_key' => 'pk-test-4c1d']);
+        Http::fake(fn (Request $request) => throw new \RuntimeException('cURL error 28: timed out for '.$request->url()));
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        $error = (string) $config->fresh()->last_error;
+        $this->assertStringContainsString('partner-catalog?key=[key]', $error);
+        $this->assertStringNotContainsString('pk-test-4c1d', $error);
+    }
+
+    public function test_peptix_gets_its_private_feed_without_its_key(): void
+    {
+        $brand = Brand::create(['name' => 'Peptix USA LLC', 'slug' => 'peptix-usa-llc', 'is_active' => false]);
+        VendorSetting::create(['brand_id' => $brand->id, 'api_platform' => 'woocommerce']);
+        $config = fn (string $type) => ScrapingConfig::create([
+            'vendor_id' => $brand->id,
+            'vendor_name' => $brand->name,
+            'type' => $type,
+            'products_url' => 'https://peptixusa.com',
+            'store_url' => 'https://peptixusa.com',
+            'frequency' => 'daily',
+            'enabled' => true,
+            'auto_promote' => true,
+        ]);
+        $first = $config(ScrapingConfig::TYPE_PAGE_SCRAPE);
+        $second = $config(ScrapingConfig::TYPE_JSON_LD);
+        $tirzepatide = ProductCategory::create(['name' => 'Tirzepatide', 'slug' => 'tirzepatide', 'is_active' => true]);
+
+        $migration = require database_path('migrations/2026_12_05_120000_peptix_usa_private_feed.php');
+        $migration->up();
+
+        $feed = $first->fresh();
+        $this->assertSame(ScrapingConfig::TYPE_JSON_FEED, $feed->type);
+        $this->assertSame('https://tkrvivuwntdhynezjzeh.supabase.co/functions/v1/partner-catalog', $feed->products_url);
+        $this->assertSame(['key_param' => 'key'], $feed->selectors);
+        $this->assertFalse($second->fresh()->enabled);
+        $this->assertSame('custom', VendorSetting::where('brand_id', $brand->id)->value('api_platform'));
+        $this->assertEquals($tirzepatide->id, CategoryAlias::where('keyword', 'tirz (glp-2)')->value('product_category_id'));
+        $this->assertFalse(CategoryAlias::where('keyword', 'tesamorlin')->exists(), 'no compare page, no alias');
+
+        // Saving the key on the vendor form keeps the feed importer and
+        // runs it within a minute.
+        $feed->forceFill(['next_run_at' => now()->addDay()])->save();
+        $this->actingAs($this->admin())
+            ->post('/admin/vendors/'.$brand->id, ['name' => 'Peptix USA LLC', 'api_platform' => 'custom', 'api_key' => 'pk-test-4c1d'])
+            ->assertSessionHasNoErrors();
+        $feed->refresh();
+        $this->assertSame(ScrapingConfig::TYPE_JSON_FEED, $feed->type);
+        $this->assertFalse($feed->next_run_at->isFuture());
+        $this->assertSame('pk-test-4c1d', VendorSetting::where('brand_id', $brand->id)->first()->api_key);
+
+        $migration->down();
+
+        $this->assertSame(ScrapingConfig::TYPE_PAGE_SCRAPE, $first->fresh()->type);
+        $this->assertTrue($second->fresh()->enabled);
+        $this->assertSame('woocommerce', VendorSetting::where('brand_id', $brand->id)->value('api_platform'));
+        $this->assertFalse(CategoryAlias::where('keyword', 'tirz (glp-2)')->exists());
+    }
+
     public function test_vancouver_island_gets_the_importer_that_can_work(): void
     {
         $migrationPath = database_path('migrations/2026_11_25_130000_vancouver_island_peptides_import.php');
@@ -609,6 +751,16 @@ class VendorImportersTest extends TestCase
         }
         $fakes['*'] = Http::response('', 404);
         Http::fake($fakes);
+    }
+
+    private function admin(): User
+    {
+        return User::create([
+            'name' => 'QA Admin',
+            'email' => 'qa-importers-admin@example.test',
+            'password' => bcrypt('x'),
+            'role' => 'admin',
+        ]);
     }
 
     private function config(string $slug, string $type, string $productsUrl, ?string $currency, array $selectors = []): ScrapingConfig

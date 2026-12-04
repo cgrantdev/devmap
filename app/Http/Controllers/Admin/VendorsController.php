@@ -762,6 +762,17 @@ class VendorsController extends Controller
             $this->syncScrapingConfig($brand, $settings, $keyEntered);
         }
 
+        // A feed that takes this key in its URL (Peptix USA, Dec 2026) runs
+        // within a minute of the key being saved, not at its next daily run.
+        if ($keyEntered) {
+            ScrapingConfig::where('vendor_id', $brand->id)
+                ->where('type', ScrapingConfig::TYPE_JSON_FEED)
+                ->where('enabled', true)
+                ->get()
+                ->filter(fn (ScrapingConfig $config) => !empty($config->selectors['key_param']))
+                ->each(fn (ScrapingConfig $config) => $config->forceFill(['next_run_at' => now()])->save());
+        }
+
         return redirect()->route('admin.vendors')->with('success', 'Vendor updated successfully.');
     }
 

@@ -453,7 +453,10 @@ class ImageHelper
      *
      * Filename is content-addressed (sha1 of the source URL) so re-fetches
      * are idempotent and cache-hit instantly. Already-present files are
-     * returned without re-downloading.
+     * returned without re-downloading. Pass $cacheKey when the URL changes
+     * from fetch to fetch: a private feed's photo URLs carry the vendor's
+     * key and a new token on every request (Peptix USA, Dec 2026), so they
+     * are named after the URL without its query.
      *
      * Intended for mirroring vendor product imagery so the catalog never
      * breaks when a vendor rewrites their CDN, turns on hotlink protection,
@@ -465,7 +468,8 @@ class ImageHelper
         string $directory = 'vendor-mirror',
         int $quality = 82,
         int $timeoutSeconds = 12,
-        ?array &$diagnostic = null
+        ?array &$diagnostic = null,
+        ?string $cacheKey = null
     ): ?string {
         $diagnostic = ['reason' => null, 'status' => null];
 
@@ -482,7 +486,7 @@ class ImageHelper
             return null;
         }
 
-        $filename = sha1($url).'.webp';
+        $filename = sha1($cacheKey ?? $url).'.webp';
         $diskPath = $directory.'/'.$filename;
         if (Storage::disk('public')->exists($diskPath)) {
             $diagnostic['reason'] = 'cache-hit';

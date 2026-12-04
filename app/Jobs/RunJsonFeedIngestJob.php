@@ -2,19 +2,21 @@
 
 namespace App\Jobs;
 
+use App\Helpers\ImageHelper;
 use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
+use App\Models\VendorSetting;
 use App\Services\IngestionService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Ingest products from a generic JSON feed.
@@ -31,9 +33,17 @@ use Illuminate\Support\Facades\Log;
  *     Each variant becomes its own staged product, with name suffixed by
  *     the pack quantity ("BPC-157 500mcg Capsules — 3 pack").
  *
- * The feed URL is read from $config->products_url. No auth is sent — these
- * are public endpoints by design. If a vendor needs auth, we'll add header
- * support via $config->auth_credentials later.
+ * A feed that pages ({ page, total_pages, products }) is read page by
+ * page with ?page=N.
+ *
+ * The feed URL is read from $config->products_url. Public feeds get no
+ * auth. A private feed (Peptix USA, 5 Dec 2026) names a query parameter
+ * in selectors.key_param, and each request carries the key saved on the
+ * vendor's admin page (Integration tab, API Key: vendor_settings.api_key,
+ * stored encrypted). The key goes into the request only: products_url,
+ * logs, last_error and staged rows never hold it. That feed's photo URLs
+ * carry the key too, so each photo is copied to our storage and the copy
+ * is listed; a photo that cannot be copied is left out.
  */
 class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
 {
@@ -46,44 +56,73 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
     public int $timeout = 600;
     public int $backoff = 30;
 
+    /** Most pages read from a paged feed in one run. */
+    private const MAX_PAGES = 40;
+
+    /** The vendor's key while a private feed runs. Never stored or logged. */
+    private ?string $feedKey = null;
+
+    /** Photos of a private feed that could not be copied in this run. */
+    private int $photosLeftOut = 0;
+
     public function __construct(public ScrapingConfig $config) {}
 
     public function handle(IngestionService $ingestion): void
     {
-        $feedUrl = (string) ($this->config->products_url ?? '');
-        if (!$feedUrl) {
+        $feedUrl = trim((string) ($this->config->products_url ?? ''));
+        if ($feedUrl === '') {
             $this->recordFailure('Missing feed URL on scraping config');
             return;
         }
 
-        try {
-            $response = Http::timeout(45)
-                ->acceptJson()
-                ->withHeaders(['User-Agent' => 'PeptideMap/1.0 ingest'])
-                ->get($feedUrl);
+        $query = [];
+        $keyParam = $this->keyParam();
+        if ($keyParam !== null) {
+            $this->feedKey = $this->savedKey();
+            if ($this->feedKey === null) {
+                $this->recordFailure('No API key saved. Paste the key for this feed on the vendor\'s admin page: Integration tab, API Key.');
+                return;
+            }
+            $query[$keyParam] = $this->feedKey;
+        }
+
+        $products = [];
+        $pages = 1;
+        for ($page = 1; $page <= $pages; $page++) {
+            try {
+                $response = Http::timeout(45)
+                    ->acceptJson()
+                    ->withHeaders(['User-Agent' => 'PeptideMap/1.0 ingest'])
+                    ->get($this->withQuery($feedUrl, $query + ($page > 1 ? ['page' => $page] : [])));
+            } catch (\Throwable $e) {
+                $this->recordFailure('Feed request failed: ' . $e->getMessage());
+                return;
+            }
 
             if (!$response->successful()) {
-                $this->recordFailure('HTTP ' . $response->status() . ' from ' . $feedUrl);
+                $refused = $this->feedKey !== null && in_array($response->status(), [400, 401, 403], true)
+                    ? '. Check the API key on the vendor\'s admin page (Integration tab).'
+                    : '';
+                $this->recordFailure('HTTP ' . $response->status() . ' from ' . $feedUrl . ($page > 1 ? " (page {$page})" : '') . $refused);
                 return;
             }
 
             $payload = $response->json();
-        } catch (RequestException $e) {
-            $this->recordFailure('Feed request exception: ' . $e->getMessage());
-            return;
-        } catch (\Throwable $e) {
-            $this->recordFailure('Unexpected error: ' . $e->getMessage());
-            return;
-        }
+            $rows = is_array($payload['products'] ?? null) ? $payload['products'] : null;
+            if (!is_array($rows)) {
+                // Some feeds put products at the top level rather than under a key.
+                $rows = is_array($payload) ? $payload : null;
+            }
+            if (!is_array($rows)) {
+                $this->recordFailure('Feed response did not contain a products array');
+                return;
+            }
+            array_push($products, ...array_values($rows));
 
-        $products = is_array($payload['products'] ?? null) ? $payload['products'] : null;
-        if (!is_array($products)) {
-            // Some feeds put products at the top level rather than under a key.
-            $products = is_array($payload) ? $payload : null;
-        }
-        if (!is_array($products)) {
-            $this->recordFailure('Feed response did not contain a products array');
-            return;
+            // Paged feeds say how many pages there are on the first one.
+            if ($page === 1 && is_numeric($payload['total_pages'] ?? null)) {
+                $pages = max(1, min(self::MAX_PAGES, (int) $payload['total_pages']));
+            }
         }
 
         $stagedCount = 0;
@@ -92,7 +131,10 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
 
             // Variant-keyed feeds: emit one staged row per variant.
             if (!empty($p['variants']) && is_array($p['variants'])) {
+                $imageUrl = $this->photo($p);
                 foreach ($p['variants'] as $v) {
+                    if (!is_array($v)) continue;
+
                     $variantName = $this->buildVariantName($p, $v);
                     $size = $this->buildSizeString($v);
                     $price = $v['price'] ?? null;
@@ -105,13 +147,13 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
                     // the product's URL all landed on the first variant's
                     // listing and overwrote its price. The vendor's variant
                     // URL when given, else a fragment per variant.
-                    $variantUrl = is_array($v) && is_string($v['url'] ?? null) && $v['url'] !== '' ? $v['url'] : ($p['url'] ?? null);
+                    $variantUrl = is_string($v['url'] ?? null) && $v['url'] !== '' ? $v['url'] : ($p['url'] ?? null);
                     if (is_string($variantUrl) && count($p['variants']) > 1 && $variantUrl === ($p['url'] ?? null)) {
                         $fragment = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) ($size ?: $variantName))), '-');
                         $variantUrl .= (str_contains($variantUrl, '#') ? '-' : '#') . $fragment;
                     }
 
-                    $staged = $ingestion->upsertStaged($this->config, [
+                    $staged = $ingestion->upsertStaged($this->config, $this->redact([
                         'source_type' => ScrapedProduct::SOURCE_JSON_FEED,
                         'external_id' => $this->variantExternalId($p, $v),
                         'source_url' => $variantUrl,
@@ -119,10 +161,10 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
                         'description' => $p['description'] ?? null,
                         'price' => $price,
                         'discount_price' => $salePrice,
-                        'image_url' => $p['image_url'] ?? null,
+                        'image_url' => $imageUrl,
                         'stock_status' => $this->stockStatus($v['in_stock'] ?? null),
                         'raw_data' => ['parent' => $p['name'] ?? null, 'variant' => $v, 'size' => $size],
-                    ]);
+                    ]));
 
                     if ($staged) $stagedCount++;
                 }
@@ -131,12 +173,13 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
 
             // Canonical: one row per product. Accepts several common field
             // aliases so vendors don't have to reshape their existing feeds:
-            //   image      → image_url  (Certa Peptides, misc.)
-            //   permalink  → url        (WooCommerce Store API style)
+            //   image / thumbnail / images[0].src → image_url
+            //   product_url / permalink → url. product_url first: Peptix
+            //     USA's permalink is its WordPress back end, which 404s.
             //   regular_price / sale_price + on_sale
             //   product_id + variation_id → external_id (Certa's flat variants)
-            $imageUrl = $p['image_url'] ?? $p['image'] ?? $p['thumbnail'] ?? null;
-            $sourceUrl = $p['url'] ?? $p['permalink'] ?? null;
+            //   dose / size / mg_per_vial + unit / a Dosage attribute → size
+            $sourceUrl = $p['url'] ?? $p['product_url'] ?? $p['permalink'] ?? null;
             $onSale = !empty($p['on_sale']);
             $regularPrice = $p['regular_price'] ?? null;
             $price = $p['price'] ?? $regularPrice;
@@ -157,7 +200,7 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
                     : ($p['id'] ?? $p['product_id'] ?? $p['sku'] ?? $sourceUrl ?? $p['name'] ?? '')
             );
 
-            $staged = $ingestion->upsertStaged($this->config, [
+            $staged = $ingestion->upsertStaged($this->config, $this->redact([
                 'source_type' => ScrapedProduct::SOURCE_JSON_FEED,
                 'external_id' => $externalId,
                 'source_url' => $sourceUrl,
@@ -165,10 +208,11 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
                 'description' => is_string($p['description'] ?? null) ? strip_tags($p['description']) : null,
                 'price' => $price,
                 'discount_price' => $salePrice,
-                'image_url' => $imageUrl,
+                'image_url' => $this->photo($p),
                 'stock_status' => $this->stockStatus($p['in_stock'] ?? $p['stock_status'] ?? null),
+                'dosage' => $this->doseOf($p),
                 'raw_data' => $p,
-            ]);
+            ]));
 
             if ($staged) $stagedCount++;
         }
@@ -176,12 +220,19 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
         Log::info('JSON feed ingest complete', [
             'config_id' => $this->config->id,
             'feed_url' => $feedUrl,
+            'pages' => $pages,
             'staged_count' => $stagedCount,
+            'photos_left_out' => $this->photosLeftOut,
         ]);
 
         $this->config->last_run_at = now();
         $this->config->success_count++;
-        $this->config->last_error = null;
+        // Shown with the import status, so a listing without its photo
+        // has a reason next to it.
+        $this->config->last_error = $this->photosLeftOut > 0
+            ? $this->photosLeftOut . ' ' . Str::plural('photo', $this->photosLeftOut) . ' could not be copied, so '
+                . ($this->photosLeftOut === 1 ? 'that product is' : 'those products are') . ' listed without one.'
+            : null;
         $this->config->calculateNextRunAt();
         $this->config->save();
     }
@@ -240,22 +291,154 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
     }
 
     /** Certa Peptides publishes one row per dose with the dose in a separate
-     *  `dose` field rather than baked into `name`. Fold it in so downstream
-     *  display / dedup logic sees a distinct name per variant. */
+     *  `dose` field rather than baked into `name`, and Peptix USA its amount
+     *  and unit. Fold it in so downstream display / dedup logic sees a
+     *  distinct name per variant. */
     protected function addDoseToName(array $product): ?string
     {
         $name = $product['name'] ?? null;
         if (!$name) return null;
+        $dose = $this->doseOf($product);
+        if ($dose === null) return $name;
+        // Skip if the dose is already in the name ("BPC-157 10 mg" and
+        // "10mg"): guards against vendors who put it in both places.
+        $squash = fn (string $text) => strtolower(str_replace(' ', '', $text));
+        if (str_contains($squash((string) $name), $squash($dose))) return $name;
+        return trim($name) . ' — ' . $dose;
+    }
+
+    /**
+     * The product's size: a dose or size field (Certa Peptides), else an
+     * amount and unit (Peptix USA: "mg_per_vial": 100, "unit": "mg"), else
+     * a Dosage, Size or Strength attribute with one option ("100 MG"). An
+     * attribute with several options lists every size of the product.
+     */
+    protected function doseOf(array $product): ?string
+    {
         $dose = $product['dose'] ?? $product['size'] ?? null;
-        if (!$dose) return $name;
-        // Skip if the dose is already suffixed in the name (guards against
-        // vendors who put it in both places).
-        if (stripos($name, (string) $dose) !== false) return $name;
-        return trim($name) . ' — ' . trim((string) $dose);
+        if (is_scalar($dose) && trim((string) $dose) !== '') {
+            return trim((string) $dose);
+        }
+
+        $amount = $product['mg_per_vial'] ?? null;
+        if (is_numeric($amount) && (float) $amount > 0) {
+            $unit = strtolower(trim((string) ($product['unit'] ?? '')));
+            $number = rtrim(rtrim(number_format((float) $amount, 3, '.', ''), '0'), '.');
+            return $number . ($unit !== '' ? $unit : 'mg');
+        }
+
+        $attributes = is_array($product['attributes'] ?? null) ? $product['attributes'] : [];
+        foreach ($attributes as $attribute) {
+            if (!is_array($attribute) || !is_array($attribute['options'] ?? null) || count($attribute['options']) !== 1) continue;
+            $label = strtolower(trim((string) ($attribute['name'] ?? '')));
+            $option = reset($attribute['options']);
+            if (in_array($label, ['dosage', 'size', 'strength'], true) && is_string($option)
+                && preg_match('~^\s*(\d+(?:\.\d+)?)\s*(mcg|mg|g|iu|ml)\s*$~i', $option, $m) === 1) {
+                return $m[1] . strtolower($m[2]);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The product's photo as we list it: image_url, image, thumbnail or the
+     * first of images[] ({src}, the WooCommerce shape). A photo whose URL
+     * carries the vendor's key is copied to our storage and the copy is
+     * listed. The copy is named after the URL without its query (key and a
+     * token that changes per request), so each photo is fetched once. One
+     * that cannot be copied is left out: the key must never reach a page.
+     */
+    protected function photo(array $product): ?string
+    {
+        $images = is_array($product['images'] ?? null) ? array_values($product['images']) : [];
+        $first = $images[0] ?? null;
+        $url = null;
+        foreach ([$product['image_url'] ?? null, $product['image'] ?? null, $product['thumbnail'] ?? null,
+                  is_array($first) ? ($first['src'] ?? null) : $first] as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                $url = trim($candidate);
+                break;
+            }
+        }
+        if ($url === null || !$this->carriesKey($url)) {
+            return $url;
+        }
+
+        $parts = parse_url($url);
+        $cacheKey = ($parts['scheme'] ?? 'https') . '://' . ($parts['host'] ?? '') . ($parts['path'] ?? '');
+        $diagnostic = null;
+        $copy = ImageHelper::fetchAndStoreExternal($url, 'vendor-mirror', 82, 20, $diagnostic, $cacheKey);
+        if ($copy === null) {
+            $this->photosLeftOut++;
+        }
+
+        return $copy;
+    }
+
+    /** The query parameter a private feed takes its key in, or null. */
+    private function keyParam(): ?string
+    {
+        $param = $this->config->selectors['key_param'] ?? null;
+
+        return is_string($param) && trim($param) !== '' ? trim($param) : null;
+    }
+
+    /** The key saved on the vendor's admin page (Integration tab, API Key). */
+    private function savedKey(): ?string
+    {
+        try {
+            $key = VendorSetting::where('brand_id', $this->config->vendor_id)->first(['id', 'api_key'])?->api_key;
+        } catch (\Throwable) {
+            return null; // Encrypted under another app key: it must be pasted again.
+        }
+        $key = trim((string) $key);
+
+        return $key === '' ? null : $key;
+    }
+
+    /** $url with $params added to its query string. */
+    private function withQuery(string $url, array $params): string
+    {
+        if ($params === []) {
+            return $url;
+        }
+        $fragment = '';
+        $hash = strpos($url, '#');
+        if ($hash !== false) {
+            $fragment = substr($url, $hash);
+            $url = substr($url, 0, $hash);
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($params, '', '&', PHP_QUERY_RFC3986) . $fragment;
+    }
+
+    private function carriesKey(string $text): bool
+    {
+        return $this->feedKey !== null && $this->redact($text) !== $text;
+    }
+
+    /** $value with the vendor's key blanked out, for anything kept or logged. */
+    private function redact(mixed $value): mixed
+    {
+        if ($this->feedKey === null) {
+            return $value;
+        }
+        if (is_array($value)) {
+            return array_map(fn ($item) => $this->redact($item), $value);
+        }
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        $forms = array_values(array_unique([$this->feedKey, rawurlencode($this->feedKey), urlencode($this->feedKey)]));
+
+        return str_replace($forms, '[key]', $value);
     }
 
     protected function recordFailure(string $message): void
     {
+        $message = (string) $this->redact($message);
         Log::error('JSON feed ingest failed: ' . $message, ['config_id' => $this->config->id]);
         $this->config->error_count++;
         $this->config->last_error = $message;
