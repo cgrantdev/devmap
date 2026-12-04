@@ -586,13 +586,34 @@ class VendorImportersTest extends TestCase
     public function test_a_pasted_link_gives_the_private_feed_its_key(): void
     {
         $config = $this->config('private-link', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
-        VendorSetting::create(['brand_id' => $config->vendor_id, 'api_key' => ' https://feed.example.com/partner-catalog?key=pk-test-4c1d ']);
+        $settings = VendorSetting::create(['brand_id' => $config->vendor_id, 'api_key' => 'pending']);
         Http::fake(['*' => Http::response(['products' => []])]);
+        $link = 'https://feed.example.com/partner-catalog?key=pk-test-4c1d';
+
+        // As pasted: the key, the link, a Slack link, a Markdown link.
+        foreach ([' pk-test-4c1d ', ' '.$link.' ', '<'.$link.'>', '<'.$link.'|link>', '[pk-test-4c1d]('.$link.')'] as $pasted) {
+            $settings->update(['api_key' => $pasted]);
+
+            (new RunJsonFeedIngestJob($config->fresh()))->handle(app(IngestionService::class));
+
+            $this->assertSame($link, Http::recorded()->last()[0]->url(), $pasted);
+        }
+        $this->assertNull($config->fresh()->last_error);
+    }
+
+    public function test_a_refused_key_shows_what_the_feed_said_but_not_the_key(): void
+    {
+        $config = $this->config('private-refused', ScrapingConfig::TYPE_JSON_FEED, 'https://feed.example.com/partner-catalog', null, ['key_param' => 'key']);
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'api_key' => 'pk-test-4c1d']);
+        Http::fake(['*' => Http::response(['error' => 'Invalid key pk-test-4c1d'], 401)]);
 
         (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
 
-        Http::assertSent(fn (Request $request) => $request->url() === 'https://feed.example.com/partner-catalog?key=pk-test-4c1d');
-        $this->assertNull($config->fresh()->last_error);
+        $error = (string) $config->fresh()->last_error;
+        $this->assertStringContainsString('HTTP 401 from https://feed.example.com/partner-catalog.', $error);
+        $this->assertStringContainsString('The feed said: "Invalid key [key]".', $error);
+        $this->assertStringContainsString('The key we sent is 12 characters long.', $error);
+        $this->assertStringNotContainsString('pk-test-4c1d', $error);
     }
 
     public function test_a_failed_private_feed_never_shows_its_key(): void

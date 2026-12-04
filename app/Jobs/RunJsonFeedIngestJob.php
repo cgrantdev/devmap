@@ -12,6 +12,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
@@ -100,10 +101,15 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
             }
 
             if (!$response->successful()) {
+                // What the feed said, and the length of the key sent (never
+                // the key), tell a mistyped key from a refused server.
+                $said = $this->feedSaid($response);
                 $refused = $this->feedKey !== null && in_array($response->status(), [400, 401, 403], true)
-                    ? '. Check the API key on the vendor\'s admin page (Integration tab).'
+                    ? ' Check the API key on the vendor\'s admin page (Integration tab). The key we sent is '
+                        . strlen($this->feedKey) . ' characters long.'
                     : '';
-                $this->recordFailure('HTTP ' . $response->status() . ' from ' . $feedUrl . ($page > 1 ? " (page {$page})" : '') . $refused);
+                $this->recordFailure('HTTP ' . $response->status() . ' from ' . $feedUrl . ($page > 1 ? " (page {$page})" : '') . '.'
+                    . ($said !== '' ? ' The feed said: "' . $said . '".' : '') . $refused);
                 return;
             }
 
@@ -386,7 +392,9 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
 
     /**
      * The key saved on the vendor's admin page (Integration tab, API Key).
-     * When the whole link was pasted there, the key is read from it.
+     * When the whole link was pasted there, the key is read from it, also
+     * when the app it was copied from wrapped it (Slack's <link>, a
+     * Markdown [key](link)). Brackets and quotes around a key are dropped.
      */
     private function savedKey(string $param): ?string
     {
@@ -396,12 +404,27 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
             return null; // Encrypted under another app key: it must be pasted again.
         }
         $key = trim((string) $key);
-        if (str_contains($key, '://')) {
-            parse_str((string) parse_url($key, PHP_URL_QUERY), $query);
-            $key = is_string($query[$param] ?? null) ? trim($query[$param]) : '';
+        if (preg_match('~[?&]' . preg_quote($param, '~') . '=([^&#\s<>()\[\]"\'|]+)~', $key, $m) === 1) {
+            $key = rawurldecode($m[1]);
         }
+        $key = trim($key, " \t\n\r\0\x0B<>()[]\"'`");
 
         return $key === '' ? null : $key;
+    }
+
+    /** What the feed answered, shortened, for the error shown in admin. */
+    private function feedSaid(Response $response): string
+    {
+        $json = $response->json();
+        $text = is_array($json)
+            ? ($json['message'] ?? $json['error_description'] ?? $json['error'] ?? $json['msg'] ?? null)
+            : null;
+        if (!is_string($text)) {
+            $text = is_array($json) ? (string) json_encode($json) : $response->body();
+        }
+        $text = trim((string) preg_replace('~\s+~', ' ', strip_tags($text)));
+
+        return Str::limit((string) $this->redact($text), 160);
     }
 
     /** $url with $params added to its query string. */
