@@ -211,8 +211,8 @@ class CompoundingPolicyOctober29Test extends TestCase
         ));
         $catalogRead = collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
             ->firstWhere('slug', self::GUIDE)['read_time'];
-        // 30 Nov 2026 catalog value (2026_11_30_200000).
-        $this->assertSame('39 Min Read', $catalogRead);
+        // 7 Dec 2026 catalog value (2026_12_07_200000; was 39 Min Read after 2026_11_30_200000).
+        $this->assertSame('42 Min Read', $catalogRead);
         foreach ($this->guideCols() as $column => $spec) {
             if (isset($fresh[$column])) {
                 $this->assertSame([$spec['target_values'][0]], $fresh[$column]['old_values'], $column);
@@ -257,8 +257,8 @@ class CompoundingPolicyOctober29Test extends TestCase
     public function test_guide_reading_time_moves_from_20_or_19_to_21_and_is_guarded(): void
     {
         $this->assertSame('21 Min Read', $this->guideCols()['reading_time']['target_values'][0]);
-        // The catalog now carries the 30 Nov 2026 value (39 Min Read).
-        $this->assertSame('39 Min Read', collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
+        // The catalog now carries the 7 Dec 2026 value (42 Min Read; 39 after 2026_11_30_200000).
+        $this->assertSame('42 Min Read', collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
             ->firstWhere('slug', self::GUIDE)['read_time']);
         $this->assertSame(['20 Min Read', '19 Min Read'], $this->guideCols()['reading_time']['old_values']);
         foreach (['20 Min Read', '19 Min Read'] as $old) {
