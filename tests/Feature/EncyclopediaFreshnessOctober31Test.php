@@ -23,6 +23,7 @@ use Database\Seeders\EncyclopediaRetatrutideOsaLitigationSeeder;
 use Database\Seeders\EncyclopediaRetatrutideS505Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -339,6 +340,10 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
 
     public function test_no_other_post_guide_blog_or_legacy_row_is_touched(): void
     {
+        // Fixed clock, and the seeder runs one second after the snapshot, so
+        // its write always lands in a later second. CI hit that by chance on
+        // 7 Dec 2026 (blog updated_at 21:56:24 before, 21:56:25 after).
+        $this->travelTo(Carbon::parse('2026-12-07 21:56:24', 'UTC'));
         $ids = $this->seedLive(fn ($v) => self::mysqlKeyOrder($v));
         $otherCategory = ProductCategory::create(['name' => 'Tirzepatide', 'slug' => 'tirzepatide', 'is_active' => true, 'description' => 'T']);
         $other = EducationPost::create([
@@ -365,6 +370,7 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
         $this->assertNotEmpty($before['guides']);
         $this->assertNotEmpty($before['blogs']);
 
+        $this->travel(1)->seconds();
         $seeder = new Fresh;
         $seeder->run();
 
