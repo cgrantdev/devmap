@@ -94,7 +94,9 @@ Route::get('/go/{product}', [\App\Http\Controllers\OutboundClickController::clas
     ->middleware('throttle:60,1')
     ->name('product.go');
 
-// WooCommerce auth callback (no CSRF — called by WooCommerce server)
+// WooCommerce auth callback (no CSRF — called by WooCommerce server).
+// Public on purpose: the one-time token WooCommerce sends back as user_id
+// is the only proof a post is real. See WooCommerceAuthController.
 Route::post('/api/woo-auth-callback', [\App\Http\Controllers\Admin\WooCommerceAuthController::class, 'handleCallback'])
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
 
