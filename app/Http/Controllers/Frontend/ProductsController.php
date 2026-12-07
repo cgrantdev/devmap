@@ -20,7 +20,18 @@ use App\Support\ProductListingSeo;
 use App\Support\ProductPageSeo;
 use App\Support\ProductRowCurrency;
 use App\Support\Currency;
+use App\Support\PriceCheck;
+use App\Support\VendorPage\PriceRanks;
+use App\Support\VendorPage\PriceTable;
+use App\Support\VendorPage\RatingSources;
+use App\Support\VendorPage\SimilarVendors;
+use App\Support\VendorPage\VendorCoupon;
+use App\Support\VendorPage\VendorPageData;
+use App\Support\VendorPage\VendorPageFields;
+use App\Support\VendorPage\VendorPageHtml;
+use App\Support\VendorSubmissions;
 use App\Models\ProductPriceSnapshot;
+use App\Models\VendorSetting;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -1381,13 +1392,13 @@ class ProductsController extends Controller
         // min_purity is ignored for the same reason as the catalog index:
         // old brand URLs must not hide listings that no longer carry a purity.
 
-        // Sort default is 'featured' — is_peptide_thumb curated picks first,
-        // then popular (rating_count DESC), then higher effective price DESC
-        // as the tiebreak. Colin Sep 7: 'we need to focus on ways to sell
-        // the BEST products not cheapest, or we make less money'. Cheapest-
-        // first is revenue-hostile on an affiliate model — higher AOV means
-        // higher commission per outbound click. Users can still opt into
-        // cheapest via ?sort=price&sort_dir=asc.
+        // Sort default is 'featured': the vendor page spec's order (Dec 7
+        // 2026, 10.2, below), then popular (rating_count DESC), then higher
+        // effective price DESC as the tiebreak. Colin Sep 7: 'we need to
+        // focus on ways to sell the BEST products not cheapest, or we make
+        // less money'. Cheapest-first is revenue-hostile on an affiliate
+        // model — higher AOV means higher commission per outbound click.
+        // Users can still opt into cheapest via ?sort=price&sort_dir=asc.
         // Allowlist: an unknown ?sort= value used to reach orderBy() raw
         // and 500 the page.
         $sortBy = (string) $request->get('sort', 'featured');
@@ -1398,14 +1409,28 @@ class ProductsController extends Controller
             ? strtolower($request->get('sort_dir', 'desc'))
             : 'desc';
 
+        // This vendor's single vials from the cached price index (vendor
+        // page spec, Advantage Collective, Dec 7 2026: sections 3, 4, 10.2).
+        $rankSlice = PriceRanks::forBrand((int) $brandId);
+
         if ($sortBy === 'featured') {
-            // Pinned picks first, then single vials ahead of multi-unit
-            // listings (kits, packs, bundles, bulk). With review counts near
-            // zero the price tiebreak otherwise opened pages with 2,000+
-            // dollar 10-vial kits. Mirrors ComparePriceStats' multi-unit
-            // signals using LIKE so it runs on MySQL and SQLite.
-            $query->orderByDesc('is_peptide_thumb')
-                  ->orderByRaw(
+            // Default order (spec 10.2): single vials that name their
+            // compound first, the compound and size most listings share
+            // first, then product id. Packs, kits, sprays, capsules, blends
+            // and listings under a product code follow, single units ahead
+            // of multi-unit ones (ComparePriceStats' signals, as LIKE so it
+            // runs on MySQL and SQLite). Pinned picks (is_peptide_thumb) no
+            // longer open this page. In the query, so every page of the
+            // grid and the ItemList follow it.
+            $leadIds = PriceTable::order($rankSlice, 'lead');
+            if ($leadIds !== []) {
+                $whens = '';
+                foreach ($leadIds as $position => $leadId) {
+                    $whens .= ' WHEN '.(int) $leadId.' THEN '.(int) $position;
+                }
+                $query->orderByRaw('CASE products.id'.$whens.' ELSE '.count($leadIds).' END');
+            }
+            $query->orderByRaw(
                       "CASE WHEN product_type = 'Kit'"
                       . " OR LOWER(name) LIKE '%kit%' OR LOWER(name) LIKE '%pack%'"
                       . " OR LOWER(name) LIKE '%vials%' OR LOWER(name) LIKE '%bundle%'"
@@ -1474,10 +1499,19 @@ class ProductsController extends Controller
         // Get price range
         $priceRange = $baseQuery->selectRaw('MIN(price) as min_price, MAX(price) as max_price')->first();
 
-        // Get brand details with vendor settings and reviews
+        // Get brand details with vendor settings (approved reviews came with
+        // the brand). The vendor page sections also read the code's boost
+        // state, the price-check dates, the city or state and the new
+        // vendor facts; none of the setting is sent to the page as a model.
+        $vendorPageColumns = array_values(array_diff(array_merge(
+            VendorCoupon::COLUMNS,
+            ['feed_last_synced_at'],
+            PriceCheck::ready() ? ['prices_confirmed_at'] : [],
+            VendorSubmissions::ready() ? ['city', 'region'] : [],
+            VendorPageFields::settingColumns(),
+        ), VendorSetting::PUBLIC_COLUMNS));
         $brand->load([
-            'vendorSetting' => fn ($q) => $q->forPublic()->with('location'),
-            'approvedReviews.user',
+            'vendorSetting' => fn ($q) => $q->forPublic()->addSelect($vendorPageColumns)->with('location'),
         ]);
         
         // Get initials for logo
@@ -1538,6 +1572,34 @@ class ProductsController extends Controller
                 'verified' => $verifiedMap[$review->id] ?? false,
             ];
         });
+
+        // Vendor page sections (Advantage Collective spec, Dec 7 2026).
+        // Every rating on the page goes through RatingSources: a source
+        // that does not count shows nowhere.
+        $pageSetting = $brand->vendorSetting;
+        $ratingSources = RatingSources::counting($pageSetting, $approvedReviews);
+        $ownRating = null;
+        foreach ($ratingSources as $source) {
+            if ($source['key'] === RatingSources::OWN) {
+                $ownRating = $source;
+            }
+        }
+        $countingOutside = array_values(array_filter(array_map(
+            fn ($source) => $source['external'] ? $source['key'] : null,
+            $ratingSources
+        )));
+        $pageCoupon = VendorCoupon::active($pageSetting);
+        $pageCurrency = Currency::forVendor((string) $brand->slug, $pageSetting?->location?->name);
+        $pricesChecked = PriceCheck::latest(PriceCheck::importedAt((int) $brand->id), $pageSetting)['checked'];
+        $pricesCheckedLabel = $pricesChecked ? 'Prices checked '.VendorPageData::date($pricesChecked) : null;
+        // Every listing the grid can show, whatever the filters.
+        $listingCount = $request->hasAny(['search', 'use', 'type', 'location', 'verification', 'cost_min', 'cost_max', 'in_stock'])
+            ? Product::visible()->where('brand_id', $brand->id)->where('status', 'active')->where('price', '>', 0)->count()
+            : (int) $products->total();
+        $shipsTo = $pageSetting ? $pageSetting->shipsToLocations()->pluck('name')->values()->all() : [];
+        $shipsAbroad = VendorPageData::shipsAbroad($shipsTo, $location?->name);
+        $priceTable = PriceTable::build($brand, $rankSlice, $pageCoupon, $pageCurrency, $pricesCheckedLabel, $listingCount);
+        $similarVendors = SimilarVendors::build($brand, $pageSetting, $pageSetting?->location?->name, $listingCount, $rankSlice, $pageCoupon);
 
         // Get discount code: check for active deal first, then vendorSetting coupon_code, then default to PMAP
         $discountCode = 'PMAP';
@@ -1642,12 +1704,10 @@ class ProductsController extends Controller
         // Q&A block. Lifts branded-search CTR ('{vendor} reviews',
         // '{vendor} coupon', 'is {vendor} legit') across all 40 vendors.
 
-        // AggregateRating — pulls from vendor_settings.external_rating_*
-        // which the reviews:refresh scheduler keeps current from imported
-        // reviews (Reviews.io / PepReviewPro / manual entries).
+        // AggregateRating only from Peptidemap's own approved reviews, which
+        // this page lists in full (vendor page spec, Dec 7 2026, section 5).
+        // Outside platforms' figures are never marked up as ratings.
         $vs = $brand->vendorSetting;
-        $ratingAvg = $vs?->external_rating_avg ? (float) $vs->external_rating_avg : null;
-        $ratingCount = (int) ($vs?->external_rating_count ?? 0);
 
         $organizationSchema = [
             '@context' => 'https://schema.org',
@@ -1658,11 +1718,11 @@ class ProductsController extends Controller
             'logo' => $vs?->logo ? asset('storage/' . $vs->logo) : null,
             'description' => $vs?->description ? mb_substr((string) ProductPageSeo::schemaDescription($vs->description, (string) $brand->name), 0, 300) : null,
         ];
-        if ($ratingAvg && $ratingCount > 0) {
+        if ($ownRating !== null) {
             $organizationSchema['aggregateRating'] = [
                 '@type' => 'AggregateRating',
-                'ratingValue' => number_format($ratingAvg, 2),
-                'reviewCount' => $ratingCount,
+                'ratingValue' => VendorPageData::rating((float) $ownRating['rating']),
+                'reviewCount' => (int) $ownRating['count'],
                 'bestRating' => 5,
                 'worstRating' => 1,
             ];
@@ -1675,8 +1735,8 @@ class ProductsController extends Controller
         // enough data to give truthful answers.
         $couponPct = $vs?->coupon_discount_percent ? (float) $vs->coupon_discount_percent : null;
         $couponCode = $vs?->coupon_code ?: 'PMAP';
-        $shipsCount = $vs?->shipsToLocations()->count() ?? 0;
-        $productCount = $products->total();
+        $shipsCount = count($shipsTo);
+        $productCount = $listingCount;
         $mainEntity = [];
 
         if ($productCount > 0) {
@@ -1692,7 +1752,7 @@ class ProductsController extends Controller
             }
 
             if ($shipsCount > 0) {
-                $shipsNames = $vs?->shipsToLocations()->pluck('name')->take(5)->all() ?? [];
+                $shipsNames = array_slice($shipsTo, 0, 5);
                 $shipsListText = count($shipsNames) > 3
                     ? implode(', ', array_slice($shipsNames, 0, 3)) . ", and " . ($shipsCount - 3) . " other" . (($shipsCount - 3) === 1 ? '' : 's')
                     : implode(', ', $shipsNames);
@@ -1715,13 +1775,16 @@ class ProductsController extends Controller
                 ],
             ];
 
-            if ($ratingAvg && $ratingCount >= 5) {
+            // Only from outside sources that count (rule 3), so the answer
+            // never quotes a figure the page does not show.
+            $outsideRating = RatingSources::externalAggregate($vs);
+            if ($outsideRating !== null && $outsideRating['count'] >= 5) {
                 $mainEntity[] = [
                     '@type' => 'Question',
                     'name' => "Is {$brand->name} reputable?",
                     'acceptedAnswer' => [
                         '@type' => 'Answer',
-                        'text' => "{$brand->name} holds a " . number_format($ratingAvg, 2) . "/5 average across " . number_format($ratingCount) . " customer reviews imported from third-party review platforms. All listings are for research use only.",
+                        'text' => "{$brand->name} holds a " . number_format($outsideRating['rating'], 2) . "/5 average across " . number_format($outsideRating['count']) . " customer reviews imported from third-party review platforms. All listings are for research use only.",
                     ],
                 ];
             }
@@ -1732,13 +1795,21 @@ class ProductsController extends Controller
         // shows the same list it sends as FAQPage JSON-LD; the automatic
         // ones used to be JSON-LD only, with nothing visible.
         $copy = PageContent::forPage(PageContent::BRAND, $brand->id);
-        $faqPairs = $copy ? $copy->faqPairs() : [];
+        // Plain text, as the page prints it; a pair missing either half is
+        // dropped. No FAQs left, no section and no FAQPage.
+        $faqPairs = $copy ? VendorPageHtml::faqs($copy->faqPairs()) : [];
         if ($faqPairs === []) {
+            $defaults = [];
             foreach ($mainEntity as $entity) {
-                $faqPairs[] = ['question' => $entity['name'], 'answer' => $entity['acceptedAnswer']['text']];
+                $defaults[] = ['question' => $entity['name'], 'answer' => $entity['acceptedAnswer']['text']];
             }
+            $faqPairs = VendorPageHtml::faqs($defaults);
         }
         $faqSchema = FaqPage::schema($faqPairs, $brandUrl . '#faq');
+        // Agency intro (under the H1) and page copy, cleaned to the vendor
+        // page's own allowlist on save and again here.
+        $introHtml = VendorPageHtml::clean($copy?->intro_html);
+        $bodyHtml = VendorPageHtml::clean($copy?->body_html);
 
         // Build SEO array (same format as other pages)
         $seo = [
@@ -1787,19 +1858,16 @@ class ProductsController extends Controller
                 'location' => $location ? $location->name : null,
                 // Countries the vendor ships to. Separate from `location`
                 // (their HQ). Frontend renders these as a chip row.
-                'ships_to' => $brand->vendorSetting
-                    ? $brand->vendorSetting->shipsToLocations()->pluck('name')->values()->all()
-                    : [],
+                'ships_to' => $shipsTo,
                 'is_partner' => $brand->vendorSetting && $brand->vendorSetting->is_partner ? true : false,
                 'founded_year' => $brand->vendorSetting && $brand->vendorSetting->founded_year ? $brand->vendorSetting->founded_year : null,
                 'tagline' => $brand->vendorSetting->tagline ?? null,
-                // Structured USPs (JSON array of preset keys) + hours.
-                // Vue renders the icon row + open-now pill from these.
-                'usps' => $brand->vendorSetting->usps ?? [],
+                // Hours; the structured USPs are set once, below.
                 'business_hours_json' => $brand->vendorSetting->business_hours_json ?? null,
-                'trustpilot_url' => $brand->vendorSetting->trustpilot_url ?? null,
-                'google_reviews_url' => $brand->vendorSetting->google_reviews_url ?? null,
-                'pepreviewpro_url' => $brand->vendorSetting->pepreviewpro_url ?? null,
+                // Review platform URLs and the stored outside ratings are no
+                // longer sent: every rating on this page comes from
+                // RatingSources (vendor page spec, Dec 7 2026, rule 3), and
+                // the page does not link out to review platforms.
                 // True when the logged-in user owns this brand OR is an
                 // admin — unlocks inline-edit affordances on the storefront.
                 // Admins get the same affordances so Julia can fix things
@@ -1812,10 +1880,12 @@ class ProductsController extends Controller
                 // Per-vendor Why-Choose bullets the agency writes. Shown only
                 // when filled in; there is no generic default list.
                 'why_choose_bullets' => $brand->vendorSetting->why_choose_bullets ?? null,
-                // Agency H1, main copy (cleaned HTML) and the FAQ list the
-                // page shows (agency or automatic, same as the JSON-LD).
+                // Agency H1, intro and main copy (cleaned HTML) and the FAQ
+                // list the page shows (agency or automatic, same as the
+                // JSON-LD).
                 'h1' => $copy?->h1,
-                'body_html' => $copy?->body_html,
+                'intro_html' => $introHtml,
+                'body_html' => $bodyHtml,
                 'faqs' => $faqPairs,
                 // Verified badges — only APPROVED certification claims
                 // show as trust signals on storefront + vendor cards.
@@ -1832,17 +1902,10 @@ class ProductsController extends Controller
                 'payment_methods' => is_array($brand->vendorSetting->payment_methods ?? null)
                     ? $brand->vendorSetting->payment_methods
                     : [],
-                'usps' => is_array($brand->vendorSetting->usps ?? null)
-                    ? $brand->vendorSetting->usps
-                    : [],
-                // External review platforms + aggregated scores. Populated
-                // by `php artisan reviews:refresh {slug}` (weekly cron).
-                // `external_ratings` is per-platform data; `external_rating_avg`
-                // is the count-weighted mean across platforms with real numbers.
-                'external_ratings' => $brand->vendorSetting->external_ratings_json ?? [],
-                'external_rating_avg' => $brand->vendorSetting->external_rating_avg
-                    ? (float) $brand->vendorSetting->external_rating_avg : null,
-                'external_rating_count' => (int) ($brand->vendorSetting->external_rating_count ?? 0),
+                // Structured USPs (preset keys) for the Why Choose panel.
+                // "Ships internationally" comes from the ships-to list, not
+                // from the stored pick (spec 10.1).
+                'usps' => VendorPageData::usps($brand->vendorSetting->usps ?? null, $shipsAbroad),
                 // Vendor-declared certifications only. Empty array hides the
                 // panel — never fall back to a default list (IDUN flagged that
                 // as an unearned FDA/ISO claim in Aug 2026).
@@ -1892,9 +1955,12 @@ class ProductsController extends Controller
             'reviews' => $mappedReviews,
             // External reviews (Trustpilot, etc.) seeded via
             // `php artisan reviews:import-trustpilot`. Displayed under the
-            // native reviews section with attribution + link back to the
-            // source page.
-            'externalReviews' => \App\Models\ExternalReview::where('brand_id', $brand->id)
+            // native reviews section with the source named. Only from
+            // outside sources that count on this page (rule 3), so a
+            // source the page does not show never shows through its
+            // reviews either.
+            'externalReviews' => $countingOutside === [] ? [] : \App\Models\ExternalReview::where('brand_id', $brand->id)
+                ->whereIn('source', $countingOutside)
                 ->orderByDesc('published_at')
                 ->limit(30)
                 ->get(['id', 'source', 'author', 'author_location', 'rating', 'title', 'body', 'source_url', 'published_at'])
@@ -1909,6 +1975,21 @@ class ProductsController extends Controller
                     'source_url' => $r->source_url,
                     'published_at' => $r->published_at?->format('M j, Y'),
                 ]),
+            // The vendor page sections (Advantage Collective spec, Dec 7
+            // 2026). A section with no data is null and does not render.
+            'vendorPage' => [
+                'trust' => VendorPageData::trustLine($brand, $pageSetting, $location?->name, $ratingSources, $pricesChecked),
+                'price_table' => $priceTable,
+                'listing_count' => $listingCount,
+                'similar' => $similarVendors,
+                'reputation' => VendorPageData::reputation($pageSetting, $ratingSources),
+                // The sidebar rating: Peptidemap's own reviews, when they count.
+                'own_rating' => $ownRating === null ? null : [
+                    'rating' => VendorPageData::rating((float) $ownRating['rating']),
+                    'reviews' => VendorPageData::reviews((int) $ownRating['count']),
+                ],
+                'company' => VendorPageData::company(),
+            ],
             'products' => $products,
             'filterOptions' => $filterOptions,
             'priceRange' => [

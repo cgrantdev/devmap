@@ -203,7 +203,8 @@
                 <div class="p-2 text-[12px]">
                   <div v-if="c.status && c.status !== 'approved'" :class="['mb-1 inline-block text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5', c.status === 'pending' ? 'bg-amber-100 text-amber-900' : 'bg-red-100 text-red-800']">{{ c.status === 'pending' ? 'Waiting for review' : 'Rejected' }}</div>
                   <div class="font-semibold text-[color:var(--color-ink)] truncate">{{ c.compound }}<span v-if="c.is_pdf" class="font-normal text-[color:var(--color-ink-subtle)]"> · PDF</span></div>
-                  <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date' }}</div>
+                  <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.batch ? `Batch ${c.batch}` : null, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date' }}</div>
+                  <div v-if="c.product_id" class="text-[color:var(--color-ink-subtle)] truncate">For {{ coaProductLabel(c.product_id) || `listing #${c.product_id}` }}</div>
                   <button type="button" @click="deleteCoa(c)" class="mt-1 text-[11px] font-semibold text-red-700 hover:text-red-900 underline">Remove</button>
                 </div>
               </div>
@@ -217,6 +218,13 @@
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Picture of the PDF's first page <span class="font-normal">(optional; without one the card shows "Open PDF")</span></label>
                 <input ref="coaThumbInput" type="file" accept="image/jpeg,image/png,image/webp" @change="onCoaThumb" class="block w-full text-sm" />
                 <p class="mt-1 text-[11px] text-[color:var(--color-ink-muted)]">The PDF and this picture can be up to {{ coaMaxMb }} MB together.</p>
+              </div>
+              <div v-if="coaProducts.length" class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Listing <span class="font-normal">(optional; shows this COA in the vendor page's price table)</span></label>
+                <select v-model="coaForm.product_id" @change="onCoaProduct" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none">
+                  <option value="">Not one listing</option>
+                  <option v-for="p in coaProducts" :key="p.id" :value="String(p.id)">{{ p.label }}</option>
+                </select>
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Compound and size</label>
@@ -233,6 +241,10 @@
               <div>
                 <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Test date <span class="font-normal">(optional)</span></label>
                 <input v-model="coaForm.tested_on" type="date" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
+              </div>
+              <div v-if="coaProducts.length">
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Batch <span class="font-normal">(optional, as printed)</span></label>
+                <input v-model="coaForm.batch" type="text" maxlength="80" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none" />
               </div>
               <div class="sm:col-span-2 flex items-center justify-end gap-3 flex-wrap">
                 <span v-if="coaError" role="alert" class="text-[12px] text-red-700">{{ coaError }}</span>
@@ -835,6 +847,11 @@ const props = defineProps({
     type: Number,
     default: 4608,
   },
+  // [{ id, label }]: the vendor's listings, once a COA can name one.
+  coaProducts: {
+    type: Array,
+    default: () => [],
+  },
   // City and region need the Dec 2026 vendor-submissions migration.
   submissionsReady: {
     type: Boolean,
@@ -977,11 +994,24 @@ const coas = ref([...(props.coas || [])])
 watch(() => props.coas, (v) => { coas.value = [...(v || [])] })
 const coaFileInput = ref(null)
 const coaThumbInput = ref(null)
-const coaForm = useForm({ file: null, thumbnail: null, compound: '', lab: '', purity: '', tested_on: '' })
+const coaForm = useForm({ file: null, thumbnail: null, compound: '', lab: '', purity: '', tested_on: '', product_id: '', batch: '' })
 const coaError = computed(() => {
   const e = coaForm.errors
-  return e.file || e.thumbnail || e.compound || e.lab || e.purity || e.tested_on || ''
+  return e.file || e.thumbnail || e.compound || e.lab || e.purity || e.tested_on || e.product_id || e.batch || ''
 })
+const coaProducts = computed(() => props.coaProducts || [])
+const coaProductLabels = computed(() => Object.fromEntries(coaProducts.value.map((p) => [String(p.id), p.label])))
+
+function coaProductLabel(id) {
+  return coaProductLabels.value[String(id)] || ''
+}
+
+// Picking a listing fills "Compound and size" when it is still empty.
+function onCoaProduct() {
+  if (coaForm.product_id && !coaForm.compound.trim()) {
+    coaForm.compound = coaProductLabel(coaForm.product_id).slice(0, 120)
+  }
+}
 const coaIsPdf = computed(() => {
   const f = coaForm.file
   return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))

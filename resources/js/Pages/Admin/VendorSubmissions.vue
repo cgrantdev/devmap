@@ -61,7 +61,8 @@
                 <span class="text-[11px] text-[color:var(--color-ink-subtle)]">Sent {{ c.submitted_label }}<template v-if="c.submitted_by"> by {{ c.submitted_by }}</template></span>
               </div>
               <div class="mt-1 text-[14px] font-semibold text-[color:var(--color-ink)]">{{ c.compound }}<span v-if="c.is_pdf" class="font-normal text-[color:var(--color-ink-subtle)]"> · PDF{{ c.image_url ? ' with a first-page picture' : '' }}</span></div>
-              <div class="text-[12px] text-[color:var(--color-ink-muted)]">{{ [c.lab, c.purity, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date given' }}</div>
+              <div class="text-[12px] text-[color:var(--color-ink-muted)]">{{ [c.lab, c.purity, c.batch ? `Batch ${c.batch}` : null, c.tested_on_label].filter(Boolean).join(' · ') || 'No lab, purity or date given' }}</div>
+              <div v-if="c.product_label" class="text-[12px] text-[color:var(--color-ink-muted)]">For the listing <strong class="font-semibold text-[color:var(--color-ink)]">{{ c.product_label }}</strong>: once approved, it shows next to that price on the vendor page.</div>
               <a :href="c.file_url || c.image_url" target="_blank" rel="noopener" class="inline-block mt-1 text-[12px] font-semibold text-[color:var(--color-accent-700)] hover:underline">Open the file ↗</a>
               <ReviewControls :item="c" kind="coa" :status="status" />
             </div>
@@ -71,22 +72,32 @@
 
       <!-- Locations -->
       <section v-if="locations.length">
-        <h2 class="text-sm font-semibold text-[color:var(--color-ink)] mb-1">City and region <span class="text-[color:var(--color-ink-subtle)] font-normal">({{ locations.length }})</span></h2>
-        <p class="text-[12px] text-[color:var(--color-ink-muted)] mb-3">Shown on the coupon page next to where the vendor ships. Approving replaces the current values.</p>
+        <h2 class="text-sm font-semibold text-[color:var(--color-ink)] mb-1">Location and business details <span class="text-[color:var(--color-ink-subtle)] font-normal">({{ locations.length }})</span></h2>
+        <p class="text-[12px] text-[color:var(--color-ink-muted)] mb-3">City and region show on the coupon page next to where the vendor ships. The legal company name and returns line show on the vendor page. Approving replaces the current values.</p>
         <div class="space-y-3">
           <div v-for="l in locations" :key="`location-${l.id}`" class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-5">
             <div class="flex items-baseline justify-between gap-3 flex-wrap">
               <a :href="`/admin/vendors/${l.brand.id}/edit`" class="text-[13px] font-semibold text-[color:var(--color-ink)] hover:underline">{{ l.brand.name }}</a>
               <span class="text-[11px] text-[color:var(--color-ink-subtle)]">Sent {{ l.submitted_label }}<template v-if="l.submitted_by"> by {{ l.submitted_by }}</template></span>
             </div>
-            <dl class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
+            <dl v-if="l.has_location !== false" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
               <div>
-                <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">Asked for</dt>
+                <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">City and region asked for</dt>
                 <dd class="font-semibold text-[color:var(--color-ink)]">{{ placeLine(l.city, l.region) }}</dd>
               </div>
               <div>
                 <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">Now</dt>
                 <dd class="text-[color:var(--color-ink-muted)]">{{ placeLine(l.current_city, l.current_region) }}<template v-if="l.country"> · {{ l.country }}</template></dd>
+              </div>
+            </dl>
+            <dl v-for="d in (l.details || [])" :key="`detail-${l.id}-${d.field}`" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
+              <div>
+                <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">{{ d.label }} asked for</dt>
+                <dd class="font-semibold text-[color:var(--color-ink)] break-words">{{ d.value || 'remove it' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">Now</dt>
+                <dd class="text-[color:var(--color-ink-muted)] break-words">{{ d.current || 'not set' }}</dd>
               </div>
             </dl>
             <ReviewControls :item="l" kind="location" :status="status" />

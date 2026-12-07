@@ -436,8 +436,9 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
     // documentation, Julia verifies in admin queue. See docs/vendor-certifications.md.
     Route::get('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'index'])->name('vendor.certifications');
     Route::post('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'store'])->name('vendor.certifications.store');
-    // Sales, COAs and city/region for the vendor's coupon page. Each waits
-    // for Julia in /admin/vendor-submissions (Colin, Dec 4 2026).
+    // Sales, COAs, city/region and business details for the vendor's
+    // pages. Each waits for Julia in /admin/vendor-submissions (Colin,
+    // Dec 4 2026).
     Route::get('/coupon-page', [\App\Http\Controllers\Vendor\CouponPageController::class, 'show'])->name('vendor.coupon-page');
     Route::middleware('throttle:30,1')->group(function () {
         Route::post('/coupon-page/sales', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeSale'])->name('vendor.coupon-page.sales.store');
@@ -445,6 +446,8 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
         Route::post('/coupon-page/coas', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeCoa'])->name('vendor.coupon-page.coas.store');
         Route::delete('/coupon-page/coas/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroyCoa'])->whereNumber('id')->name('vendor.coupon-page.coas.destroy');
         Route::post('/coupon-page/location', [\App\Http\Controllers\Vendor\CouponPageController::class, 'submitLocation'])->name('vendor.coupon-page.location');
+        // Legal company name and returns line for the vendor page.
+        Route::post('/coupon-page/details', [\App\Http\Controllers\Vendor\CouponPageController::class, 'submitDetails'])->name('vendor.coupon-page.details');
     });
     Route::get('/storefront-analytics', [VendorDashboardController::class, 'storefrontAnalytics'])->name('vendor.storefront-analytics');
     Route::get('/advertisement-analytics', [VendorDashboardController::class, 'advertisementAnalytics'])->name('vendor.advertisement-analytics');

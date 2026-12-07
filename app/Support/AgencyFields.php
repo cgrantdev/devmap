@@ -94,13 +94,17 @@ class AgencyFields
     /**
      * Save one page's copy from validated input. Blank fields fall back
      * to the page's defaults; a page left with nothing loses its row.
+     *
+     * $clean cleans the intro and body HTML: SafeHtml by default. The
+     * vendor page passes its own, stricter one (VendorPageHtml).
      */
-    public static function save(string $type, string $key, array $data, bool $withSnippet = false): void
+    public static function save(string $type, string $key, array $data, bool $withSnippet = false, ?\Closure $clean = null): void
     {
+        $clean ??= fn (?string $html): ?string => SafeHtml::clean($html);
         $values = [
             'h1' => self::text($data['h1'] ?? null),
-            'intro_html' => SafeHtml::clean($data['intro_html'] ?? null),
-            'body_html' => SafeHtml::clean($data['body_html'] ?? null),
+            'intro_html' => $clean($data['intro_html'] ?? null),
+            'body_html' => $clean($data['body_html'] ?? null),
             'faqs' => self::faqs($data['faqs'] ?? []) ?: null,
         ];
         if ($withSnippet) {
