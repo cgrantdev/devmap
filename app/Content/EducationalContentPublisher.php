@@ -717,7 +717,7 @@ class EducationalContentPublisher
                 'og_title' => 'How to Verify a Peptide Vendor Certificate of Analysis',
                 'og_description' => 'How to read a peptide COA, spot shared-lot reuse, verify a report on the lab site, and understand what purity paperwork does and does not prove.',
                 'blog_type' => 'Guides',
-                'read_time' => '9 Min Read',
+                'read_time' => '11 Min Read',
                 'published_at' => '2026-04-06',
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -735,6 +735,7 @@ class EducationalContentPublisher
                     ['Is a PDF enough if it looks professional?', 'No. Prefer independent lookup on the issuing lab’s site and field-by-field comparison.'],
                     ['Vial lot ≠ COA lot — can I use the purity number?', 'Not as documentation for that vial. A genuine report for another lot answers another question.'],
                     ['Does Peptidemap endorse Janoshik?', 'No. Janoshik is one lab with a public verify page common in circulating paperwork. Mention is process literacy, not endorsement.'],
+                    ['Can a home color-reaction kit show which peptide is in a vial or how pure it is?', 'Generally not. A color reaction is a presumptive, class-level observation. It does not name one peptide sequence, measure purity or content, or detect related-substance impurities, endotoxin or sterility. Identity by mass spectrometry and purity by HPLC are separate laboratory measurements, and each describes only the sample that was tested.'],
                 ]),
             ],
             [
