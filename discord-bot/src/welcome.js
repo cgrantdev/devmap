@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js'
+import { EmbedBuilder, MessageFlags } from 'discord.js'
 import { config } from './config.js'
 import { BRAND_COLOR } from './format.js'
 
@@ -35,7 +35,14 @@ export async function handleMemberJoin(member) {
       .setFooter({ text: 'Peptidemap' })
       .setTimestamp()
 
-    await ch.send({ content: `<@${member.id}>`, embeds: [embed] })
+    // Sent silently (Dec 2026): it tags the new member but buzzes nobody,
+    // so a join doesn't notify everyone who has "All Messages" on.
+    await ch.send({
+      content: `<@${member.id}>`,
+      embeds: [embed],
+      flags: MessageFlags.SuppressNotifications,
+      allowedMentions: { users: [member.id] },
+    })
   } catch (e) {
     console.error('[welcome] send failed:', e.message)
   }

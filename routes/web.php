@@ -910,7 +910,8 @@ Route::post('/api/banner-events/click', [\App\Http\Controllers\Api\BannerEventCo
 
 // Discord bot JSON API — bearer-token protected via BotApiAuth middleware.
 // Consumed only by the Node bot running on the same droplet.
-Route::middleware('bot.api')->prefix('api/bot')->group(function () {
+// QuietOldDiscordBot answers an old, never-restarted bot's feed calls with nothing.
+Route::middleware(['bot.api', \App\Http\Middleware\QuietOldDiscordBot::class])->prefix('api/bot')->group(function () {
     Route::get('/health', [\App\Http\Controllers\Api\BotController::class, 'health']);
     Route::get('/products/search', [\App\Http\Controllers\Api\BotController::class, 'search']);
     Route::get('/vendors', [\App\Http\Controllers\Api\BotController::class, 'vendors']);

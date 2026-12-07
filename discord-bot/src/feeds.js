@@ -1,4 +1,4 @@
-import { EmbedBuilder } from 'discord.js'
+import { EmbedBuilder, MessageFlags } from 'discord.js'
 import { api } from './api.js'
 import { config } from './config.js'
 import * as state from './state.js'
@@ -16,11 +16,14 @@ function isoAgo(hours) {
   return new Date(Date.now() - hours * 3600_000).toISOString()
 }
 
+// Colin, Dec 2026: members were being notified every day. Every automatic
+// post is sent silently (shows in the channel, never buzzes a phone or
+// desktop) and can never ping anyone, even if a product name has an @ in it.
 async function safeSend(client, channelId, payload, label) {
   if (!channelId) return console.log(`[${label}] no channel configured, skipping`)
   try {
     const ch = await client.channels.fetch(channelId)
-    await ch.send(payload)
+    await ch.send({ ...payload, flags: MessageFlags.SuppressNotifications, allowedMentions: { parse: [] } })
   } catch (e) {
     console.error(`[${label}] send failed:`, e.message)
   }
