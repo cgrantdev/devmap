@@ -41,24 +41,23 @@
               <!-- Trust line (vendor page spec, Dec 7 2026, section 2): who and
                    where the vendor is, each review source that counts (the
                    server's RatingSources check) and when prices were last
-                   checked. A part with no data is left out. -->
-              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">
-                <span v-if="trust.facts && trust.facts.length" class="min-w-0 break-words">{{ trust.facts.join(' · ') }}</span>
-                <template v-for="s in (trust.sources || [])" :key="s.key">
-                  <span class="text-[color:var(--color-hairline)]" aria-hidden="true">|</span>
-                  <a v-if="s.url && s.url.startsWith('#')" :href="s.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
-                  <a v-else-if="s.url" :href="s.url" target="_blank" rel="nofollow noopener noreferrer" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
-                  <span v-else class="text-[color:var(--color-ink)]">{{ s.label }}</span>
-                </template>
-                <template v-if="trust.checked">
-                  <span class="text-[color:var(--color-hairline)]" aria-hidden="true">|</span>
-                  <span>{{ trust.checked }}</span>
-                </template>
-                <span v-if="brand.contact_email" class="hidden sm:inline-flex items-center gap-1 min-w-0 break-all">
-                  <span class="text-[color:var(--color-hairline)] mr-1" aria-hidden="true">|</span>
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 01-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
-                  {{ brand.contact_email }}
-                </span>
+                   checked. A part with no data is left out. Each part draws
+                   its own leading bar (.vendor-trust-part), so on a phone no
+                   bar is left dangling where the line wraps. -->
+              <div class="vendor-trust mt-1 text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">
+                <div>
+                  <span v-if="trust.facts && trust.facts.length" class="vendor-trust-part break-words">{{ trust.facts.join(' · ') }}</span>
+                  <span v-for="s in (trust.sources || [])" :key="s.key" class="vendor-trust-part">
+                    <a v-if="s.url && s.url.startsWith('#')" :href="s.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
+                    <a v-else-if="s.url" :href="s.url" target="_blank" rel="nofollow noopener noreferrer" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
+                    <span v-else class="text-[color:var(--color-ink)]">{{ s.label }}</span>
+                  </span>
+                  <span v-if="trust.checked" class="vendor-trust-part">{{ trust.checked }}</span>
+                  <span v-if="brand.contact_email" class="vendor-trust-part hidden sm:inline-flex items-center gap-1 break-all">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 01-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+                    {{ brand.contact_email }}
+                  </span>
+                </div>
               </div>
               <!-- Verified badges — cGMP / independent testing, only when
                    the vendor has APPROVED claims. Managed via the
@@ -304,7 +303,8 @@
               <LocationFilterChip />
               <!-- Products header + search -->
               <div class="flex items-center justify-between mb-4">
-                <h2 class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Products <span class="ui-mono">({{ products.total }})</span></h2>
+                <!-- No "(0)" for a vendor with no listings (spec rule 2). -->
+                <h2 class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Products <span v-if="products.total > 0" class="ui-mono">({{ products.total }})</span></h2>
               </div>
 
               <div class="relative mb-4">
@@ -706,7 +706,8 @@
                       <div class="text-sm text-gray-900">{{ ownRating.rating }} / 5.0 ({{ ownRating.reviews }})</div>
                     </div>
                   </div>
-                  <div class="flex items-start gap-3">
+                  <!-- Left out rather than "0 listed" (spec rule 2). -->
+                  <div v-if="products.total > 0" class="flex items-start gap-3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package w-4 h-4 text-gray-500 mt-0.5" aria-hidden="true">
                       <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path>
                       <polyline points="3.29 7 12 12 20.71 7"></polyline>
@@ -2018,6 +2019,38 @@ onMounted(() => {
   .pmap-coupon-shake {
     animation: none;
   }
+}
+
+/* Trust line under the H1. Every part draws a bar before itself; the row
+   sits 1.25rem to the left inside a box that clips sideways, so the bar of
+   a part that starts a line (the first part, or one a phone wraps) is out
+   of view. Only this box clips, never the page. */
+.vendor-trust {
+  overflow: hidden;
+}
+@supports (overflow-x: clip) {
+  .vendor-trust {
+    overflow: visible;
+    overflow-x: clip;
+  }
+}
+.vendor-trust > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.125rem;
+  margin-left: -1.25rem;
+}
+.vendor-trust-part {
+  position: relative;
+  min-width: 0;
+  padding-left: 1.25rem;
+}
+.vendor-trust-part::before {
+  content: "|";
+  position: absolute;
+  left: 0.5rem;
+  color: var(--color-hairline);
 }
 
 /* Agency copy on the vendor page (Brand SEO intro and page copy). The

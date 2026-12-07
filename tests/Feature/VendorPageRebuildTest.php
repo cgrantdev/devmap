@@ -275,6 +275,9 @@ class VendorPageRebuildTest extends TestCase
         $this->assertSame(1, substr_count($template, '<h1'));
         // The grid keeps the anchor the price table links to.
         $this->assertStringContainsString('id="all-products"', $template);
+        // A vendor with no listings shows no "Products (0)" and no "0 listed".
+        $this->assertStringContainsString('<span v-if="products.total > 0" class="ui-mono">({{ products.total }})</span>', $template);
+        $this->assertSame(2, substr_count($template, 'v-if="products.total > 0"'));
         // No SSR was added.
         $this->assertFileDoesNotExist(base_path('resources/js/ssr.js'));
         // Shared pagination changes only through its new prop, off by default.
