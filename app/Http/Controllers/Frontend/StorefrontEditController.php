@@ -52,6 +52,19 @@ class StorefrontEditController extends Controller
         'usps',
     ];
 
+    /**
+     * Review-site links decide which outside ratings the vendor page shows
+     * (RatingSources). The vendor page spec (Advantage Collective, Dec 7
+     * 2026) keeps ratings and their sources with admin and the SEO agency,
+     * so the owner cannot change them here, even by a direct request.
+     */
+    private const ADMIN_ONLY_FIELDS = [
+        'trustpilot_url',
+        'google_reviews_url',
+        'reviews_io_url',
+        'pepreviewpro_url',
+    ];
+
     public function update(Request $request, string $slug): JsonResponse
     {
         $brand = Brand::where('slug', $slug)->firstOrFail();
@@ -67,6 +80,10 @@ class StorefrontEditController extends Controller
 
         $field = (string) $request->input('field');
         $value = $request->input('value');
+
+        if (in_array($field, self::ADMIN_ONLY_FIELDS, true) && !$isAdmin) {
+            return response()->json(['error' => 'Only the Peptidemap team can change review links.'], 403);
+        }
 
         // Some inline editors are textareas even for fields backed by
         // JSON arrays (why_choose_bullets is one-per-line). Split those

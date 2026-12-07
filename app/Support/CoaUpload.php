@@ -3,15 +3,23 @@
 namespace App\Support;
 
 use App\Models\Brand;
+use App\Models\Product;
 use App\Models\VendorCoa;
+use App\Support\VendorPage\VendorPageFields;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Stores a COA for the coupon page, from Julia (vendor admin page) or the
  * vendor (vendor dashboard). Images or PDFs only, on the public disk under
  * vendor-coas/{brand_id}/, like the other site uploads.
+ *
+ * Once the vendor page migration has run, a COA can also name the listing
+ * it is for and its batch: the vendor page's price table shows the newest
+ * approved COA of each listing (Advantage Collective spec, Dec 7 2026).
+ * The listing must be one of the vendor's own.
  */
 class CoaUpload
 {
@@ -54,7 +62,59 @@ class CoaUpload
             'thumbnail.max' => "The first-page picture can be up to {$mb} MB.",
             'compound.required' => 'Say which product the COA is for.',
             'tested_on.before_or_equal' => 'The test date cannot be in the future.',
+            'product_id.integer' => 'Pick one of your own products.',
+            'product_id.exists' => 'Pick one of your own products.',
+            'batch.max' => 'The batch number can be up to 80 characters.',
         ];
+    }
+
+    /**
+     * Which listing the COA is for, and its batch. Both optional; nothing
+     * until their columns exist.
+     *
+     * @return array<string, mixed>
+     */
+    public static function listingRules(Brand $brand): array
+    {
+        if (! VendorPageFields::ready()) {
+            return [];
+        }
+
+        return [
+            'product_id' => ['nullable', 'integer', Rule::exists('products', 'id')->where('brand_id', $brand->id)],
+            'batch' => ['nullable', 'string', 'max:80'],
+        ];
+    }
+
+    /**
+     * The vendor's live listings for the COA form's product picker, by
+     * name. Empty until the COA listing column exists.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    public static function productChoices(Brand $brand): array
+    {
+        if (! VendorPageFields::ready()) {
+            return [];
+        }
+        $products = Product::query()
+            ->where('brand_id', $brand->id)
+            ->visible()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->orderBy('id')
+            ->limit(1000)
+            ->get(['id', 'name']);
+        $names = $products->countBy(fn (Product $p) => mb_strtolower(trim((string) $p->name)));
+
+        return $products->map(function (Product $p) use ($names) {
+            $name = trim((string) $p->name);
+            $name = $name !== '' ? $name : 'Product';
+            // Two listings with one name: the number tells them apart.
+            $label = ($names[mb_strtolower($name)] ?? 0) > 1 ? "{$name} (#{$p->id})" : $name;
+
+            return ['id' => (int) $p->id, 'label' => $label];
+        })->values()->all();
     }
 
     /**
@@ -65,7 +125,7 @@ class CoaUpload
      */
     public static function store(Request $request, Brand $brand, array $review): VendorCoa
     {
-        $validated = $request->validate(self::rules(), self::messages());
+        $validated = $request->validate(self::rules() + self::listingRules($brand), self::messages());
         $file = $request->file('file');
         $isPdf = self::isPdf($file);
         $ready = VendorSubmissions::ready();
@@ -99,6 +159,10 @@ class CoaUpload
         ]);
         if ($isPdf) {
             $coa->file_path = $stored;
+        }
+        if (VendorPageFields::ready()) {
+            $coa->product_id = isset($validated['product_id']) ? (int) $validated['product_id'] : null;
+            $coa->batch = self::clean($validated['batch'] ?? null);
         }
         if ($ready) {
             $coa->forceFill($review);

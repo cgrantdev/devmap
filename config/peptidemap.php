@@ -31,4 +31,21 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Vendor page (/brand/{slug})
+    |--------------------------------------------------------------------------
+    |
+    | link_rating_sources: whether outside review sources (Trustpilot,
+    | Google, Reviews.io) in the trust line and the Reputation cards link
+    | to the vendor's page on that platform. Off by default: Colin's rule
+    | since Aug 27 / Sep 1 2026 is no links out to review platforms, and
+    | the Advantage Collective spec (Dec 7 2026) asks for them, so turning
+    | it on is his call. Peptidemap's own reviews always link to the
+    | review list on the page.
+    */
+    'vendor_page' => [
+        'link_rating_sources' => (bool) env('VENDOR_PAGE_LINK_RATING_SOURCES', false),
+    ],
+
 ];

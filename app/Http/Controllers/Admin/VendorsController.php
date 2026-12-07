@@ -490,6 +490,8 @@ class VendorsController extends Controller
             // sent that still waits in /admin/vendor-submissions.
             'coas' => \App\Models\VendorCoa::adminCardsFor($brand),
             'coaMaxKb' => \App\Support\CoaUpload::MAX_KB,
+            // The vendor's listings, for the COA form's product picker.
+            'coaProducts' => \App\Support\CoaUpload::productChoices($brand),
             // City and region (Dec 2026) need the vendor-submissions migration.
             'submissionsReady' => \App\Support\VendorSubmissions::ready(),
             // "Prices checked" on the coupon page and where it comes from

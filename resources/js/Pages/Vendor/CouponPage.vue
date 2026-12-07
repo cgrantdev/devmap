@@ -5,7 +5,7 @@
       <div>
         <h1 class="text-2xl font-semibold text-[color:var(--color-ink)]">Coupon page</h1>
         <p class="text-[13px] text-[color:var(--color-ink-muted)] mt-1 leading-relaxed">
-          Add your sales, COAs and location to your Peptidemap coupon page.
+          Add your sales, COAs, location and business details to your Peptidemap pages.
           Our team reviews each one, usually within 3 business days, and it shows once approved.
         </p>
         <p class="text-[13px] mt-2">
@@ -122,7 +122,8 @@
               <div class="p-2 text-[12px]">
                 <span :class="pill(c.status)">{{ STATE_LABELS[c.status] }}</span>
                 <div class="mt-1 font-semibold text-[color:var(--color-ink)] truncate">{{ c.compound }}</div>
-                <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.tested_on_label].filter(Boolean).join(' · ') || '—' }}</div>
+                <div class="text-[color:var(--color-ink-subtle)] truncate">{{ [c.lab, c.purity, c.batch ? `Batch ${c.batch}` : null, c.tested_on_label].filter(Boolean).join(' · ') || '—' }}</div>
+                <div v-if="c.product_id && productLabel(c.product_id)" class="text-[color:var(--color-ink-subtle)] truncate">For {{ productLabel(c.product_id) }}</div>
                 <p v-if="c.status === 'rejected' && c.review_note" class="mt-1 text-red-800">"{{ c.review_note }}"</p>
                 <button type="button" @click="removeCoa(c)" class="mt-1 text-[11px] font-semibold text-red-700 hover:text-red-900 underline">Remove</button>
               </div>
@@ -143,6 +144,15 @@
               <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">The PDF and this picture can be up to {{ coaMaxMb }} MB together.</p>
               <p v-if="coaForm.errors.thumbnail" role="alert" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.thumbnail }}</p>
             </div>
+            <div v-if="coaProducts.length">
+              <label for="coa-product" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Which of your products is this for? <span class="font-normal">(optional)</span></label>
+              <select id="coa-product" v-model="coaForm.product_id" @change="onCoaProduct" :class="inputClass(coaForm.errors.product_id)">
+                <option value="">Not one listing</option>
+                <option v-for="p in coaProducts" :key="p.id" :value="String(p.id)">{{ p.label }}</option>
+              </select>
+              <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">Pick one to show this report next to that product's price on your Peptidemap page.</p>
+              <p v-if="coaForm.errors.product_id" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.product_id }}</p>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="coa-compound" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Product and size</label>
@@ -161,6 +171,11 @@
                 <label for="coa-date" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Test date <span class="font-normal">(optional)</span></label>
                 <input id="coa-date" v-model="coaForm.tested_on" type="date" :class="inputClass(coaForm.errors.tested_on)" />
                 <p v-if="coaForm.errors.tested_on" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.tested_on }}</p>
+              </div>
+              <div v-if="coaProducts.length">
+                <label for="coa-batch" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Batch number <span class="font-normal">(optional, as printed)</span></label>
+                <input id="coa-batch" v-model="coaForm.batch" type="text" maxlength="80" :class="inputClass(coaForm.errors.batch)" />
+                <p v-if="coaForm.errors.batch" class="mt-1 text-[12px] text-red-600">{{ coaForm.errors.batch }}</p>
               </div>
             </div>
             <div class="flex justify-end">
@@ -207,6 +222,51 @@
             </div>
           </form>
         </section>
+
+        <!-- Business details -->
+        <section v-if="details" class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-4">
+          <div>
+            <h2 class="text-[16px] font-semibold text-[color:var(--color-ink)]">Business details</h2>
+            <p class="text-[12.5px] text-[color:var(--color-ink-muted)] mt-1 leading-relaxed">
+              Your company's legal name shows at the top of your Peptidemap page. Your returns line shows where shoppers compare you with similar vendors. We check each change before it shows.
+            </p>
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+            <div>
+              <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">Legal company name now</dt>
+              <dd class="font-semibold text-[color:var(--color-ink)] break-words">{{ details.legal_name || 'not set' }}</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-[color:var(--color-ink-subtle)]">Returns line now</dt>
+              <dd class="font-semibold text-[color:var(--color-ink)] break-words">{{ details.returns_summary || 'not set' }}</dd>
+            </div>
+          </dl>
+          <p v-if="details.pending" class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-[12.5px] text-amber-900">
+            Waiting for review since {{ details.pending.submitted_label }}: {{ detailsLine(details.pending.changes) }}.
+            Sending again replaces this request.
+          </p>
+          <p v-else-if="details.last?.status === 'rejected'" class="px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-[12.5px] text-red-900">
+            Your request ({{ detailsLine(details.last.changes) }}) was not approved<template v-if="details.last.review_note">: "{{ details.last.review_note }}"</template>.
+          </p>
+          <form @submit.prevent="submitDetails" class="space-y-3">
+            <div>
+              <label for="biz-legal-name" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Legal company name</label>
+              <input id="biz-legal-name" v-model="detailsForm.legal_name" type="text" maxlength="160" placeholder="For example: Acme Labs LLC" :class="inputClass(detailsForm.errors.legal_name)" />
+              <p v-if="detailsForm.errors.legal_name" class="mt-1 text-[12px] text-red-600">{{ detailsForm.errors.legal_name }}</p>
+            </div>
+            <div>
+              <label for="biz-returns" class="block text-[12px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Your returns policy in one line</label>
+              <input id="biz-returns" v-model="detailsForm.returns_summary" type="text" maxlength="120" placeholder="For example: Unopened items can be returned within 30 days" :class="inputClass(detailsForm.errors.returns_summary)" />
+              <p class="mt-1 text-[11.5px] text-[color:var(--color-ink-subtle)]">{{ (detailsForm.returns_summary || '').length }} of 120 characters</p>
+              <p v-if="detailsForm.errors.returns_summary" class="mt-1 text-[12px] text-red-600">{{ detailsForm.errors.returns_summary }}</p>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" :disabled="detailsForm.processing" class="bg-[color:var(--color-ink)] text-white rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40">
+                {{ detailsForm.processing ? 'Sending…' : 'Send for review' }}
+              </button>
+            </div>
+          </form>
+        </section>
       </template>
     </div>
   </Layout>
@@ -228,7 +288,11 @@ const props = defineProps({
   coas: { type: Array, default: () => [] },
   // { city, region, country, pending, last }
   location: { type: Object, default: () => ({}) },
+  // { legal_name, returns_summary, pending: { changes, submitted_label }, last }, or null before the update
+  details: { type: Object, default: null },
   maxPending: { type: Number, default: 10 },
+  // [{ id, label }]: the vendor's listings, once COAs can name one.
+  coaProducts: { type: Array, default: () => [] },
   // Largest COA upload in KB, first-page picture included (CoaUpload::MAX_KB).
   coaMaxKb: { type: Number, default: 4608 },
 })
@@ -293,7 +357,20 @@ function removeSale(s) {
 // --- COAs ----------------------------------------------------------------
 const coaFileInput = ref(null)
 const coaThumbInput = ref(null)
-const coaForm = useForm({ file: null, thumbnail: null, compound: '', lab: '', purity: '', tested_on: '' })
+const coaForm = useForm({ file: null, thumbnail: null, compound: '', lab: '', purity: '', tested_on: '', product_id: '', batch: '' })
+
+const productLabels = computed(() => Object.fromEntries(props.coaProducts.map((p) => [String(p.id), p.label])))
+
+function productLabel(id) {
+  return productLabels.value[String(id)] || ''
+}
+
+// Picking a listing fills "Product and size" when it is still empty.
+function onCoaProduct() {
+  if (coaForm.product_id && !coaForm.compound.trim()) {
+    coaForm.compound = productLabel(coaForm.product_id).slice(0, 120)
+  }
+}
 const coaIsPdf = computed(() => {
   const f = coaForm.file
   return !!f && (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''))
@@ -346,5 +423,30 @@ const locationForm = useForm({
 
 function submitLocation() {
   locationForm.post('/vendor/coupon-page/location', { preserveScroll: true })
+}
+
+// --- Business details ----------------------------------------------------
+const DETAIL_LABELS = { legal_name: 'legal company name', returns_summary: 'returns line' }
+
+// A waiting request lists only the fields it changes; null means "clear it".
+function detailValue(field) {
+  const pending = props.details?.pending?.changes || {}
+  const value = field in pending ? pending[field] : props.details?.[field]
+  return value ?? ''
+}
+
+function detailsLine(changes) {
+  return Object.entries(changes || {})
+    .map(([field, value]) => `${DETAIL_LABELS[field] || field} ${value ? `"${value}"` : 'removed'}`)
+    .join(', ')
+}
+
+const detailsForm = useForm({
+  legal_name: detailValue('legal_name'),
+  returns_summary: detailValue('returns_summary'),
+})
+
+function submitDetails() {
+  detailsForm.post('/vendor/coupon-page/details', { preserveScroll: true })
 }
 </script>
