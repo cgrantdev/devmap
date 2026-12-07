@@ -37,7 +37,7 @@ class EducationalFreshnessNovember16Test extends TestCase
         'peptide-legality-fda-ruo-compounding' => [8818, '39 Min Read'],
         'bpc-157-vs-tb-500-evidence' => [4348, '19 Min Read'],
         'retatrutide-side-effects-trial-data' => [4717, '21 Min Read'],
-        'retatrutide-vs-semaglutide' => [4181, '19 Min Read'],
+        'retatrutide-vs-semaglutide' => [4990, '22 Min Read'],
         'eloralintide-tirzepatide-vs-retatrutide' => [1458, '7 Min Read'],
         'hhs-503a-peptide-enforcement-discretion-2026' => [910, '4 Min Read'],
         'bpc-157-vs-ghk-cu' => [2136, '10 Min Read'],

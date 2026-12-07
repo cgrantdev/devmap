@@ -1758,7 +1758,7 @@ class EducationalContentTest extends TestCase
         $this->assertIsArray($entry);
         $this->assertSame('retatrutide-vs-semaglutide.md', $entry['file']);
         $this->assertSame('retatrutide-vs-semaglutide.png', $entry['image_file']);
-        $this->assertSame('19 Min Read', $entry['read_time']);
+        $this->assertSame('22 Min Read', $entry['read_time']);
         $this->assertCount(8, $entry['faq']['mainEntity'] ?? []);
         $this->assertSame('https://peptidemap.com/blog/retatrutide-vs-semaglutide#faq', $entry['faq']['@id'] ?? null);
 
@@ -1780,7 +1780,7 @@ class EducationalContentTest extends TestCase
         $this->assertSame('https://peptidemap.com'.$cover, $blog->seo_og_image);
         $this->assertSame('2026-10-19', $blog->published_at->toDateString());
         $this->assertSame('Research', $blog->blog_type);
-        $this->assertSame('19 Min Read', $blog->read_time);
+        $this->assertSame('22 Min Read', $blog->read_time);
         $this->assertSame('Peptidemap', $blog->author_name);
         $this->assertFalse((bool) $blog->is_featured);
         $this->assertSame('published', $blog->status);
@@ -1799,7 +1799,7 @@ class EducationalContentTest extends TestCase
 
         $markdown = (string) file_get_contents(resource_path('content/educational/'.$slug.'.md'));
         $words = $this->renderedWordCount($markdown);
-        $this->assertSame(4183, $words);
+        $this->assertSame(4990, $words);
         $this->assertSame(((int) ceil($words / 230)).' Min Read', $blog->read_time);
         $this->assertStringNotContainsString('<!--', $markdown);
         $this->assertStringNotContainsString('/workspace', $markdown);
@@ -1845,7 +1845,7 @@ class EducationalContentTest extends TestCase
             );
         }
         $this->assertSame(
-            'Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the highest retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Retatrutide is not approved.',
+            'Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the higher retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Lilly\'s released figures, with their limits, are in the evidence note on this page. Retatrutide is not approved.',
             $faq['mainEntity'][0]['acceptedAnswer']['text'] ?? null
         );
         $this->assertSame(
@@ -1873,7 +1873,7 @@ class EducationalContentTest extends TestCase
         $page->assertSee($cover, false);
         $page->assertSee('Has retatrutide been compared head to head with semaglutide?', false);
         $page->assertSee('Is research-labelled retatrutide or semaglutide the same as the trial drugs?', false);
-        $page->assertSee('19 Min Read', false);
+        $page->assertSee('22 Min Read', false);
         $page->assertDontSee('/workspace', false);
         $page->assertDontSee('CMS paste', false);
         $page->assertDontSee('CHANGES', false);
@@ -1884,7 +1884,7 @@ class EducationalContentTest extends TestCase
             ->where('blog.slug', $slug)
             ->where('blog.title', $h1)
             ->where('blog.image', $cover)
-            ->where('blog.readTime', '19 Min Read')
+            ->where('blog.readTime', '22 Min Read')
             ->where('blog.content', function ($html) {
                 return is_string($html)
                     && ! str_contains($html, '<!--')
