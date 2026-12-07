@@ -1,0 +1,78 @@
+name: Tests
+
+# The PHPUnit suite, on every push to main and on pull requests. No dev
+# machine has PHP, so this is the only place the tests run. Forge deploys
+# main on push whether or not this passes: a red run means fix forward.
+#
+# The repo is public, so these logs are public. CI has no secrets and the
+# tests use fake keys (ck_test, cs_test); keep it that way.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # Every main commit keeps its own result; a newer push to a pull
+  # request replaces the older run.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The server's PHP version is not recorded in the repo. Test both
+        # likely ones; drop the other once it is confirmed in Forge.
+        php: ['8.3', '8.4']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, dom, xml, curl, fileinfo, gd, bcmath, pcntl, zip, pdo_sqlite, sqlite3
+          coverage: none
+
+      # PHP's own parser on every PHP file, not only the ones tests load.
+      # A closing tag inside a comment took product pages down on 11 Nov 2026.
+      - name: Check PHP syntax
+        run: |
+          git ls-files -z -- '*.php' ':!:*.blade.php' \
+            | xargs -0 -P4 -I{} sh -c 'php -d display_errors=stderr -l "$1" > /dev/null || exit 1' _ {}
+
+      - name: Find the Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Pages render through @vite, which needs public/build/manifest.json.
+      - name: Build front-end assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run tests
+        run: vendor/bin/phpunit
