@@ -14,7 +14,7 @@ Those primary statements set the literacy frame: a vendor product name is not sp
 
 ## Buyer-submitted tests are not a market audit
 
-Independent labs and aggregators publish many buyer- or seller-submitted certificates for products labeled retatrutide. Peer explainers such as [Grey Peptides’ retatrutide testing failures article](https://greypeptides.com/articles/retatrutide-testing-failures/) (updated 3 October 2026) emphasize a selection problem: **who chose the sample** and **who chose to publish** shapes the visible record. A seller can submit a favored batch; a buyer who suspects a problem is more likely to test; laboratories verify the specimen received, not a representative audit of every listing.
+Independent labs and aggregators publish many buyer- or seller-submitted certificates for products labeled retatrutide. **Who chose the sample** and **who chose to publish** shapes the visible record. A seller can submit a favored batch; a buyer who suspects a problem is more likely to test; laboratories verify the specimen received, not a representative audit of every listing.
 
 This post therefore **does not** reprint aggregator pass/fail tallies, average purity leaderboards, or Condor-style vendor scoreboards. Those figures are easy to misread as “the market’s failure rate.” They are not. They are a record of submitted specimens under whoever’s sampling rules applied.
 
@@ -44,6 +44,40 @@ Unless the report separately includes them, that paperwork usually does **not** 
 - That a 99% figure equals clinical safety.
 
 **A 99% COA does not make a vial safe.** It does not convert an unapproved labeled product into Lilly trial material. Shared COAs across many “Reta” storefronts raise the same shared-lot skepticism described in the [COA verification guide](/blog/how-to-verify-a-peptide-vendor-certificate-of-analysis): one PDF is not a purchase-specific guarantee.
+
+## Content uniformity and USP <905> Uniformity of Dosage Units
+
+A typical research-peptide certificate of analysis answers a narrow question about **one submitted sample**. It does not, by itself, describe how much the labeled amount varies from vial to vial in the same lot, or from lot to lot. That second question is what pharmacopeial chapters mean by uniformity of dosage units.
+
+USP General Chapter <905> Uniformity of Dosage Units is the United States Pharmacopeia’s harmonized test chapter. A 30 September 2022 USP notice says the current harmonized text became official on 1 August 2023 (USP 2023, Issue 2). The official USP–NF subscription chapter was not independently retrieved for this note. It uses USP’s publicly posted harmonization text and USP’s public chapter FAQ, with ICH Q4B Annex 6 / FDA guidance as a secondary interchangeability source. The chapter applies to official dosage units. A research-use label does not make a listing an official USP article, and this note is not a claim that any listed product was tested to <905>, passed it, or failed it.
+
+The public chapter text defines the term as “the degree of uniformity in the amount of the drug substance among dosage units.” Its opening purpose sentence is: “To ensure the consistency of dosage units, each unit in a batch should have a drug substance content within a narrow range around the label claim.”
+
+### Two methods: Content Uniformity and Weight Variation
+
+The chapter says uniformity of dosage units can be demonstrated by either of two methods, Content Uniformity or Weight Variation. “The Content Uniformity method may be applied in all cases.” Content Uniformity is an assay of the individual content of drug substance in a number of dosage units.
+
+Weight Variation is allowed only for dosage forms the chapter lists. Those cases include certain solutions in unit-dose containers, certain solids in single-unit containers that contain no added substances, certain solids that “have been prepared from true solutions and freeze dried in the final containers and are labeled to indicate this method of preparation,” and certain solid oral dosage forms that meet a dose-and-ratio threshold set in the chapter. Other dosage forms, and any case that does not meet the chapter’s stated conditions, use Content Uniformity. A fill weight or a single mass on a certificate is not, by itself, the chapter’s Weight Variation test: that test still uses a representative assay of the batch, individual unit weights, and the same acceptance-value calculation.
+
+### How the test is staged, and what “acceptance value” means
+
+The chapter’s Content Uniformity procedure starts by selecting “not fewer than 30 units.” Ten units are assayed individually first, and an acceptance value (AV) is calculated.
+
+USP’s public chapter FAQ states the acceptance rule: “The limit for the Acceptance Value is 15.0% at both levels of the test.” The FAQ also says “the AV criterion is always AV ≤ L1 which is 15.0% unless otherwise specified.” The public harmonization text gives the same limits: “Unless otherwise specified, L1 is 15.0 and L2 is 25.0.”
+
+In the chapter’s terms, the requirements are met if the acceptance value of the first 10 dosage units is less than or equal to L1%. If that acceptance value is greater than L1%, the next 20 units are tested, for 30 units in total, and the acceptance value is calculated again. The requirements are then met if the final acceptance value of the 30 dosage units is less than or equal to L1%, and no individual content of any dosage unit is less than [1 − (0.01)(L2)]M nor more than [1 + (0.01)(L2)]M. The FAQ is explicit that L2 “is only used to determine the acceptable range of individual values observed when 30 units have been analyzed,” not as a looser AV limit. With the default L2 of 25.0, that individual range is 0.75M to 1.25M, the same bound USP’s FAQ example writes as “No Individual unit less than (0.75*M)% or greater than (1.25*M)%.”
+
+The acceptance value is calculated from the mean of the individual results (as a percentage of label claim), the sample standard deviation, an acceptability constant k, and a reference value M. In the chapter’s Table 2, k is 2.4 when 10 units have been tested and 2.0 when 30 units have been tested. M is not always the sample mean: depending on the mean and the manufacturing target T, it may be the mean, 98.5%, 101.5%, or T. This note does not recalculate examples or invent other numeric limits.
+
+### What a single-vial COA potency result does not show
+
+USP’s FAQ treats Assay and <905> as separate tests. “The Assay is a separate test from <905>. It uses the analysis of a composite from multiple units. <905> evaluates uniformity of dose with the limit on the Acceptance Value and an acceptable range of individual values if testing proceeds to 30 units.” The same FAQ says that in neither test is there a requirement that individual results conform to the Assay limits, “typically 90% to 110% of label claim.”
+
+A single potency or purity figure on a certificate, including a result from one vial, one aliquot, or a pooled sample, can answer the question that report was written to answer: what was measured in the specimen that was submitted. It does not show that other vials in the same labeled lot have a similar content, that a later lot matches the tested specimen, that 10 or 30 units were tested and that an acceptance value was calculated as <905> specifies, or that Weight Variation, as the chapter defines it, was performed.
+
+Those limits sit beside the ones already listed above: a typical identity or purity COA also does not, unless the report separately includes them, establish sterility, endotoxin, or a contaminant clearance, and a high purity percentage is not clinical safety. For lot match, lab-site verification, and shared-lot paperwork, see [How to verify a peptide vendor Certificate of Analysis](/blog/how-to-verify-a-peptide-vendor-certificate-of-analysis).
+
+Primary public sources for this section: USP’s [chapter FAQ for <905> Uniformity of Dosage Units](https://www.usp.org/frequently-asked-questions/uniformity-dosage-units); USP’s publicly posted [Stage 4 harmonization text](https://www.usp.org/sites/default/files/usp/document/harmonization/excipients/m99694.pdf), official 1 August 2023; USP’s [30 September 2022 notice](https://www.usp.org/harmonization-standards/pdg/excipients/uniformity-of-dosage-units) of that official date; and, for interchangeability among the USP, European, and Japanese chapters, [ICH Q4B Annex 6](https://database.ich.org/sites/default/files/Q4B%20Annex%206%20Guideline.pdf) as issued in FDA guidance.
 
 ## Victoria Chief Health Officer alert (quote carefully)
 
@@ -80,7 +114,7 @@ No. Purity/identity of one sample is not sterility, not a contaminant clearance,
 
 ### Does Victoria prove retatrutide is hepatotoxic?
 
-No. The CHO alert associates six acute liver injury cases with **unapproved products labelled** Retatrutide / Reta / R-10 / R-20, notes possible contaminants, and states investigations are ongoing. That is not a completed proof that the trial molecule causes the injuries.
+No. The CHO alert associates six acute liver injury cases with unapproved products labelled Retatrutide / Reta / R-10 / R-20, notes possible contaminants, and states investigations are ongoing. That is not a completed proof that the trial molecule causes the injuries.
 
 ### Are buyer-submitted test dashboards a market quality score?
 
@@ -90,10 +124,14 @@ No. Sampling and publication are chosen by people with incentives. Useful as sca
 
 No. Lilly states no retatrutide medicine is approved anywhere; research-use labels are outside that accountability chain.
 
+### Does a single-vial COA potency result show content uniformity under USP <905>?
+
+No. A typical research-peptide COA reports an identity or potency result for one submitted sample. USP <905> Uniformity of Dosage Units is a different test: it evaluates individual contents across a set of dosage units and an acceptance value. One vial result does not show uniformity across other vials in the same lot, or across lots.
+
 ### Where should I read general COA verification steps?
 
-[How to verify a peptide vendor Certificate of Analysis](https://peptidemap.com/blog/how-to-verify-a-peptide-vendor-certificate-of-analysis) — including shared-lot skepticism and verify-on-lab-site habits.
+How to verify a peptide vendor Certificate of Analysis — including shared-lot skepticism and verify-on-lab-site habits.
 
 ## Bottom line
 
-Treat research-use “retatrutide” paperwork as **sample literacy**, not as approval, not as a market census, and not as proof that a labeled vial matches Lilly’s investigational medicine. Read Victoria’s alert as association + open investigation + possible contaminants—not as a closed case against the trial molecule. Keep COA habits boring and strict: lot match, method scope, lab-side verification when available, and honest limits on what purity percentages can claim.
+Treat research-use “retatrutide” paperwork as **sample literacy**, not as approval, not as a market census, and not as proof that a labeled vial matches Lilly’s investigational medicine. Read Victoria’s alert as association + open investigation + possible contaminants—not as a closed case against the trial molecule. A single-vial potency figure is not a USP <905> content-uniformity result. Keep COA habits boring and strict: lot match, method scope, lab-side verification when available, and honest limits on what purity percentages can claim.

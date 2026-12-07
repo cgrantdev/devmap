@@ -780,7 +780,8 @@ class EducationalContentPublisher
                 'og_title' => 'Retatrutide Testing and COA Limits: Research-Use Labels, Buyer Tests, and Victoria’s Alert',
                 'og_description' => 'What buyer-submitted retatrutide tests and COAs show—and miss. Victoria’s CHO alert quoted carefully. Research-use labels are not Lilly trial material.',
                 'blog_type' => 'Research',
-                'read_time' => '7 Min Read',
+                // ceil(rendered words / 230); 2300 words on 7 Dec 2026 is 10 Min Read.
+                'read_time' => '10 Min Read',
                 'published_at' => '2026-10-07',
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -797,6 +798,7 @@ class EducationalContentPublisher
                     ['Does Victoria prove retatrutide is hepatotoxic?', 'No. The CHO alert associates six acute liver injury cases with unapproved products labelled Retatrutide / Reta / R-10 / R-20, notes possible contaminants, and states investigations are ongoing. That is not a completed proof that the trial molecule causes the injuries.'],
                     ['Are buyer-submitted test dashboards a market quality score?', 'No. Sampling and publication are chosen by people with incentives. Useful as scattered data points; not as an audit.'],
                     ['Is a research-use vial the same as Lilly trial material?', 'No. Lilly states no retatrutide medicine is approved anywhere; research-use labels are outside that accountability chain.'],
+                    ['Does a single-vial COA potency result show content uniformity under USP <905>?', 'No. A typical research-peptide COA reports an identity or potency result for one submitted sample. USP <905> Uniformity of Dosage Units is a different test: it evaluates individual contents across a set of dosage units and an acceptance value. One vial result does not show uniformity across other vials in the same lot, or across lots.'],
                     ['Where should I read general COA verification steps?', 'How to verify a peptide vendor Certificate of Analysis — including shared-lot skepticism and verify-on-lab-site habits.'],
                 ]),
             ],
