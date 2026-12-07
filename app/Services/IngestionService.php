@@ -26,6 +26,19 @@ class IngestionService
     private ?Collection $aliases = null;
 
     /**
+     * Format words in a listing's name and the product type each gives
+     * (productTypeFor). The first match wins, so a "Capsule Cream" is a
+     * cream. "Lyophilized powder" describes an ordinary vial.
+     */
+    private const FORMAT_TYPES = [
+        'Topical' => '~\b(?:creams?|serums?|lotions?|balms?|shampoos?|topical)\b~iu',
+        'Nasal Spray' => '~\b(?:nasal|sprays?|sprayers?|mists?)\b|\batomi[sz]~iu',
+        'Capsule' => '~\b(?:capsules?|caps|tablets?|tabs|softgels?)\b|\d\s*(?:count|ct)\b~iu',
+        'Pens' => '~\bpens?\b~iu',
+        'Other' => '~\braw\b|(?<!lyophilized )(?<!lyophilised )\bpowder\b|strips?\b~iu',
+    ];
+
+    /**
      * Upsert a single normalized product into the staging table.
      *
      * $data keys (all optional unless noted):
@@ -318,7 +331,7 @@ class IngestionService
                     'description' => $staged->description,
                     'brand_id' => $brandId,
                     'product_category_id' => $categoryId,
-                    'product_type' => $this->isPackOfVials($staged) ? 'Kit' : null,
+                    'product_type' => $this->productTypeFor($staged, $categoryId),
                     'size_mg' => $this->sizeFrom($staged->dosage),
                     'price' => $staged->price,
                     'discount_price' => $staged->discount_price,
@@ -399,6 +412,39 @@ class IngestionService
             && is_array($raw)
             && is_numeric($raw['vials'] ?? null)
             && (int) $raw['vials'] > 1;
+    }
+
+    /**
+     * The product type a new listing gets. Compare-page price figures and
+     * the vendor-page price table count only listings typed Peptide
+     * (ComparePriceStats rule 2, PriceRanks), and imported listings used
+     * to arrive untyped until someone set the type in admin (Products,
+     * Missing type). Peptix USA's feed and NextSelf Labs' store left ten
+     * listings out that way (Dec 2026).
+     *
+     * A pack of vials read by the JSON-LD importer is a Kit. Otherwise a
+     * format word in the name decides, as in the vendor syncs
+     * (SyncPurgoLabs::inferType()): a cream or serum is Topical, a spray
+     * or mist Nasal Spray, capsules, tablets or "60 count" Capsule, a pen
+     * Pens, raw powder or strips Other. Any other listing whose compound
+     * is known is a Peptide, the type people gave nearly every vial, pack
+     * and blend by hand. A listing with no compound stays untyped for
+     * someone to file in admin. Existing listings keep their type.
+     */
+    private function productTypeFor(ScrapedProduct $staged, ?int $categoryId): ?string
+    {
+        if ($this->isPackOfVials($staged)) {
+            return 'Kit';
+        }
+
+        $name = (string) $staged->name;
+        foreach (self::FORMAT_TYPES as $type => $pattern) {
+            if (preg_match($pattern, $name) === 1) {
+                return $type;
+            }
+        }
+
+        return $categoryId !== null ? 'Peptide' : null;
     }
 
     /**
