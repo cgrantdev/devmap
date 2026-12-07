@@ -231,7 +231,7 @@ class SeoHygieneTest extends TestCase
         $vsDescription = $this->headContent($vs, '/<meta name="description" content="(.*?)"/s');
         $vsOgDescription = $this->headContent($vs, '/property="og:description" content="(.*?)"/s');
         $this->assertLessThanOrEqual(60, mb_strlen($vsTitle), $vsTitle);
-        $this->assertSame(VsPageSeo::renderedTitle('BPC-157', 'TB-500'), $vsTitle);
+        $this->assertSame(VsPageSeo::title('BPC-157', 'TB-500'), $vsTitle);
         $this->assertSame(VsPageSeo::description('BPC-157', 'TB-500'), $vsDescription);
         $this->assertSame($vsDescription, $vsOgDescription);
         $this->assertStringNotContainsString('Cheapest', $vsTitle);

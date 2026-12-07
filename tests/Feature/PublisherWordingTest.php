@@ -301,7 +301,7 @@ class PublisherWordingTest extends TestCase
                 'Peptidemap code',
             ],
             'app/Http/Controllers/Frontend/LandingPageController.php' => [
-                'Listed vendors grouped by the third-party lab named on their storefront (Janoshik, Certara, KryoLabs). Peptidemap does not test products.',
+                'Listed vendors grouped by the third-party lab named on their storefront (Janoshik Analytical, BioTech Analytical). Peptidemap does not test products.',
             ],
             'resources/js/Pages/Frontend/Welcome.vue' => [
                 'Compare live prices',
