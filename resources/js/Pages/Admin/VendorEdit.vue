@@ -600,8 +600,11 @@
             <FormField label="API Key" hint="Publishable key, consumer key, or access token. Stored encrypted.">
               <input v-model="editForm.api_key" type="password" autocomplete="off" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15 ui-mono" placeholder="Enter API key..." />
             </FormField>
+            <FormField v-if="editForm.api_platform === 'woocommerce'" label="API Secret" hint="The consumer secret that comes with the key. Stored encrypted.">
+              <input v-model="editForm.api_secret" type="password" autocomplete="off" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15 ui-mono" placeholder="Enter API secret..." />
+            </FormField>
             <p class="text-[12px] text-[color:var(--color-ink-subtle)] mt-2">
-              <span v-if="editForm.api_platform === 'woocommerce'">WooCommerce REST API consumer key + secret (format: ck_xxx / cs_xxx). Enter the consumer key here.</span>
+              <span v-if="editForm.api_platform === 'woocommerce'">WooCommerce REST API key + secret (format: ck_xxx / cs_xxx). Saved values are never shown; a blank box keeps what is saved. Saving a new key or secret runs the import within a minute.</span>
               <span v-else-if="editForm.api_platform === 'medusa'">Medusa publishable API key (format: pk_xxx).</span>
               <span v-else-if="editForm.api_platform === 'shopify'">Shopify Admin API access token.</span>
               <span v-else>API key or access token for the vendor's API.</span>
@@ -1205,6 +1208,7 @@ const editForm = useForm({
   affiliate_tag: props.vendor?.affiliate_tag || '',
   api_platform: props.vendor?.settings?.api_platform || null,
   api_key: '', // never pre-filled for security — blank means "don't change"
+  api_secret: '', // WooCommerce consumer secret; write-only like api_key
   _token: usePage().props.csrf_token
 })
 
