@@ -73,6 +73,22 @@ class VendorProfileChange extends Model
     }
 
     /**
+     * The requested values, from the "changes" column. Read it through
+     * getAttribute(): inside this class $this->changes is Eloquent's own
+     * protected property (what the last save changed), which is empty on a
+     * row loaded from the database. Approvals copied nothing because of
+     * that from Dec 4 to Dec 8, 2026 (fixed on main in PR #113).
+     *
+     * @return array<string, mixed>
+     */
+    public function requestedValues(): array
+    {
+        $changes = $this->getAttribute('changes');
+
+        return is_array($changes) ? $changes : [];
+    }
+
+    /**
      * The values this request asks for among $fields, keyed by field.
      * A field it does not ask about is left out; null means "clear it".
      *
@@ -81,7 +97,7 @@ class VendorProfileChange extends Model
      */
     public function requested(array $fields): array
     {
-        $changes = is_array($this->changes) ? $this->changes : [];
+        $changes = $this->requestedValues();
         $out = [];
         foreach ($fields as $field) {
             if (array_key_exists($field, $changes)) {
