@@ -36,13 +36,47 @@ The same paper reports that, compared with the natural hormones, retatrutide is 
 
 ### TRANSCEND-T2D-2: topline results (company-reported, 28 Oct 2026)
 
-On 28 Oct 2026, Eli Lilly announced topline results from TRANSCEND-T2D-2, the first Phase 3 trial comparing retatrutide with another incretin medicine [21][22] [company-reported]. The trial was randomised and open-label. It compared two once-weekly retatrutide dose arms (the middle and highest of the three retatrutide dose levels used in the TRIUMPH trials) with once-weekly injectable semaglutide (Ozempic) in 1,298 adults with type 2 diabetes not controlled on metformin, with or without an SGLT2 inhibitor [21]. Its registry record is NCT06260722 [7]. Lilly says it chose the semaglutide arm because it was "the highest approved dose" [21] [company-reported].
+On 28 Oct 2026, Eli Lilly announced topline results from TRANSCEND-T2D-2, the first Phase 3 trial comparing retatrutide with another incretin medicine [21][22] [company-reported]. The trial was randomised and open-label. It compared two once-weekly retatrutide dose arms (a lower and a higher dose arm) with once-weekly injectable semaglutide (Ozempic) in 1,298 adults with type 2 diabetes not controlled on metformin, with or without an SGLT2 inhibitor [21]. Its registry record is NCT06260722 [7]. Lilly says it chose the semaglutide comparator arm because it was "the highest approved dose" [21] [company-reported].
 
-The primary objective was noninferiority on A1C change at 80 weeks for the highest dose arm versus semaglutide. Body-weight change was a key secondary endpoint [21]. Lilly reported that retatrutide "met the primary and all key secondary endpoints" [21] [company-reported]. All figures Lilly released use the efficacy estimand, which estimates results had all participants stayed on treatment without added glucose-lowering medicine [21]. This page does not reproduce per-arm figures.
+The primary objective was noninferiority on A1C change at 80 weeks for the higher retatrutide dose arm versus semaglutide. Body-weight change was a key secondary endpoint [21]. Lilly reported that retatrutide "met the primary and all key secondary endpoints" [21] [company-reported]. All figures Lilly released use the efficacy estimand, which estimates results had all participants stayed on treatment without added glucose-lowering medicine [21]. The by-arm figures Lilly released are in the evidence note below.
 
-Lilly said gastrointestinal events were the most common adverse events and that dysesthesia was also reported [21] [company-reported].
+Lilly said gastrointestinal events were the most common adverse events and that dysesthesia was also reported [21] [company-reported]. The by-arm percentages are in the evidence note below.
 
 This is a topline company announcement. It has not been peer-reviewed, and full results are not yet published. Lilly says detailed results will be presented at a medical meeting and published in a journal [21]. Retatrutide is investigational and is not approved anywhere [21].
+
+### Evidence note: TRANSCEND-T2D-2 figures by dose arm (company-reported, topline, 28 Oct 2026)
+
+These figures are copied from Lilly's 28 Oct 2026 press release and its medical-information page [21][25] [company-reported]. They are topline and have not been peer-reviewed. Lilly released only the efficacy estimand, so every figure below is an estimate of the effect had participants stayed on treatment without added glucose-lowering medicine for 80 weeks. The trial has two retatrutide arms, shown here as the lower and higher retatrutide dose arm, and a semaglutide comparator arm (the highest approved Ozempic dose, per Lilly). The arms sit side by side because Lilly reports them that way. Reading them side by side does not rank the drugs, and the figures describe adults with type 2 diabetes on metformin in an open-label trial.
+
+| Efficacy estimand at week 80 [company-reported] | Lower retatrutide dose arm | Higher retatrutide dose arm | Semaglutide comparator arm |
+| --- | --- | --- | --- |
+| A1C change (average baseline 8.3%) | −2.2% | −2.2% | −1.8% |
+| Body-weight change (average baseline 102.4 kg, BMI 36.8) | −19.5% | −20.9% | −9.4% |
+| Body-weight change in kilograms | −20.1 kg | −21.5 kg | −9.5 kg |
+| Body-weight change in pounds | −44.3 lb | −47.4 lb | −20.9 lb |
+
+Lilly describes each as an average. Points Lilly attaches to these figures [21][25] [company-reported]:
+
+- **Primary and key secondary endpoints.** A1C change in the higher retatrutide dose arm was the primary endpoint. Body-weight change was a key secondary endpoint. Lilly says the primary and all key secondary endpoints were met.
+- **Statistics.** Lilly reports p<0.001 against the semaglutide comparator arm for body-weight change in both retatrutide arms, and for A1C change in the higher retatrutide dose arm, with family-wise type 1 error controlled. The A1C difference for the lower retatrutide dose arm, and the systolic blood pressure comparison for that arm, are only nominal results and were not error-controlled. Lilly says A1C noninferiority for the lower arm was a key secondary endpoint and was met under error control.
+- **Cardiovascular risk factors.** Lilly says non-HDL cholesterol, triglycerides and systolic blood pressure improved by more in the retatrutide arms than in the comparator arm, and released no figures for them.
+
+| Adverse events as listed by Lilly, % of participants [company-reported] | Lower retatrutide dose arm | Higher retatrutide dose arm | Semaglutide comparator arm |
+| --- | --- | --- | --- |
+| Diarrhoea | 28.3% | 32.7% | 26.4% |
+| Nausea | 21.2% | 23.8% | 21.3% |
+| Constipation | 14.2% | 13.1% | 19.8% |
+| Vomiting | 10.2% | 15.0% | 13.2% |
+| Dyspepsia | 10.4% | 8.5% | 11.6% |
+| Dysesthesia | 4.8% | 6.5% | 2.7% |
+| Urinary tract infection | 5.8% | 4.2% | 5.8% |
+| Stopped treatment because of an adverse event | 4.8% | 7.9% | 2.7% |
+
+Lilly does not give participant counts or denominators for each arm in the topline disclosure [25]. The table lists the events Lilly chose to name, so it is not a full safety profile. Lilly says most of these events were mild to moderate and typically resolved during treatment [21] [company-reported].
+
+What the registry shows [7]. The ClinicalTrials.gov record (last updated 28 September 2026) lists a randomised, parallel, open-label design with two retatrutide arms labelled only "Dose Level 1" and "Dose Level 2" and one semaglutide arm. Its one primary outcome is A1C change from baseline at week 80. Primary completion is recorded as 27 August 2026 (actual) and study completion as estimated for February 2027. No results are posted. The record's enrolment figure is an estimate of 1,250, while Lilly's release reports 1,298 randomised adults. Lilly says participants were randomised 2:2:1, that retatrutide was started low and increased every four weeks to the target dose, and that about 650 participants continue retatrutide in a 24-week extension [21] [company-reported].
+
+Limits of this note: open-label design; efficacy estimand only, with no confidence intervals or treatment-regimen estimand released; a sponsor announcement, not a paper; and topline figures can change when full results are presented. These rows are not pooled with the TRIUMPH or STEP tables.
 
 ### Other registered trials with a semaglutide arm
 
@@ -109,7 +143,7 @@ Points the sources add:
 
 ### Why these tables are not a ranking
 
-TRIUMPH-1 and STEP 1 both enrolled adults without diabetes, and TRIUMPH-2 and STEP 2 both enrolled adults with type 2 diabetes. They are still different trials. They ran for 80 vs 68 weeks, enrolled different people years apart, used different escalation schemes and lifestyle programs, and named and handled their estimands differently. Retatrutide also has no completed outcomes trial comparable to SELECT. Placing the numbers side by side does not rank the two drugs. One head-to-head Phase 3 trial, TRANSCEND-T2D-2 in type 2 diabetes, has company-reported topline results as of 28 Oct 2026 that are not yet peer-reviewed or published, and those results apply only to the population that trial studied.
+TRIUMPH-1 and STEP 1 both enrolled adults without diabetes, and TRIUMPH-2 and STEP 2 both enrolled adults with type 2 diabetes. They are still different trials. They ran for 80 vs 68 weeks, enrolled different people years apart, used different escalation schemes and lifestyle programs, and named and handled their estimands differently. Retatrutide also has no completed outcomes trial comparable to SELECT. Placing the numbers side by side does not rank the two drugs. One head-to-head Phase 3 trial, TRANSCEND-T2D-2 in type 2 diabetes, has company-reported topline results as of 28 Oct 2026 that are not yet peer-reviewed or published, and those results apply only to the population that trial studied. Its by-arm figures are kept in their own evidence note above and are not pooled with the TRIUMPH or STEP rows.
 
 ## Side-effect data as reported
 
@@ -155,8 +189,9 @@ The current Wegovy label carries a boxed warning on the risk of thyroid C-cell t
 
 **Retatrutide: investigational, not approved by the FDA or the EMA.**
 
-- A search of FDA drug-approval records (openFDA Drugs@FDA data, 19 October 2026) found no retatrutide product. EMA's published list of medicines (downloaded 19 October 2026) includes no retatrutide entry.
+- A search of FDA drug-approval records (openFDA Drugs@FDA data, 19 October 2026) found no retatrutide product. The same search repeated on 7 December 2026 (data last updated 4 December 2026) again found none. EMA's published list of medicines (downloaded 19 October 2026) includes no retatrutide entry.
 - 23 July 2026: Lilly said it is completing the chemistry, manufacturing and controls package and plans to submit retatrutide for US approval in the first quarter of 2027, as a Biologics License Application (company-reported). That is Lilly's expected timing, not a completed submission, and a submission is not an approval.
+- 28 Oct 2026: Lilly announced topline results from the head-to-head Phase 3 trial TRANSCEND-T2D-2 [21] [company-reported]. Lilly's 23 July 2026 release says it plans a US submission in Q1 2027 for obesity-related indications [company-reported]; its 28 October TRANSCEND-T2D-2 release gives no submission date, and Lilly's 29 October results release [22] does not restate one. The trial readout did not set that date. A plan is not an approval.
 - For general background on FDA status and RUO labelling, see [our legality guide](/guides/peptide-legality-fda-ruo-compounding).
 - Lilly states that retatrutide "cannot be legally sold or marketed for human use."
 
@@ -189,7 +224,7 @@ For another comparison that does have a head-to-head trial, see [Orforglipron vs
 
 ### Has retatrutide been compared head to head with semaglutide?
 
-Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the highest retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Retatrutide is not approved.
+Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the higher retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Lilly's released figures, with their limits, are in the evidence note on this page. Retatrutide is not approved.
 
 ### How do retatrutide and semaglutide work differently?
 
@@ -209,7 +244,7 @@ For both drugs, gastrointestinal events such as nausea, diarrhoea, vomiting and 
 
 ### Is retatrutide FDA-approved?
 
-No. As of 19 October 2026, retatrutide is investigational and not approved by the FDA or the EMA. Lilly says it plans to submit it for US approval in the first quarter of 2027.
+No. As of 7 December 2026, a search of FDA drug-approval records (openFDA Drugs@FDA data, last updated 4 December 2026) found no retatrutide product, and Lilly describes retatrutide as investigational and not approved by any regulator [company-reported]. Lilly's 23 July 2026 release says it plans a US submission in Q1 2027 for obesity-related indications [company-reported]; its 28 October TRANSCEND-T2D-2 release gives no submission date. A plan is not an approval.
 
 ### What is semaglutide approved for?
 
@@ -227,7 +262,7 @@ No. Products sold online as research-use-only retatrutide or semaglutide are not
 4. Wilding JPH, et al. Once-Weekly Semaglutide in Adults with Overweight or Obesity. *N Engl J Med*. 2021;384:989-1002 (STEP 1). PMID 33567185. doi:10.1056/NEJMoa2032183. https://www.nejm.org/doi/full/10.1056/NEJMoa2032183
 5. Davies M, et al. Semaglutide 2·4 mg once a week in adults with overweight or obesity, and type 2 diabetes (STEP 2): a randomised, double-blind, double-dummy, placebo-controlled, phase 3 trial. *Lancet*. 2021;397:971-984. PMID 33667417. doi:10.1016/S0140-6736(21)00213-0. https://pubmed.ncbi.nlm.nih.gov/33667417/
 6. Lincoff AM, et al. Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes. *N Engl J Med*. 2023;389:2221-2232 (SELECT). PMID 37952131. doi:10.1056/NEJMoa2307563. https://pubmed.ncbi.nlm.nih.gov/37952131/
-7. ClinicalTrials.gov. TRANSCEND-T2D-2, NCT06260722 (record last updated 28 September 2026) (record accessed 31 October 2026). https://clinicaltrials.gov/study/NCT06260722
+7. ClinicalTrials.gov. TRANSCEND-T2D-2, NCT06260722 (record last updated 28 September 2026) (record accessed 7 December 2026). https://clinicaltrials.gov/study/NCT06260722
 8. ClinicalTrials.gov. Retatrutide α- and β-cell function study, NCT06982859 (record last updated 6 October 2026). https://clinicaltrials.gov/study/NCT06982859
 9. ClinicalTrials.gov. TRIUMPH-Outcomes, NCT06383390. https://clinicaltrials.gov/study/NCT06383390
 10. Eli Lilly and Company (company-reported). Lilly's triple agonist, retatrutide, delivered powerful weight loss in pivotal Phase 3 obesity trial, 21 May 2026. https://investor.lilly.com/news-releases/news-release-details/lillys-triple-agonist-retatrutide-delivered-powerful-weight-loss
@@ -245,5 +280,6 @@ No. Products sold online as research-use-only retatrutide or semaglutide are not
 22. Eli Lilly and Company (company-reported). Lilly reports third-quarter 2026 financial results, raises full-year guidance and highlights regulatory progress across the portfolio, 29 October 2026. https://investor.lilly.com/news-releases/news-release-details/lilly-reports-third-quarter-2026-financial-results-raises-full
 23. Schnitzer TJ, et al. Retatrutide Once Weekly in Adults with Knee Osteoarthritis Pain and Obesity (TRIUMPH-4 and TRIUMPH-1-OA). *N Engl J Med*, online 8 November 2026. Developer-affiliated (Lilly-funded). https://doi.org/10.1056/NEJMoa2610676
 24. Grunstein RR, et al. Retatrutide Once Weekly for Treatment of Obstructive Sleep Apnea (TRIUMPH-1-OSA and TRIUMPH-2-OSA). *N Engl J Med*, online 20 October 2026. PMID 42904878. Developer-affiliated (Lilly-funded). https://doi.org/10.1056/NEJMoa2611477
+25. Eli Lilly and Company (company-reported). Lilly Medical Information (healthcare professionals): how retatrutide compared with semaglutide in adults with type 2 diabetes in TRANSCEND-T2D-2 (page title shortened), accessed 7 December 2026. [lilly.com](https://www.lilly.com/hcp/medical-information/answers/how-did-retatrutide-compare-with-semaglutide-2-mg-in-adults-with-type-2-diabetes-in-transcend-t2d-2-450074)
 
 *Educational content only. Not medical or legal advice. Regulatory status can change after publication; check the primary sources above.*

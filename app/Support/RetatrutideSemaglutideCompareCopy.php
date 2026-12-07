@@ -7,7 +7,9 @@ namespace App\Support;
  *
  * Price page. No per-arm figures and no milligram dose strings.
  * The 28 Oct 2026 Lilly announcement is marked company-reported and
- * is not peer-reviewed. Peptidemap is a research-use-only comparison
+ * is not peer-reviewed. The Q1 2027 plan is attributed to Lilly's
+ * 23 July 2026 release and scoped to obesity-related indications; the
+ * T2D-2 release gives no submission date. Peptidemap is a research-use-only comparison
  * publisher, not a clinic.
  */
 class RetatrutideSemaglutideCompareCopy
@@ -21,7 +23,7 @@ class RetatrutideSemaglutideCompareCopy
     /**
      * One note, 60-90 words. Bold and links render in CompareCompoundVs.
      */
-    public const NOTE = 'Lilly has reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 head-to-head trial of retatrutide versus once-weekly injectable semaglutide in adults with type 2 diabetes on metformin, announced on 28 Oct 2026 [company-reported]. Full results have not been peer-reviewed or published. Retatrutide is investigational and not approved. Peptidemap is a research-use-only peptide comparison publisher, not a clinic. Sources and limits are in the [retatrutide vs semaglutide article](/blog/retatrutide-vs-semaglutide) and in Lilly\'s [topline press release]('.self::LILLY_URL.').';
+    public const NOTE = 'Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 head-to-head trial of retatrutide versus once-weekly injectable semaglutide in adults with type 2 diabetes on metformin, announced 28 Oct 2026 [company-reported]. Full results have not been peer-reviewed or published. Lilly\'s 23 July 2026 release says it plans a US submission in Q1 2027 for obesity-related indications [company-reported]; its 28 October release gives no date. A plan is not an approval. Retatrutide is investigational and not approved. Peptidemap is a research-use-only peptide comparison publisher, not a clinic. Sources: [article](/blog/retatrutide-vs-semaglutide), [Lilly release]('.self::LILLY_URL.').';
 
     /**
      * @return array{evidence: array<string, mixed>, link: null, faqs: list<array{q: string, a: string}>, references: list<array{title: string, url: string}>}|null

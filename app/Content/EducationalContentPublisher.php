@@ -781,7 +781,8 @@ class EducationalContentPublisher
                 'og_title' => 'Retatrutide Testing and COA Limits: Research-Use Labels, Buyer Tests, and Victoria’s Alert',
                 'og_description' => 'What buyer-submitted retatrutide tests and COAs show—and miss. Victoria’s CHO alert quoted carefully. Research-use labels are not Lilly trial material.',
                 'blog_type' => 'Research',
-                'read_time' => '7 Min Read',
+                // ceil(rendered words / 230); 2300 words on 7 Dec 2026 is 10 Min Read.
+                'read_time' => '10 Min Read',
                 'published_at' => '2026-10-07',
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -798,6 +799,7 @@ class EducationalContentPublisher
                     ['Does Victoria prove retatrutide is hepatotoxic?', 'No. The CHO alert associates six acute liver injury cases with unapproved products labelled Retatrutide / Reta / R-10 / R-20, notes possible contaminants, and states investigations are ongoing. That is not a completed proof that the trial molecule causes the injuries.'],
                     ['Are buyer-submitted test dashboards a market quality score?', 'No. Sampling and publication are chosen by people with incentives. Useful as scattered data points; not as an audit.'],
                     ['Is a research-use vial the same as Lilly trial material?', 'No. Lilly states no retatrutide medicine is approved anywhere; research-use labels are outside that accountability chain.'],
+                    ['Does a single-vial COA potency result show content uniformity under USP <905>?', 'No. A typical research-peptide COA reports an identity or potency result for one submitted sample. USP <905> Uniformity of Dosage Units is a different test: it evaluates individual contents across a set of dosage units and an acceptance value. One vial result does not show uniformity across other vials in the same lot, or across lots.'],
                     ['Where should I read general COA verification steps?', 'How to verify a peptide vendor Certificate of Analysis — including shared-lot skepticism and verify-on-lab-site habits.'],
                 ]),
             ],
@@ -1190,7 +1192,7 @@ class EducationalContentPublisher
     /**
      * Retatrutide vs semaglutide comparison (mechanism, trial data by estimand, side effects, regulatory status).
      * Body lives in resources/content/educational/retatrutide-vs-semaglutide.md.
-     * read_time is ceil(rendered words / 230). 4,237 words on 31 Oct 2026 is 19 Min Read.
+     * read_time is ceil(rendered words / 230). 4,990 words on 7 Dec 2026 is 22 Min Read.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -1209,7 +1211,7 @@ class EducationalContentPublisher
                 'og_title' => 'Retatrutide vs Semaglutide: Trials, Side Effects, FDA Status',
                 'og_description' => 'TRANSCEND-T2D-2 topline is company-reported as of 28 Oct 2026 and not yet peer-reviewed. Mechanism, trial data, side effects and FDA status.',
                 'blog_type' => 'Research',
-                'read_time' => '19 Min Read',
+                'read_time' => '22 Min Read',
                 'published_at' => '2026-10-19',
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -1223,12 +1225,12 @@ class EducationalContentPublisher
                     'Retatrutide is not FDA- or EMA-approved; Lilly plans a US submission in Q1 2027. Research-labelled retatrutide or semaglutide is not the trial drug or an approved product.',
                 ],
                 'faq' => self::faq($host.'/blog/retatrutide-vs-semaglutide#faq', [
-                    ['Has retatrutide been compared head to head with semaglutide?', 'Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the highest retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Retatrutide is not approved.'],
+                    ['Has retatrutide been compared head to head with semaglutide?', 'Yes, in one trial, but so far only in a company announcement. On 28 Oct 2026, Eli Lilly reported topline results from TRANSCEND-T2D-2, an open-label Phase 3 trial comparing two retatrutide dose arms with once-weekly semaglutide (Ozempic) in adults with type 2 diabetes on metformin [company-reported]. The primary endpoint was noninferiority on A1C change at 80 weeks for the higher retatrutide dose arm versus semaglutide, and Lilly said the trial met it [company-reported]. The results have not been peer-reviewed or fully published, and they apply only to that population. Lilly\'s released figures, with their limits, are in the evidence note on this page. Retatrutide is not approved.'],
                     ['How do retatrutide and semaglutide work differently?', 'Semaglutide is a modified GLP-1 analogue that activates the GLP-1 receptor only. Retatrutide is a single peptide that activates GIP, GLP-1 and glucagon receptors. Researchers have proposed that the glucagon component may add effects on energy intake or energy expenditure, but this has not been established in humans, and a different mechanism does not by itself make a drug more effective or safer.'],
                     ['Can the TRIUMPH and STEP weight results be compared directly?', 'No. They are separate placebo-controlled trials that differ in population, duration, era, dose escalation and estimand definitions, and none compared the two drugs with each other. This article reports results within each trial only and does not rank the two drugs.'],
                     ['Why do some retatrutide figures look higher in news coverage?', 'They usually use a different estimand. In TRIUMPH-1, the efficacy estimand, reported in the paper and company-reported by Lilly, gives a larger mean weight change for the highest dose arm than the treatment-regimen estimand in the NEJM paper. The treatment-regimen estimand counts everyone randomized. The efficacy estimand estimates the effect had everyone stayed on treatment. Both figures, with their sources, are in the TRIUMPH table above.'],
                     ['What side effects were reported in the trials?', 'For both drugs, gastrointestinal events such as nausea, diarrhoea, vomiting and constipation were the most common. In the TRIUMPH-2 paper, diarrhoea, dysesthesia and hypotension were more frequent in the retatrutide arms than with placebo. In STEP 1, gastrointestinal disorders were more frequent with semaglutide than with placebo. Rates by arm, with their sources, are in the side-effect tables above.'],
-                    ['Is retatrutide FDA-approved?', 'No. As of 19 October 2026, retatrutide is investigational and not approved by the FDA or the EMA. Lilly says it plans to submit it for US approval in the first quarter of 2027.'],
+                    ['Is retatrutide FDA-approved?', 'No. As of 7 December 2026, a search of FDA drug-approval records (openFDA Drugs@FDA data, last updated 4 December 2026) found no retatrutide product, and Lilly describes retatrutide as investigational and not approved by any regulator [company-reported]. Lilly\'s 23 July 2026 release says it plans a US submission in Q1 2027 for obesity-related indications [company-reported]; its 28 October TRANSCEND-T2D-2 release gives no submission date. A plan is not an approval.'],
                     ['What is semaglutide approved for?', 'In the US, Ozempic (injection and tablets) and Rybelsus are approved for type 2 diabetes, with cardiovascular risk-reduction indications and, for Ozempic injection, a kidney-outcomes indication. Wegovy injection is approved for weight management in adults and adolescents aged 12 and older, cardiovascular risk reduction in adults with established cardiovascular disease and obesity or overweight, and MASH with moderate to advanced fibrosis. Wegovy tablets were approved on 22 December 2025.'],
                     ['Is research-labelled retatrutide or semaglutide the same as the trial drugs?', 'No. Products sold online as research-use-only retatrutide or semaglutide are not the material used in these trials and are not FDA-approved products. The FDA says retatrutide cannot be used in compounding and has warned companies selling GLP-1 drugs falsely labelled for research purposes. This article is educational and is not medical advice.'],
                 ]),

@@ -58,6 +58,8 @@ class VsPairEvidenceCopyTest extends TestCase
         $this->assertStringContainsString('[company-reported]', $note);
         $this->assertStringContainsString('Full results have not been peer-reviewed or published.', $note);
         $this->assertStringContainsString('Retatrutide is investigational and not approved.', $note);
+        $this->assertStringContainsString('Lilly\'s 23 July 2026 release says it plans a US submission in Q1 2027 for obesity-related indications [company-reported]; its 28 October release gives no date. A plan is not an approval.', $note);
+        $this->assertDoesNotMatchRegularExpression('/readout[^.]*(set|sets|drove|moved)[^.]*(date|filing|submission)/i', $note);
         $this->assertStringContainsString('research-use-only peptide comparison publisher, not a clinic', $note);
         $this->assertStringContainsString('/blog/retatrutide-vs-semaglutide', $note);
         $this->assertStringContainsString(RetatrutideSemaglutideCompareCopy::LILLY_URL, $note);
