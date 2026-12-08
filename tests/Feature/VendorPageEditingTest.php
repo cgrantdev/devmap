@@ -238,7 +238,7 @@ class VendorPageEditingTest extends TestCase
         $this->assertSame(['legal_name' => 'Acme Research LLC', 'returns_summary' => 'Unopened vials within 30 days'], $change->changes);
         // Nothing changes before approval; the vendor sees the request.
         $this->assertNull($this->settings($brand)->legal_name);
-        $details = $this->actingAs($vendor)->get('/vendor/coupon-page')->assertOk()->viewData('page')['props']['details'];
+        $details = $this->actingAs($vendor)->get('/vendor/business-details')->assertOk()->viewData('page')['props']['details'];
         $this->assertNull($details['legal_name']);
         $this->assertSame('Acme Research LLC', $details['pending']['changes']['legal_name']);
 
@@ -375,7 +375,7 @@ class VendorPageEditingTest extends TestCase
         $this->assertSame('pending', $coa->status);
 
         // The form lists only the vendor's own listings.
-        $choices = $this->actingAs($vendor)->get('/vendor/coupon-page')->assertOk()->viewData('page')['props']['coaProducts'];
+        $choices = $this->actingAs($vendor)->get('/vendor/coas')->assertOk()->viewData('page')['props']['coaProducts'];
         $this->assertSame([['id' => $mine->id, 'label' => 'BPC-157 10mg']], $choices);
     }
 

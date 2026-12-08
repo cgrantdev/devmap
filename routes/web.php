@@ -450,8 +450,12 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
     Route::post('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'store'])->name('vendor.certifications.store');
     // Sales, COAs, city/region and business details for the vendor's
     // pages. Each waits for Julia in /admin/vendor-submissions (Colin,
-    // Dec 4 2026).
+    // Dec 4 2026). Each has its own page in the vendor menu (Colin, Dec 9
+    // 2026); the forms still post to the /coupon-page/* routes below.
     Route::get('/coupon-page', [\App\Http\Controllers\Vendor\CouponPageController::class, 'show'])->name('vendor.coupon-page');
+    Route::get('/coas', [\App\Http\Controllers\Vendor\CouponPageController::class, 'coasPage'])->name('vendor.coas');
+    Route::get('/location', [\App\Http\Controllers\Vendor\CouponPageController::class, 'locationPage'])->name('vendor.location');
+    Route::get('/business-details', [\App\Http\Controllers\Vendor\CouponPageController::class, 'detailsPage'])->name('vendor.business-details');
     Route::middleware('throttle:30,1')->group(function () {
         Route::post('/coupon-page/sales', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeSale'])->name('vendor.coupon-page.sales.store');
         Route::delete('/coupon-page/sales/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroySale'])->whereNumber('id')->name('vendor.coupon-page.sales.destroy');
