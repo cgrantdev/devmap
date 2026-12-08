@@ -147,13 +147,11 @@
             >{{ chip.label }}</span>
           </div>
 
-          <!-- Intro from Brand SEO (cleaned HTML; "chips" lists render as
-               pills). When set it takes the description's place here; the
-               stored description is kept. -->
-          <div v-if="brand.intro_html" class="vendor-copy vendor-intro max-w-3xl mb-3 md:mb-0" v-html="brand.intro_html"></div>
-          <!-- Description — inline-editable for the vendor owner. Non-owners
-               see the truncated read-only version they always did. -->
-          <div v-else-if="brand.description || brand.is_owner" class="max-w-2xl mb-3 md:mb-0">
+          <!-- The vendor's own description, always here under the name
+               (Colin, Dec 9 2026); Peptidemap's summary (Brand SEO intro)
+               sits in the right-hand column below. Inline-editable for the
+               vendor owner; others see the truncated read-only version. -->
+          <div v-if="brand.description || brand.is_owner" class="max-w-2xl mb-3 md:mb-0">
             <InlineEditField
               v-if="brand.is_owner"
               :model-value="brand.description"
@@ -235,10 +233,22 @@
 
       <!-- Product Listing Section -->
       <div class="max-w-[1280px] mx-auto px-5 lg:px-10 py-8 lg:py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div :class="['grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8', brand.intro_html ? 'lg:grid-rows-[auto_1fr]' : '']">
+          <!-- Peptidemap's summary (Brand SEO intro; cleaned HTML, "chips"
+               lists render as pills). Top of the right-hand column from lg
+               up, and right after the buttons on phones; first in the page
+               so it is read early (Colin, Dec 9 2026: it used to replace
+               the vendor's description under the name). The rows are
+               "auto 1fr" so the tall main column never stretches this row. -->
+          <section v-if="brand.intro_html" class="min-w-0 lg:col-start-4 lg:row-start-1" aria-label="Peptidemap's take">
+            <div class="bg-white border border-gray-200 rounded-lg p-5">
+              <p class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)] mb-2">Peptidemap's take</p>
+              <div class="vendor-copy vendor-intro vendor-intro-card" v-html="brand.intro_html"></div>
+            </div>
+          </section>
           <!-- Left Main Content Area: the vendor page spec's order (Dec 7
                2026). Every section renders only with real data. -->
-          <div class="lg:col-span-3 min-w-0 space-y-10">
+          <div :class="['lg:col-span-3 min-w-0 space-y-10', brand.intro_html ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : '']">
             <!-- Prices and the latest lab test (spec section 3). Rows past
                  the first eight stay in the page, hidden until asked for. -->
             <section v-if="priceTable" id="prices" class="scroll-mt-24" aria-labelledby="prices-heading">
@@ -640,8 +650,8 @@
             </div>
           </div>
 
-          <!-- Right Sidebar (1/3) -->
-          <aside class="lg:col-span-1">
+          <!-- Right Sidebar (1/4), under Peptidemap's take when there is one -->
+          <aside :class="['lg:col-span-1', brand.intro_html ? 'lg:col-start-4 lg:row-start-2' : '']">
             <div class="space-y-6 sticky top-24">
               <!-- Business Details Panel — now includes hours + Open/Closed
                    pill computed from structured business_hours_json. -->
@@ -2119,6 +2129,14 @@ onMounted(() => {
 }
 .vendor-intro > * + * {
   margin-top: 0.6rem;
+}
+/* In the narrow right-hand column. */
+.vendor-intro-card {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vendor-intro-card ul.chips {
+  margin-bottom: 0;
 }
 .vendor-intro h2,
 .vendor-intro h3 {

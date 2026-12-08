@@ -59,14 +59,14 @@
             :rows="6"
             :min-height="140"
             :max-length="5000"
-            hint="Shown under the H1 instead of the vendor's own description. For a row of short facts use a list with class=&quot;chips&quot; (a warning item gets class=&quot;chip-warn&quot;). Only basic tags and links are kept."
+            hint="Shown in a &quot;Peptidemap's take&quot; box at the top of the right-hand column (on phones, right after the buttons). The vendor's own description stays under the H1. For a row of short facts use a list with class=&quot;chips&quot; (a warning item gets class=&quot;chip-warn&quot;). Only basic tags and links are kept."
           />
         </div>
 
         <div class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-4">
           <h2 class="text-sm font-semibold text-[color:var(--color-ink)]">About this vendor</h2>
           <textarea v-model="form.description" rows="6" class="ui-input"></textarea>
-          <p class="text-[11px] text-[color:var(--color-ink-muted)]">The short paragraph under the vendor name at the top of the page. Hidden while an Intro is set (it is kept, and shows again if the Intro is cleared).</p>
+          <p class="text-[11px] text-[color:var(--color-ink-muted)]">The short paragraph under the vendor name at the top of the page.</p>
         </div>
 
         <div class="bg-white rounded-xl border border-[color:var(--color-hairline)] p-6 space-y-4">
