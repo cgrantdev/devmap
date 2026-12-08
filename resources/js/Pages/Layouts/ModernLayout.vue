@@ -295,20 +295,28 @@
                 Compare research-peptide vendors, prices, coupons and vendor-published COAs.
               </p>
               <div>
-                <h4 class="text-[13px] font-semibold text-white mb-3">Get research updates</h4>
-                <form @submit.prevent="subscribeNewsletter" class="flex gap-0 max-w-sm">
+                <h4 class="text-[13px] font-semibold text-white mb-1">Weekly price drops and new coupon codes</h4>
+                <p class="text-[12px] text-white/40 mb-3">One email a week. Unsubscribe anytime.</p>
+                <form @submit.prevent="subscribeNewsletter" class="relative flex gap-0 max-w-sm">
+                  <label for="footer-newsletter-email" class="sr-only">Email address</label>
                   <input
+                    id="footer-newsletter-email"
                     v-model="newsletterEmail"
                     type="email"
+                    autocomplete="email"
                     placeholder="you@example.com"
-                    class="flex-1 h-11 px-4 bg-white/[0.06] border border-white/[0.1] border-r-0 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/20 transition-colors"
+                    class="flex-1 min-w-0 h-11 px-4 bg-white/[0.06] border border-white/[0.1] border-r-0 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-white/20 transition-colors"
                     required
                   />
+                  <!-- Honeypot: hidden from people, filled in by bots. -->
+                  <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+                    <label>Website <input v-model="newsletterWebsite" type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+                  </div>
                   <button type="submit" :disabled="newsletterLoading" class="h-11 px-6 bg-white text-[#0A0B0E] text-[13px] font-semibold hover:bg-white/90 transition-colors flex-shrink-0 disabled:opacity-60">
                     {{ newsletterLoading ? '...' : 'Subscribe' }}
                   </button>
                 </form>
-                <p v-if="newsletterMsg" :class="['text-[12px] mt-2', newsletterOk ? 'text-emerald-400' : 'text-red-400']">{{ newsletterMsg }}</p>
+                <p v-if="newsletterMsg" :class="['text-[12px] mt-2', newsletterOk ? 'text-sky-300' : 'text-red-400']" role="status">{{ newsletterMsg }}</p>
               </div>
             </div>
 
@@ -405,6 +413,10 @@
         </div>
       </div>
     </transition>
+
+    <!-- Email signup slide-in: once per visitor, never for signed-in
+         users, and it takes the Discord toast's place in a page view. -->
+    <EmailCapture v-if="emailCaptureAllowed" :raised="emailCaptureRaised" />
   </div>
 </template>
 
@@ -416,6 +428,8 @@ import SearchPalette from '@/components/ui/SearchPalette.vue'
 import { homeSearchInView } from '@/composables/useHomeSearchInView'
 import CountrySelector from '@/components/ui/CountrySelector.vue'
 import AdminBar from '@/components/AdminBar.vue'
+import EmailCapture from '@/components/EmailCapture.vue'
+import { useEmailSignup, emailCaptureEligible } from '@/composables/useEmailSignup'
 
 const page = usePage()
 const onHomepage = computed(() => page.component === 'Frontend/WelcomeV2')
@@ -472,12 +486,24 @@ function dismissNotice() {
 }
 const currentYear = new Date().getFullYear()
 
+// Email signup slide-in (Dec 8 2026). Not for signed-in users, the demo
+// host, account and vendor-signup pages, or the email preferences page.
+// Pages with a phone sticky bar raise it above the bar.
+const EMAIL_CAPTURE_EXCLUDED = /^(Frontend\/(Account\/|BecomeVendor|VendorBadge|VendorIntegration|EmailSubscription)|Vendor\/)/
+const emailCaptureAllowed = computed(() => !isLoggedIn.value
+  && !isDemoHost.value
+  && !EMAIL_CAPTURE_EXCLUDED.test(page.component || ''))
+const emailCaptureRaised = computed(() => ['Frontend/ProductDetail', 'Frontend/Calculator'].includes(page.component))
+// The slide-in and the Discord toast never share a page view; the email
+// ask goes first, and the toast waits until it is done or dismissed.
+const emailCaptureWanted = emailCaptureAllowed.value && emailCaptureEligible()
+
 // Discord join toast: bottom-right after 25s of dwell, shown at most once
 // per visitor (and never after a dismissal). If storage is unavailable we
 // skip it rather than nag on every page.
 const showDiscordToast = ref(false)
 let discordToastTimer = null
-if (typeof window !== 'undefined' && !isDemoHost.value) {
+if (typeof window !== 'undefined' && !isDemoHost.value && !emailCaptureWanted) {
   let alreadySeen = true
   try {
     alreadySeen = !!localStorage.getItem('pmap.discord-toast.shown')
@@ -495,36 +521,19 @@ function dismissDiscordToast() {
   try { localStorage.setItem('pmap.discord-toast.dismissed', String(Date.now())) } catch {}
 }
 
-// Newsletter
-const newsletterEmail = ref('')
-const newsletterMsg = ref('')
-const newsletterOk = ref(false)
-const newsletterLoading = ref(false)
+// Footer signup: the weekly email. Confirms by email first.
+const {
+  email: newsletterEmail,
+  website: newsletterWebsite,
+  loading: newsletterLoading,
+  status: newsletterStatus,
+  message: newsletterMsg,
+  submit: submitNewsletter,
+} = useEmailSignup('footer')
+const newsletterOk = computed(() => newsletterStatus.value === 'confirm' || newsletterStatus.value === 'subscribed')
 
-async function subscribeNewsletter() {
-  if (!newsletterEmail.value) return
-  newsletterLoading.value = true
-  newsletterMsg.value = ''
-  try {
-    const res = await fetch('/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ email: newsletterEmail.value, source: 'footer' }),
-    })
-    const data = await res.json()
-    if (res.ok) {
-      newsletterMsg.value = "You're on the list!"
-      newsletterOk.value = true
-      newsletterEmail.value = ''
-    } else {
-      newsletterMsg.value = data.errors?.email?.[0] || 'Something went wrong.'
-      newsletterOk.value = false
-    }
-  } catch {
-    newsletterMsg.value = 'Network error. Try again.'
-    newsletterOk.value = false
-  }
-  newsletterLoading.value = false
+function subscribeNewsletter() {
+  submitNewsletter()
 }
 
 // xlOnly: left out of the desktop bar from 1024 to 1279px, where the full

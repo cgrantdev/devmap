@@ -318,6 +318,16 @@
           <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
           All products listed are for <strong class="text-[color:var(--color-ink-muted)]">research use only</strong> (RUO). Not for human consumption.
         </div>
+
+        <!-- Email me when prices drop (Dec 8 2026). No account needed. -->
+        <PriceAlertSignup
+          v-if="compound.slug"
+          class="mt-6"
+          kind="compound"
+          :slug="compound.slug"
+          :name="compound.name"
+          source="compare"
+        />
       </div>
 
       <div v-else class="bg-white rounded-[14px] border border-dashed border-[color:var(--color-hairline)] p-12 text-center text-[color:var(--color-ink-subtle)]">
@@ -499,6 +509,7 @@ import PricePerMg from '@/components/price/PricePerMg.vue'
 import VendorLogo from '@/components/ui/VendorLogo.vue'
 import CouponChip from '@/components/ui/CouponChip.vue'
 import CatalogCrossLinks from '@/components/CatalogCrossLinks.vue'
+import PriceAlertSignup from '@/components/PriceAlertSignup.vue'
 import { withSrc } from '@/composables/useOutbound'
 import { sizeInfo, compareSizeInfo } from '@/components/price/priceFormat'
 

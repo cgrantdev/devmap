@@ -48,4 +48,18 @@ return [
         'link_rating_sources' => (bool) env('VENDOR_PAGE_LINK_RATING_SOURCES', false),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Email list (Dec 8 2026)
+    |--------------------------------------------------------------------------
+    |
+    | postal_address: printed at the bottom of the weekly email and price
+    | alerts, which US (CAN-SPAM) and Canadian (CASL) rules require. The
+    | one saved at /admin/subscribers wins; this is the fallback. While
+    | both are empty, neither email sends.
+    */
+    'newsletter' => [
+        'postal_address' => env('NEWSLETTER_POSTAL_ADDRESS'),
+    ],
+
 ];
