@@ -222,6 +222,15 @@
         </p>
       </section>
 
+      <!-- Email me when this vendor has a sale or cuts prices (Dec 8 2026). -->
+      <PriceAlertSignup
+        class="mb-10"
+        kind="vendor"
+        :slug="brand.slug"
+        :name="brand.name"
+        source="coupon"
+      />
+
       <!-- Lab testing and vendor-supplied COAs. Peptidemap tests nothing;
            the copy says where each claim comes from. Only once at least one
            COA is uploaded (agency spec: no data, no section). -->
@@ -375,6 +384,7 @@
 import { ref, computed, nextTick } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import ModernLayout from '@/Pages/Layouts/ModernLayout.vue'
+import PriceAlertSignup from '@/components/PriceAlertSignup.vue'
 
 const props = defineProps({
   brand: { type: Object, required: true },

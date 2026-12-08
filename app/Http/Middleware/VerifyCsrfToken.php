@@ -21,6 +21,7 @@ class VerifyCsrfToken extends Middleware
         'admin/vendors/*/discover-products',
         'api/woo-auth-callback',
         'api/subscribe',
+        'subscribe/unsubscribe/*',
         'api/banner-events/impressions',
         'api/banner-events/click',
     ];

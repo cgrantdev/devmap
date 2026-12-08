@@ -108,6 +108,20 @@ Schedule::command('alerts:send-price-drops')
     ->withoutOverlapping(180)
     ->runInBackground();
 
+// Email list (Dec 8 2026). Price alerts set on compare and coupon pages,
+// daily after the 05:00 vendor syncs. The weekly email goes Thursdays at
+// 15:00 UTC (10:00 Eastern). Both send nothing until the mailing address
+// is set at /admin/subscribers.
+Schedule::command('alerts:send-email-alerts')
+    ->dailyAt('10:00')
+    ->withoutOverlapping(120)
+    ->runInBackground();
+Schedule::command('newsletter:send-weekly')
+    ->weeklyOn(4, '15:00')
+    ->timezone('UTC')
+    ->withoutOverlapping(180)
+    ->runInBackground();
+
 // The six daily vendor syncs below append their output to one log, each
 // run under a dated header, so a failing sync leaves a trace. Their
 // output used to go nowhere: Zenith's sync last succeeded Oct 26 and

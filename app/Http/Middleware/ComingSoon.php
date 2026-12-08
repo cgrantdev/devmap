@@ -108,8 +108,9 @@ class ComingSoon
                 return $next($request);
             }
 
-            // Allow the newsletter subscribe endpoint
-            if ($path === 'api/subscribe') {
+            // Allow the newsletter subscribe endpoint, and the confirm and
+            // unsubscribe links in its emails
+            if ($path === 'api/subscribe' || str_starts_with($path, 'subscribe/')) {
                 return $next($request);
             }
 

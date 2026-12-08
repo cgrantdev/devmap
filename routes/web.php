@@ -100,15 +100,27 @@ Route::get('/go/{product}', [\App\Http\Controllers\OutboundClickController::clas
 Route::post('/api/woo-auth-callback', [\App\Http\Controllers\Admin\WooCommerceAuthController::class, 'handleCallback'])
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
 
-// Newsletter subscribe (no CSRF — used by static coming soon page)
-Route::post('/api/subscribe', function (\Illuminate\Http\Request $request) {
-    $validated = $request->validate(['email' => 'required|email|max:255']);
-    \App\Models\NewsletterSubscriber::firstOrCreate(
-        ['email' => strtolower(trim($validated['email']))],
-        ['source' => $request->input('source', 'coming_soon')]
-    );
-    return response()->json(['ok' => true, 'message' => 'You\'re on the list!']);
-})->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+// Email signups: footer, slide-in, coming-soon page and the price-drop
+// alert boxes (no CSRF — the static coming soon page posts here too).
+// Double opt-in; see NewsletterController.
+Route::post('/api/subscribe', [\App\Http\Controllers\Frontend\NewsletterController::class, 'subscribe'])
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->middleware('throttle:30,1')
+    ->name('newsletter.subscribe');
+Route::get('/subscribe/confirm/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('newsletter.confirm');
+Route::get('/subscribe/unsubscribe/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'unsubscribePage'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('newsletter.unsubscribe');
+// Also the one-click target mail apps POST to (RFC 8058), so no CSRF.
+Route::post('/subscribe/unsubscribe/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->middleware('throttle:30,1')
+    ->name('newsletter.unsubscribe.post');
 
 // WordPress plugin connect endpoint (no CSRF — called from external WP installs)
 Route::post('/api/vendor-plugin/connect', [\App\Http\Controllers\Api\VendorPluginController::class, 'connect'])
@@ -665,6 +677,24 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
         ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.approve');
     Route::post('/vendor-submissions/{kind}/{id}/reject', [\App\Http\Controllers\Admin\VendorSubmissionsController::class, 'reject'])
         ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.reject');
+
+    // Email list: signups, CSV export, weekly email preview and test,
+    // mailing address, and confirmation emails for pre-Dec 8 signups.
+    Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscribersController::class, 'index'])
+        ->name('admin.subscribers');
+    Route::get('/subscribers/export', [\App\Http\Controllers\Admin\SubscribersController::class, 'export'])
+        ->name('admin.subscribers.export');
+    Route::get('/subscribers/preview', [\App\Http\Controllers\Admin\SubscribersController::class, 'preview'])
+        ->name('admin.subscribers.preview');
+    Route::post('/subscribers/test', [\App\Http\Controllers\Admin\SubscribersController::class, 'sendTest'])
+        ->name('admin.subscribers.test');
+    Route::post('/subscribers/address', [\App\Http\Controllers\Admin\SubscribersController::class, 'saveAddress'])
+        ->name('admin.subscribers.address');
+    Route::post('/subscribers/confirm-legacy', [\App\Http\Controllers\Admin\SubscribersController::class, 'confirmLegacy'])
+        ->name('admin.subscribers.confirm-legacy');
+    Route::delete('/subscribers/{subscriber}', [\App\Http\Controllers\Admin\SubscribersController::class, 'destroy'])
+        ->whereNumber('subscriber')
+        ->name('admin.subscribers.destroy');
 
     // Affiliate management — unified dashboard for every vendor's affiliate
     // program stats. See docs/affiliate-management.md.
