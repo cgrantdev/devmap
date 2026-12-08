@@ -62,7 +62,6 @@
               <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Frequency</label>
                 <select v-model="form.frequency" class="w-full border rounded px-2 py-1">
-                  <option value="hourly">Hourly</option>
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>
                 </select>
@@ -131,7 +130,6 @@
               <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Frequency</label>
                 <select v-model="editForm.frequency" class="w-full border rounded px-2 py-1">
-                  <option value="hourly">Hourly</option>
                   <option value="daily">Daily</option>
                   <option value="weekly">Weekly</option>
                 </select>

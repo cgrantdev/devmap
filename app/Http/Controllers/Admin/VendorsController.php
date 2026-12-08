@@ -1747,6 +1747,13 @@ class VendorsController extends Controller
             }
         }
 
+        // Once a day per vendor (VendorSyncLimit): say so rather than queue
+        // a run that would send nothing.
+        $wait = \App\Support\VendorSyncLimit::waitMessage(\App\Support\VendorSyncLimit::keyForConfig($config), $brand->name);
+        if ($wait !== null) {
+            return back()->with('error', $wait);
+        }
+
         // A config with its own importer (WooCommerce, JSON-LD, JSON feed,
         // Medusa, BigCommerce) runs it; anything else refreshes the pages
         // of the products we already list.
