@@ -18,42 +18,74 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
- * /vendor/coupon-page: what a vendor adds to its own coupon page. Sales,
- * COAs, its city and region, and its business details (legal company
- * name and a one-line returns summary, shown on the vendor page). Each
- * waits for Julia in
- * /admin/vendor-submissions before it shows (Colin, Dec 4 2026: "Vendors
- * submit, Julia approves"). Vendors can withdraw or end their own items
- * at any time without review.
+ * What a vendor adds to its own Peptidemap pages, one menu page each
+ * (Colin, Dec 9 2026: they used to share the coupon page):
+ * - /vendor/coupon-page: sales;
+ * - /vendor/coas: COAs;
+ * - /vendor/location: city and region;
+ * - /vendor/business-details: legal company name and a one-line returns
+ *   summary, shown on the vendor page.
+ * Each waits for Julia in /admin/vendor-submissions before it shows
+ * (Colin, Dec 4 2026: "Vendors submit, Julia approves"). Vendors can
+ * withdraw or end their own items at any time without review. The forms
+ * post to the /vendor/coupon-page/* routes.
  */
 class CouponPageController extends Controller
 {
     /** Sale times are entered and shown in Eastern time, like the admin promo form. */
     private const TZ = 'America/New_York';
 
+    /** Sales. */
     public function show(Request $request)
     {
         $brand = $this->brand($request);
-        $vs = $brand->vendorSetting;
         $ready = VendorSubmissions::ready();
-        $code = strtoupper(trim((string) $vs?->coupon_code));
 
         return Inertia::render('Vendor/CouponPage', [
             'ready' => $ready,
-            'brand' => [
-                'name' => $brand->name,
-                'code' => $code !== '' ? $code : null,
-                // The page only exists while the vendor is active with a code.
-                'page_url' => ($brand->is_active && $code !== '') ? "/coupon/{$brand->slug}" : null,
-            ],
+            'brand' => $this->brandProps($brand),
             'sales' => $ready ? $this->sales($brand) : [],
+            'maxPending' => VendorSubmissions::MAX_PENDING,
+        ]);
+    }
+
+    public function coasPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready();
+
+        return Inertia::render('Vendor/Coas', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
             'coas' => $ready ? $this->coas($brand) : [],
-            'location' => $ready ? $this->location($brand) : null,
-            'details' => ($ready && VendorPageFields::ready()) ? $this->details($brand) : null,
             'maxPending' => VendorSubmissions::MAX_PENDING,
             'coaMaxKb' => CoaUpload::MAX_KB,
             // The vendor's own listings, for "Which product is this for?".
             'coaProducts' => $ready ? CoaUpload::productChoices($brand) : [],
+        ]);
+    }
+
+    public function locationPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready();
+
+        return Inertia::render('Vendor/Location', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
+            'location' => $ready ? $this->location($brand) : null,
+        ]);
+    }
+
+    public function detailsPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready() && VendorPageFields::ready();
+
+        return Inertia::render('Vendor/BusinessDetails', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
+            'details' => $ready ? $this->details($brand) : null,
         ]);
     }
 
@@ -375,6 +407,19 @@ class CouponPageController extends Controller
         return [
             $requests->firstWhere('status', VendorSubmissions::PENDING),
             $requests->first(fn (VendorProfileChange $c) => $c->status !== VendorSubmissions::PENDING),
+        ];
+    }
+
+    /** @return array{name: string, code: string|null, page_url: string|null} */
+    private function brandProps(Brand $brand): array
+    {
+        $code = strtoupper(trim((string) $brand->vendorSetting?->coupon_code));
+
+        return [
+            'name' => $brand->name,
+            'code' => $code !== '' ? $code : null,
+            // The page only exists while the vendor is active with a code.
+            'page_url' => ($brand->is_active && $code !== '') ? "/coupon/{$brand->slug}" : null,
         ];
     }
 
