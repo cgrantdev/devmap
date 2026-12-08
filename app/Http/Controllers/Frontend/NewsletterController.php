@@ -12,6 +12,7 @@ use App\Support\CompareSlug;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,6 +37,16 @@ class NewsletterController extends Controller
 
     /** Signup attempts per IP per hour. */
     private const ATTEMPTS_PER_IP = 20;
+
+    /**
+     * Confirmation emails per hour across the whole site. A backstop for
+     * the per-IP limit (the IP comes from Cloudflare's header, which a
+     * request sent straight to the server could fake), so nobody can use
+     * the form to mail thousands of strangers from our sending account.
+     */
+    private const CONFIRMS_PER_HOUR_SITE = 100;
+
+    private const SITE_KEY = 'newsletter-confirm-site';
 
     public function subscribe(Request $request): JsonResponse
     {
@@ -76,6 +87,21 @@ class NewsletterController extends Controller
             NewsletterSubscriber::firstOrCreate(['email' => $email], ['source' => $source]);
 
             return $this->ok('subscribed', "You're on the list!");
+        }
+
+        // Checked before anything is stored, so a flood leaves no rows
+        // behind for the "ask older signups to confirm" button to email.
+        if (RateLimiter::tooManyAttempts(self::SITE_KEY, self::CONFIRMS_PER_HOUR_SITE)) {
+            if (Cache::add(self::SITE_KEY.':logged', true, 3600)) {
+                Log::warning('Newsletter signups paused for up to an hour: site-wide confirmation email cap reached', [
+                    'cap_per_hour' => self::CONFIRMS_PER_HOUR_SITE,
+                ]);
+            }
+
+            return response()->json([
+                'ok' => false,
+                'message' => 'Signups are busy right now. Please try again in an hour.',
+            ], 429);
         }
 
         $target = null;
@@ -144,6 +170,7 @@ class NewsletterController extends Controller
             ], 503);
         }
         RateLimiter::hit($confirmKey, 86400);
+        RateLimiter::hit(self::SITE_KEY, 3600);
         $subscriber->forceFill(['confirmation_sent_at' => now()])->save();
 
         return $this->ok('confirm');

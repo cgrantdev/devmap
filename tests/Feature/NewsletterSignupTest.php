@@ -11,6 +11,7 @@ use App\Models\ProductCategory;
 use App\Models\VendorSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 /**
@@ -108,6 +109,27 @@ class NewsletterSignupTest extends TestCase
 
         Mail::assertSent(NewsletterConfirmMail::class, 3);
         $this->assertDatabaseCount('newsletter_subscribers', 1);
+    }
+
+    public function test_signups_pause_at_the_site_wide_hourly_cap(): void
+    {
+        // As if 100 confirmation emails went out this hour from addresses
+        // and IPs the other limits did not catch.
+        for ($i = 0; $i < 100; $i++) {
+            RateLimiter::hit('newsletter-confirm-site', 3600);
+        }
+
+        $this->postJson('/api/subscribe', ['email' => 'reader@example.com', 'source' => 'footer'])
+            ->assertStatus(429)
+            ->assertJson(['ok' => false]);
+        Mail::assertNothingSent();
+        $this->assertDatabaseCount('newsletter_subscribers', 0);
+
+        $this->travel(61)->minutes();
+        $this->postJson('/api/subscribe', ['email' => 'reader@example.com', 'source' => 'footer'])
+            ->assertOk()
+            ->assertJson(['status' => 'confirm']);
+        Mail::assertSent(NewsletterConfirmMail::class, 1);
     }
 
     public function test_bad_input_is_refused(): void
