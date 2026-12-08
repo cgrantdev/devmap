@@ -6,6 +6,7 @@ use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -51,6 +52,11 @@ class RunWooCommerceIngestJob implements ShouldBeUnique, ShouldQueue
 
         if (!$consumerKey || !$consumerSecret || !$storeUrl) {
             $this->recordFailure('Missing WooCommerce credentials or store URL');
+            return;
+        }
+
+        // At most one fetch per vendor in 24 hours, whatever started this run.
+        if (! VendorSyncLimit::claimForConfig($this->config)) {
             return;
         }
 

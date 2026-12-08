@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,6 +28,11 @@ class RunPythonScraperJob implements ShouldBeUnique, ShouldQueue
 
     public function handle(IngestionService $ingestion): void
     {
+        // At most one fetch per vendor in 24 hours, whatever started this run.
+        if (! VendorSyncLimit::claimForConfig($this->config)) {
+            return;
+        }
+
         Log::info('Running Python scraper job for config: ' . $this->config->id);
 
         $payload = json_encode([

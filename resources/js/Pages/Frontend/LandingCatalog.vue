@@ -23,7 +23,7 @@
           <span class="text-[color:var(--color-ink-subtle)]">·</span>
           <span><strong class="text-[color:var(--color-ink)] ui-mono">{{ vendor_count }}</strong> vendors</span>
           <span class="text-[color:var(--color-ink-subtle)]">·</span>
-          <span>Prices updated hourly</span>
+          <span>Prices updated daily</span>
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Brand;
+use App\Support\VendorSyncLimit;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Console\Command;
@@ -37,6 +38,13 @@ class SyncVistaraLabs extends Command
         if (!$brand) {
             $this->error("Brand '" . self::BRAND_SLUG . "' not found.");
             return self::FAILURE;
+        }
+
+        // At most one fetch per vendor in 24 hours (VendorSyncLimit).
+        $syncKey = VendorSyncLimit::keyForBrand($brand->id);
+        if (! VendorSyncLimit::claim($syncKey, $this->getName())) {
+            $this->warn(VendorSyncLimit::skipNote($syncKey, $brand->name));
+            return self::SUCCESS;
         }
 
         $this->info('Fetching Vistara price library…');

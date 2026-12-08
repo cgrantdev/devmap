@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\RunWooCommerceIngestJob;
 use App\Models\Brand;
 use App\Models\ScrapingConfig;
+use App\Support\VendorSyncLimit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -95,11 +96,22 @@ class IntegrationsController extends Controller
                     'consumer_key' => $validated['consumer_key'],
                     'consumer_secret' => $validated['consumer_secret'],
                 ],
-                'frequency' => $validated['frequency'],
+                // Hourly is no longer offered: each store is synced at most
+                // once a day (VendorSyncLimit).
+                'frequency' => $validated['frequency'] === 'weekly' ? 'weekly' : 'daily',
                 'enabled' => true,
                 'next_run_at' => now(),
             ]
         );
+
+        // Synced in the last 24 hours (a reconnect): the next sync waits.
+        $syncKey = VendorSyncLimit::keyForConfig($config);
+        $next = VendorSyncLimit::nextAllowedAt($syncKey);
+        if ($next !== null) {
+            $config->forceFill(['next_run_at' => $next])->save();
+
+            return back()->with('success', 'WooCommerce connection saved. Your catalog was already synced in the last 24 hours, so the next sync runs after '.VendorSyncLimit::when($next).'.');
+        }
 
         // Kick off a first sync immediately
         RunWooCommerceIngestJob::dispatch($config);
@@ -117,6 +129,12 @@ class IntegrationsController extends Controller
         $config = ScrapingConfig::where('vendor_id', $brand->id)
             ->where('type', ScrapingConfig::TYPE_WOO_API)
             ->firstOrFail();
+
+        // At most once a day per store (VendorSyncLimit).
+        $wait = VendorSyncLimit::waitMessage(VendorSyncLimit::keyForConfig($config), $brand->name, forVendor: true);
+        if ($wait !== null) {
+            return back()->with('error', $wait);
+        }
 
         RunWooCommerceIngestJob::dispatch($config);
         return back()->with('success', 'Sync queued.');

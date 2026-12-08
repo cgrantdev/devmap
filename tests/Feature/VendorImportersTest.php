@@ -593,10 +593,14 @@ class VendorImportersTest extends TestCase
         // As pasted: the key, the link, a Slack link, a Markdown link.
         foreach ([' pk-test-4c1d ', ' '.$link.' ', '<'.$link.'>', '<'.$link.'|link>', '[pk-test-4c1d]('.$link.')'] as $pasted) {
             $settings->update(['api_key' => $pasted]);
+            $sent = count(Http::recorded());
 
             (new RunJsonFeedIngestJob($config->fresh()))->handle(app(IngestionService::class));
 
+            $this->assertGreaterThan($sent, count(Http::recorded()), $pasted);
             $this->assertSame($link, Http::recorded()->last()[0]->url(), $pasted);
+            // Each vendor is synced at most once a day (VendorSyncLimit).
+            $this->travel(25)->hours();
         }
         $this->assertNull($config->fresh()->last_error);
     }
