@@ -126,7 +126,8 @@ class VendorSyncLimitTest extends TestCase
 
     public function test_hourly_means_daily(): void
     {
-        $this->freezeTime();
+        // Whole seconds: the datetime cast drops microseconds.
+        $this->travelTo(Carbon::parse('2026-12-09 05:00:00'));
         foreach (['hourly', null, 'every-minute', 'daily'] as $frequency) {
             $config = new ScrapingConfig(['frequency' => $frequency]);
             $config->calculateNextRunAt();
