@@ -1409,7 +1409,7 @@ class EducationalContentPublisher
                 'og_title' => 'Compounded vs RUO Peptides: The Draft HHS 503A Policy',
                 'og_description' => 'How the draft HHS 503A peptide enforcement-discretion policy works, what it does not do, and how compounded drugs differ from RUO-labelled peptides.',
                 'tag' => 'Regulation',
-                'read_time' => '17 Min Read',
+                'read_time' => '18 Min Read',
                 'published_at' => '2026-10-29',
                 'faq' => self::faq($host.'/guides/compounded-vs-ruo-peptides#faq', [
                     ['Did FDA approve these six peptides?', 'No. The notice comes from the HHS Office of the Secretary. It says compounded drugs are not FDA-approved, and none of the six is on the 503A Bulks List [1][2] [primary].'],
