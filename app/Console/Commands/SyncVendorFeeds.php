@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Http\Controllers\Vendor\ImportController;
 use App\Models\Brand;
+use App\Support\VendorSyncLimit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -53,6 +54,13 @@ class SyncVendorFeeds extends Command
         foreach ($brands as $brand) {
             $url = $brand->vendorSetting->feed_url;
             $this->line("  → {$brand->name}: {$url}");
+
+            // At most one fetch per vendor in 24 hours (VendorSyncLimit).
+            $syncKey = VendorSyncLimit::keyForBrand($brand->id);
+            if (! VendorSyncLimit::claim($syncKey, 'feeds:sync-vendors')) {
+                $this->warn('     '.VendorSyncLimit::skipNote($syncKey, $brand->name));
+                continue;
+            }
 
             try {
                 $response = Http::timeout(45)->get($url);

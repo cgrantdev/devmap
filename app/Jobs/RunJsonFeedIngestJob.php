@@ -8,6 +8,7 @@ use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Models\VendorSetting;
 use App\Services\IngestionService;
+use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -85,6 +86,11 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
                 return;
             }
             $query[$keyParam] = $this->feedKey;
+        }
+
+        // At most one fetch per vendor in 24 hours, whatever started this run.
+        if (! VendorSyncLimit::claimForConfig($this->config)) {
+            return;
         }
 
         $products = [];

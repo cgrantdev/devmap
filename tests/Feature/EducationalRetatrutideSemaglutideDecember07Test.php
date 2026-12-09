@@ -54,7 +54,7 @@ class EducationalRetatrutideSemaglutideDecember07Test extends TestCase
     {
         $files = glob(database_path('migrations/2026_12_07_2*.php')) ?: [];
         $this->assertContains(self::MIGRATION, array_map('basename', $files));
-        $this->assertSame([self::MIGRATION], array_map('basename', glob(database_path('migrations/2026_12_07_21*.php')) ?: []));
+        $this->assertSame([self::MIGRATION], array_map('basename', glob(database_path('migrations/2026_12_07_210000*.php')) ?: []));
         $source = (string) file_get_contents(database_path('migrations/'.self::MIGRATION));
         $this->assertStringContainsString('EducationalRetatrutideSemaglutideDecember07Seeder', $source);
         $this->assertStringContainsString('Previous wording is not restored', $source);

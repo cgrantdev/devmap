@@ -32,7 +32,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [8818, '39 Min Read'],
+        self::LEGALITY => [9518, '42 Min Read'],
         self::COMPOUNDED => [3701, '17 Min Read'],
     ];
 
@@ -280,7 +280,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
             $this->assertStringContainsString(htmlspecialchars($url, ENT_QUOTES), (string) $this->row(self::LEGALITY)->content, $url);
         }
         $this->assertStringContainsString('State actions on the draft HHS policy (as of 30 November 2026)', $html);
-        $this->assertStringContainsString('39 Min Read', $html);
+        $this->assertStringContainsString('42 Min Read', $html);
     }
 
     public function test_compounded_guide_kentucky_and_stakeholder_lines(): void

@@ -1,0 +1,1608 @@
+{
+ "_comment": "Proposed 2026_12_09_110000 payload (DRAFT, not in repo). old_values and drift.expected are the live peptidemap.com encyclopedia props re-read 9 Dec 2026. Each post appends new regulatory subsections and references at the end; existing entries are unchanged. regulatory_important_note is a sibling drift guard and is not written. _live is documentation only.",
+ "posts": {
+  "retatrutide": {
+   "category_slug": "retatrutide",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "Development Status",
+        "entries": [
+         {
+          "type": "content",
+          "value": "Retatrutide is not FDA-approved. Phase 3 TRIUMPH results are published, including TRIUMPH-1 (The New England Journal of Medicine, 29 Sep 2026) and TRIUMPH-2 (The Lancet, 29 Sep 2026). Eli Lilly has said it plans to file a U.S. application no later than Q1 2027. A filing plan is not approval. Research-grade retatrutide on PeptideMap is listed for research-use (RUO) comparison only. It is not clinical trial supply, not a prescription, and not medical advice."
+         }
+        ]
+       },
+       {
+        "title": "Development status (investigational)",
+        "entries": [
+         {
+          "type": "content",
+          "value": "Retatrutide is an investigational GIP/GLP-1/glucagon receptor agonist. It is not approved by the FDA (or EMA / other regulators cited here) for any indication and is not commercially marketed by Eli Lilly as a prescription medicine. PeptideMap vendor listings are RUO / research-use comparison data only — not trial supply and not prescriptions."
+         },
+         {
+          "type": "item",
+          "value": "Company materials continue to describe retatrutide as an investigational molecule that cannot be legally sold or marketed for human use pending approval pathways."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "Development Status",
+       "entries": [
+        {
+         "type": "content",
+         "value": "Retatrutide is not FDA-approved. Phase 3 TRIUMPH results are published, including TRIUMPH-1 (The New England Journal of Medicine, 29 Sep 2026) and TRIUMPH-2 (The Lancet, 29 Sep 2026). Eli Lilly has said it plans to file a U.S. application no later than Q1 2027. A filing plan is not approval. Research-grade retatrutide on PeptideMap is listed for research-use (RUO) comparison only. It is not clinical trial supply, not a prescription, and not medical advice."
+        }
+       ]
+      },
+      {
+       "title": "Development status (investigational)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "Retatrutide is an investigational GIP/GLP-1/glucagon receptor agonist. It is not approved by the FDA (or EMA / other regulators cited here) for any indication and is not commercially marketed by Eli Lilly as a prescription medicine. PeptideMap vendor listings are RUO / research-use comparison data only — not trial supply and not prescriptions."
+        },
+        {
+         "type": "item",
+         "value": "Company materials continue to describe retatrutide as an investigational molecule that cannot be legally sold or marketed for human use pending approval pathways."
+        }
+       ]
+      },
+      {
+       "title": "Unapproved retatrutide products (FDA, page current as of 2 December 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "FDA's page, current as of 2 December 2026, says the agency has received adverse event reports, including reports of death, describing consumers who used retatrutide products, including products labeled as for research or not for human use. These are reports; they do not by themselves establish that retatrutide caused any event. Retatrutide is not FDA-approved. Products sold online under this name are not Lilly trial supply."
+        }
+       ]
+      },
+      {
+       "title": "TRIUMPH-5 topline (Eli Lilly, 7 December 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "On 7 December 2026, Eli Lilly, the developer of both drugs, reported topline results from TRIUMPH-5, a randomized, double-blind Phase 3 trial comparing retatrutide with Zepbound (tirzepatide) in adults with Class 2 or 3 obesity (BMI of 35 or higher), with or without type 2 diabetes, at the maximum tolerated dose of each drug. Lilly said retatrutide met the primary endpoint, percent change in body weight at 80 weeks. Lilly also said the most common adverse events in both arms were gastrointestinal and that discontinuations due to adverse events were higher with retatrutide than with Zepbound. These are company-reported topline results from Lilly's efficacy-estimand analysis, not peer-reviewed; Lilly said detailed results will be presented at a future medical meeting and published in a peer-reviewed journal. Retatrutide remains investigational and is not FDA-approved."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "title": "New England Journal of Medicine (2023)",
+        "authors": "Jastreboff et al.",
+        "description": "Phase 2 trial of retatrutide for obesity showing 24.2% weight reduction."
+       },
+       {
+        "title": "The Lancet (2023)",
+        "authors": "Rosenstock et al.",
+        "description": "Retatrutide Phase 2 efficacy and safety in type 2 diabetes."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.prnewswire.com/news-releases/lillys-triple-agonist-retatrutide-delivered-substantial-weight-loss-and-a1c-reduction-underscoring-its-potential-promise-for-people-with-obesity-and-type-2-diabetes-302891798.html",
+          "label": "PR Newswire"
+         }
+        ],
+        "title": "TRIUMPH-2 detailed results press release",
+        "authors": "Eli Lilly and Company",
+        "citation": "PR Newswire, 29 Sep 2026",
+        "description": "Efficacy estimand weight and A1C results at 80 weeks for retatrutide vs placebo in T2D with obesity/overweight."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(26)01861-1/abstract",
+          "label": "Lancet abstract"
+         }
+        ],
+        "title": "Retatrutide in adults with obesity and type 2 diabetes (TRIUMPH-2)",
+        "authors": "The Lancet",
+        "citation": "DOI 10.1016/S0140-6736(26)01861-1; NCT05929079; 29 Sep 2026",
+        "description": "Treatment-regimen estimand Findings: −11.9% / −16.8% / −18.8% vs −5.1% placebo; ETDs −6.9% / −11.8% / −13.8%."
+       },
+       {
+        "links": [],
+        "title": "Phase 2 obesity trial (background)",
+        "authors": "Jastreboff et al.",
+        "citation": "NEJM 2023",
+        "description": "Background Phase 2 obesity data; different population/duration than TRIUMPH-2."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42814954/",
+          "label": "PubMed"
+         },
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2604169",
+          "label": "DOI"
+         }
+        ],
+        "title": "Retatrutide, a Triple Hormone Receptor Agonist, for Treatment of Obesity (TRIUMPH-1)",
+        "authors": "Jastreboff et al. for the TRIUMPH-1 Investigators",
+        "citation": "N Engl J Med. 2026 Sep 29. DOI 10.1056/NEJMoa2604169. PMID 42814954. NCT05929066.",
+        "description": "Abstract weight result is the treatment-regimen estimand: −17.6%, −23.7%, and −25.0% versus −3.9% placebo. −28.3% is not the abstract figure."
+       },
+       {
+        "links": [
+         {
+          "url": "https://medical.lilly.com/us/products/answers/what-are-the-results-of-retatrutide-from-triumph-1-in-participants-with-obesity-or-overweight-without-type-2-diabetes-386151",
+          "label": "Lilly Medical"
+         }
+        ],
+        "title": "Lilly Medical table of TRIUMPH-1 outcomes",
+        "authors": "Eli Lilly and Company",
+        "citation": "Lilly Medical document 386151, citing NEJM DOI 10.1056/NEJMoa2604169.",
+        "description": "Efficacy estimand percent change in body weight: −19.0%, −25.9%, and −28.3% versus −2.2% placebo. The treatment-regimen row matches the NEJM abstract."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.prnewswire.com/news-releases/lillys-triple-agonist-retatrutide-successful-in-two-additional-phase-3-obesity-trials-delivering-significant-improvements-in-weight-and-a1c-302832674.html",
+          "label": "PR Newswire"
+         }
+        ],
+        "title": "Eli Lilly topline on two additional Phase 3 retatrutide trials (TRIUMPH-3)",
+        "authors": "Eli Lilly and Company",
+        "citation": "PR Newswire, 23 Jul 2026. NCT05882045.",
+        "description": "Topline only. Efficacy-estimand weight change −21.6% (9 mg) and −22.6% (12 mg) versus −3.2% placebo. Pre-specified MACE-5 and MACE-3 hazard ratios have 95% confidence intervals that include 1. Not a peer-reviewed cardiovascular-outcomes paper."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42904878/",
+          "label": "PubMed"
+         },
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2611477",
+          "label": "DOI"
+         }
+        ],
+        "title": "Retatrutide Once Weekly for Treatment of Obstructive Sleep Apnea",
+        "authors": "Grunstein RR, Somers VK, Azarbarzin A, et al.; TRIUMPH-1-OSA and TRIUMPH-2-OSA Investigators",
+        "citation": "N Engl J Med. Published online 20 October 2026. DOI 10.1056/NEJMoa2611477. PMID 42904878. ClinicalTrials.gov NCT05929066, NCT05929079.",
+        "description": "Developer-affiliated: funded by Eli Lilly. Primary end point: change in AHI at 80 weeks (hybrid-treatment estimand); ITT results also reported."
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "New England Journal of Medicine (2023)",
+       "authors": "Jastreboff et al.",
+       "description": "Phase 2 trial of retatrutide for obesity showing 24.2% weight reduction."
+      },
+      {
+       "title": "The Lancet (2023)",
+       "authors": "Rosenstock et al.",
+       "description": "Retatrutide Phase 2 efficacy and safety in type 2 diabetes."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.prnewswire.com/news-releases/lillys-triple-agonist-retatrutide-delivered-substantial-weight-loss-and-a1c-reduction-underscoring-its-potential-promise-for-people-with-obesity-and-type-2-diabetes-302891798.html",
+         "label": "PR Newswire"
+        }
+       ],
+       "title": "TRIUMPH-2 detailed results press release",
+       "authors": "Eli Lilly and Company",
+       "citation": "PR Newswire, 29 Sep 2026",
+       "description": "Efficacy estimand weight and A1C results at 80 weeks for retatrutide vs placebo in T2D with obesity/overweight."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.thelancet.com/journals/lancet/article/PIIS0140-6736(26)01861-1/abstract",
+         "label": "Lancet abstract"
+        }
+       ],
+       "title": "Retatrutide in adults with obesity and type 2 diabetes (TRIUMPH-2)",
+       "authors": "The Lancet",
+       "citation": "DOI 10.1016/S0140-6736(26)01861-1; NCT05929079; 29 Sep 2026",
+       "description": "Treatment-regimen estimand Findings: −11.9% / −16.8% / −18.8% vs −5.1% placebo; ETDs −6.9% / −11.8% / −13.8%."
+      },
+      {
+       "links": [],
+       "title": "Phase 2 obesity trial (background)",
+       "authors": "Jastreboff et al.",
+       "citation": "NEJM 2023",
+       "description": "Background Phase 2 obesity data; different population/duration than TRIUMPH-2."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/42814954/",
+         "label": "PubMed"
+        },
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2604169",
+         "label": "DOI"
+        }
+       ],
+       "title": "Retatrutide, a Triple Hormone Receptor Agonist, for Treatment of Obesity (TRIUMPH-1)",
+       "authors": "Jastreboff et al. for the TRIUMPH-1 Investigators",
+       "citation": "N Engl J Med. 2026 Sep 29. DOI 10.1056/NEJMoa2604169. PMID 42814954. NCT05929066.",
+       "description": "Abstract weight result is the treatment-regimen estimand: −17.6%, −23.7%, and −25.0% versus −3.9% placebo. −28.3% is not the abstract figure."
+      },
+      {
+       "links": [
+        {
+         "url": "https://medical.lilly.com/us/products/answers/what-are-the-results-of-retatrutide-from-triumph-1-in-participants-with-obesity-or-overweight-without-type-2-diabetes-386151",
+         "label": "Lilly Medical"
+        }
+       ],
+       "title": "Lilly Medical table of TRIUMPH-1 outcomes",
+       "authors": "Eli Lilly and Company",
+       "citation": "Lilly Medical document 386151, citing NEJM DOI 10.1056/NEJMoa2604169.",
+       "description": "Efficacy estimand percent change in body weight: −19.0%, −25.9%, and −28.3% versus −2.2% placebo. The treatment-regimen row matches the NEJM abstract."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.prnewswire.com/news-releases/lillys-triple-agonist-retatrutide-successful-in-two-additional-phase-3-obesity-trials-delivering-significant-improvements-in-weight-and-a1c-302832674.html",
+         "label": "PR Newswire"
+        }
+       ],
+       "title": "Eli Lilly topline on two additional Phase 3 retatrutide trials (TRIUMPH-3)",
+       "authors": "Eli Lilly and Company",
+       "citation": "PR Newswire, 23 Jul 2026. NCT05882045.",
+       "description": "Topline only. Efficacy-estimand weight change −21.6% (9 mg) and −22.6% (12 mg) versus −3.2% placebo. Pre-specified MACE-5 and MACE-3 hazard ratios have 95% confidence intervals that include 1. Not a peer-reviewed cardiovascular-outcomes paper."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/42904878/",
+         "label": "PubMed"
+        },
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2611477",
+         "label": "DOI"
+        }
+       ],
+       "title": "Retatrutide Once Weekly for Treatment of Obstructive Sleep Apnea",
+       "authors": "Grunstein RR, Somers VK, Azarbarzin A, et al.; TRIUMPH-1-OSA and TRIUMPH-2-OSA Investigators",
+       "citation": "N Engl J Med. Published online 20 October 2026. DOI 10.1056/NEJMoa2611477. PMID 42904878. ClinicalTrials.gov NCT05929066, NCT05929079.",
+       "description": "Developer-affiliated: funded by Eli Lilly. Primary end point: change in AHI at 80 weeks (hybrid-treatment estimand); ITT results also reported."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+         "label": "FDA"
+        }
+       ],
+       "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+       "authors": "U.S. Food and Drug Administration",
+       "citation": "FDA, content current as of 2 December 2026.",
+       "description": "FDA says it has received adverse event reports, including reports of death, describing consumers who used retatrutide products, including products labeled as for research or not for human use."
+      },
+      {
+       "links": [
+        {
+         "url": "https://investor.lilly.com/news-releases/news-release-details/lillys-retatrutide-first-therapy-deliver-superior-weight-loss-vs",
+         "label": "Lilly news release"
+        }
+       ],
+       "title": "Lilly news release: TRIUMPH-5 topline results, retatrutide compared with Zepbound (tirzepatide)",
+       "authors": "Eli Lilly and Company",
+       "citation": "Lilly news release, 7 December 2026. Company-reported; PeptideMap uses a descriptive title, not Lilly's headline.",
+       "description": "Company-reported topline results from TRIUMPH-5 (efficacy estimand) from the developer of both drugs. Not peer reviewed."
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "Retatrutide is investigational and not approved by the FDA, EMA, or other regulators for any indication. Lilly said on 29 September 2026 that it plans to submit a Biologics License Application (BLA) in Q1 2027. A filing plan is not marketing authorization. PeptideMap is not a pharmacy or clinic. Vendor listings are RUO / research-use comparison data only — not prescriptions and not clinical-trial supply. Products sold online under this name are not Lilly trial supply."
+     ]
+    }
+   }
+  },
+  "survodutide": {
+   "category_slug": "Survodutide",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "Pipeline status",
+        "entries": [
+         {
+          "type": "content",
+          "value": "No FDA approval identified as of draft research (late 2026 secondary trackers also report no NDA announcement—re-verify at publish)."
+         },
+         {
+          "type": "content",
+          "value": "Unapproved research-chemical listings are not lawful substitutes for eventual branded product (if approved)."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "Pipeline status",
+       "entries": [
+        {
+         "type": "content",
+         "value": "No FDA approval identified as of draft research (late 2026 secondary trackers also report no NDA announcement—re-verify at publish)."
+        },
+        {
+         "type": "content",
+         "value": "Unapproved research-chemical listings are not lawful substitutes for eventual branded product (if approved)."
+        }
+       ]
+      },
+      {
+       "title": "FDA warnings on products falsely labeled for research (page current as of 2 December 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "FDA's page, current as of 2 December 2026, says the agency has warned companies that illegally sold unapproved drugs containing semaglutide, tirzepatide, retatrutide, survodutide or mazdutide that are falsely labeled “for research purposes” or “not for human consumption.” The page does not describe any adverse event reports for survodutide."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42253238/",
+          "label": "Source"
+         },
+         {
+          "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2600751",
+          "label": "Source"
+         }
+        ],
+        "title": "Survodutide once weekly for the treatment of adults with obesity (SYNCHRONIZE-1)",
+        "authors": "le Roux CW et al.",
+        "citation": "N Engl J Med. 2026. PMID 42253238. doi:10.1056/NEJMoa2600751",
+        "description": "Phase 3 obesity primary—cite for efficacy numbers."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42252333/",
+          "label": "Source"
+         }
+        ],
+        "title": "Survodutide in adults with obesity and MASLD (SYNCHRONIZE-MASLD)",
+        "authors": "",
+        "citation": "PMID 42252333",
+        "description": "Phase 3 MASLD primary publication."
+       },
+       {
+        "links": [
+         {
+          "url": "https://clinicaltrials.gov/study/NCT06066515",
+          "label": "Source"
+         }
+        ],
+        "title": "ClinicalTrials.gov SYNCHRONIZE-1",
+        "authors": "",
+        "citation": "NCT06066515",
+        "description": ""
+       },
+       {
+        "links": [],
+        "title": "Survodutide development context (Zealand/Boehringer)",
+        "authors": "company pipeline materials",
+        "citation": "",
+        "description": "Dual agonist positioning; investigational status (not approval)."
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/42253238/",
+         "label": "Source"
+        },
+        {
+         "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2600751",
+         "label": "Source"
+        }
+       ],
+       "title": "Survodutide once weekly for the treatment of adults with obesity (SYNCHRONIZE-1)",
+       "authors": "le Roux CW et al.",
+       "citation": "N Engl J Med. 2026. PMID 42253238. doi:10.1056/NEJMoa2600751",
+       "description": "Phase 3 obesity primary—cite for efficacy numbers."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/42252333/",
+         "label": "Source"
+        }
+       ],
+       "title": "Survodutide in adults with obesity and MASLD (SYNCHRONIZE-MASLD)",
+       "authors": "",
+       "citation": "PMID 42252333",
+       "description": "Phase 3 MASLD primary publication."
+      },
+      {
+       "links": [
+        {
+         "url": "https://clinicaltrials.gov/study/NCT06066515",
+         "label": "Source"
+        }
+       ],
+       "title": "ClinicalTrials.gov SYNCHRONIZE-1",
+       "authors": "",
+       "citation": "NCT06066515",
+       "description": ""
+      },
+      {
+       "links": [],
+       "title": "Survodutide development context (Zealand/Boehringer)",
+       "authors": "company pipeline materials",
+       "citation": "",
+       "description": "Dual agonist positioning; investigational status (not approval)."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+         "label": "FDA"
+        }
+       ],
+       "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+       "authors": "U.S. Food and Drug Administration",
+       "citation": "FDA, content current as of 2 December 2026.",
+       "description": "FDA says it has warned companies that illegally sold unapproved drugs containing semaglutide, tirzepatide, retatrutide, survodutide or mazdutide that are falsely labeled “for research purposes” or “not for human consumption.”"
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "FDA designations (Fast Track / Breakthrough for MASH path per sponsor) are not approvals."
+     ]
+    }
+   }
+  },
+  "mazdutide": {
+   "category_slug": "Mazdutide",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "Jurisdiction split",
+        "entries": [
+         {
+          "type": "content",
+          "value": "NMPA approvals are China-specific. FDA approval was not identified for this draft."
+         },
+         {
+          "type": "content",
+          "value": "Unapproved U.S. “research mazdutide” is a different commercial reality from Xinermei."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "Jurisdiction split",
+       "entries": [
+        {
+         "type": "content",
+         "value": "NMPA approvals are China-specific. FDA approval was not identified for this draft."
+        },
+        {
+         "type": "content",
+         "value": "Unapproved U.S. “research mazdutide” is a different commercial reality from Xinermei."
+        }
+       ]
+      },
+      {
+       "title": "FDA warnings on products falsely labeled for research (page current as of 2 December 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "FDA's page, current as of 2 December 2026, says the agency has warned companies that illegally sold unapproved drugs containing semaglutide, tirzepatide, retatrutide, survodutide or mazdutide that are falsely labeled “for research purposes” or “not for human consumption.” The page does not describe any adverse event reports for mazdutide."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "links": [
+         {
+          "url": "https://www.prnewswire.com/news-releases/innovent-announces-mazdutide-received-approval-from-chinas-nmpa-for-glycemic-control-in-adults-with-type-2-diabetes-302561434.html",
+          "label": "Source"
+         }
+        ],
+        "title": "Innovent",
+        "authors": "Innovent Biologics",
+        "citation": "company/PR announcement, 19 Sep 2025",
+        "description": "Second China indication announcement."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0919/2025091900814.pdf",
+          "label": "Source"
+         }
+        ],
+        "title": "Innovent HKEX voluntary announcement (T2D NMPA approval)",
+        "authors": "Innovent",
+        "citation": "19 Sep 2025 filing",
+        "description": ""
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41028652/",
+          "label": "Source"
+         }
+        ],
+        "title": "Mazdutide: First Approval (Drugs review)",
+        "authors": "",
+        "citation": "PMID 41028652",
+        "description": "Secondary approval review summarizing China authorizations—cross-check dates against Innovent primaries."
+       },
+       {
+        "links": [
+         {
+          "url": "https://peptidemap.com/encyclopedia/Survodutide",
+          "label": "Source"
+         }
+        ],
+        "title": "Related dual-agonist encyclopedia",
+        "authors": "Peptidemap",
+        "citation": "",
+        "description": ""
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "links": [
+        {
+         "url": "https://www.prnewswire.com/news-releases/innovent-announces-mazdutide-received-approval-from-chinas-nmpa-for-glycemic-control-in-adults-with-type-2-diabetes-302561434.html",
+         "label": "Source"
+        }
+       ],
+       "title": "Innovent",
+       "authors": "Innovent Biologics",
+       "citation": "company/PR announcement, 19 Sep 2025",
+       "description": "Second China indication announcement."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2025/0919/2025091900814.pdf",
+         "label": "Source"
+        }
+       ],
+       "title": "Innovent HKEX voluntary announcement (T2D NMPA approval)",
+       "authors": "Innovent",
+       "citation": "19 Sep 2025 filing",
+       "description": ""
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/41028652/",
+         "label": "Source"
+        }
+       ],
+       "title": "Mazdutide: First Approval (Drugs review)",
+       "authors": "",
+       "citation": "PMID 41028652",
+       "description": "Secondary approval review summarizing China authorizations—cross-check dates against Innovent primaries."
+      },
+      {
+       "links": [
+        {
+         "url": "https://peptidemap.com/encyclopedia/Survodutide",
+         "label": "Source"
+        }
+       ],
+       "title": "Related dual-agonist encyclopedia",
+       "authors": "Peptidemap",
+       "citation": "",
+       "description": ""
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+         "label": "FDA"
+        }
+       ],
+       "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+       "authors": "U.S. Food and Drug Administration",
+       "citation": "FDA, content current as of 2 December 2026.",
+       "description": "FDA says it has warned companies that illegally sold unapproved drugs containing semaglutide, tirzepatide, retatrutide, survodutide or mazdutide that are falsely labeled “for research purposes” or “not for human consumption.”"
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "China approval does not create U.S. marketing authorization."
+     ]
+    }
+   }
+  },
+  "semaglutide": {
+   "category_slug": "semaglutide",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "FDA Status",
+        "entries": [
+         {
+          "type": "content",
+          "value": "This compound has FDA-approved branded formulations for specific indications. Research-grade versions available through peptide vendors are not equivalent to pharmaceutical products and are designated for research use only."
+         }
+        ]
+       },
+       {
+        "title": "NAION safety reviews (Health Canada, 25 November 2026; EMA)",
+        "entries": [
+         {
+          "type": "content",
+          "value": "On 25 November 2026, Health Canada warned of a very rare but serious risk of vision loss with semaglutide drugs after a safety review found a possible link between prescription semaglutide drugs and the risk of non-arteritic anterior ischemic optic neuropathy (NAION), an eye condition that causes sudden painless vision loss or vision changes due to reduced blood flow to the optic nerve; Health Canada states that the risk of developing NAION with semaglutide is very rare (public advisory RA-83010). Separately, the European Medicines Agency's Pharmacovigilance Risk Assessment Committee concluded on 6 June 2025 that NAION is a very rare side effect of semaglutide medicines. The current EU product information for those medicines, checked on 30 November 2026, states that data from epidemiological studies indicates an increased risk for NAION during treatment with semaglutide."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "FDA Status",
+       "entries": [
+        {
+         "type": "content",
+         "value": "This compound has FDA-approved branded formulations for specific indications. Research-grade versions available through peptide vendors are not equivalent to pharmaceutical products and are designated for research use only."
+        }
+       ]
+      },
+      {
+       "title": "NAION safety reviews (Health Canada, 25 November 2026; EMA)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "On 25 November 2026, Health Canada warned of a very rare but serious risk of vision loss with semaglutide drugs after a safety review found a possible link between prescription semaglutide drugs and the risk of non-arteritic anterior ischemic optic neuropathy (NAION), an eye condition that causes sudden painless vision loss or vision changes due to reduced blood flow to the optic nerve; Health Canada states that the risk of developing NAION with semaglutide is very rare (public advisory RA-83010). Separately, the European Medicines Agency's Pharmacovigilance Risk Assessment Committee concluded on 6 June 2025 that NAION is a very rare side effect of semaglutide medicines. The current EU product information for those medicines, checked on 30 November 2026, states that data from epidemiological studies indicates an increased risk for NAION during treatment with semaglutide."
+        }
+       ]
+      },
+      {
+       "title": "Compounded semaglutide: FDA adverse event reports (as of 31 October 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "FDA's page, current as of 2 December 2026, says that as of 31 October 2026 the agency had received more than 1,150 reports of adverse events associated with compounded semaglutide. FDA says such events are likely underreported because federal law does not require state-licensed pharmacies that are not outsourcing facilities to submit them, and that it is not always possible to determine whether an adverse event directly resulted from use of the drug or whether other factors contributed. The page gives no denominator, so the count cannot be read as a rate or compared across drugs."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "links": [],
+        "title": "New England Journal of Medicine (2021) — STEP-1",
+        "authors": "Wilding JPH et al."
+       },
+       {
+        "links": [],
+        "title": "New England Journal of Medicine (2016) — SUSTAIN-6",
+        "authors": "Marso SP et al."
+       },
+       {
+        "links": [],
+        "title": "New England Journal of Medicine (2023) — SELECT",
+        "authors": "Lincoff AM et al."
+       },
+       {
+        "links": [],
+        "title": "The Lancet (2019) — PIONEER-6",
+        "authors": "Husain M et al."
+       },
+       {
+        "links": [],
+        "title": "Diabetes Care (2020)",
+        "authors": "Pratley RE et al."
+       },
+       {
+        "links": [
+         {
+          "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+          "label": "PeptideMap"
+         }
+        ],
+        "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+        "authors": "PeptideMap",
+        "citation": "PeptideMap educational compare page, 22 October 2026.",
+        "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+       },
+       {
+        "links": [
+         {
+          "url": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-very-rare-serious-risk-vision-loss-semaglutide-drugs",
+          "label": "Health Canada"
+         }
+        ],
+        "title": "Health Canada warns of very rare but serious risk of vision loss with semaglutide drugs",
+        "authors": "Health Canada",
+        "citation": "Health Canada public advisory RA-83010, 25 November 2026.",
+        "description": "Safety review found a possible link between prescription semaglutide drugs and NAION; Health Canada describes the risk as very rare."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.ema.europa.eu/en/news/prac-concludes-eye-condition-naion-very-rare-side-effect-semaglutide-medicines-ozempic-rybelsus-wegovy",
+          "label": "European Medicines Agency"
+         }
+        ],
+        "title": "PRAC concludes eye condition NAION is a very rare side effect of semaglutide medicines Ozempic, Rybelsus and Wegovy",
+        "authors": "European Medicines Agency",
+        "citation": "EMA Pharmacovigilance Risk Assessment Committee, 6 June 2025 (news announcement revised 13 June 2025).",
+        "description": "PRAC concluded that NAION is a very rare side effect of semaglutide. Current EU product information, checked 30 November 2026, carries corresponding section 4.4 wording."
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "links": [],
+       "title": "New England Journal of Medicine (2021) — STEP-1",
+       "authors": "Wilding JPH et al."
+      },
+      {
+       "links": [],
+       "title": "New England Journal of Medicine (2016) — SUSTAIN-6",
+       "authors": "Marso SP et al."
+      },
+      {
+       "links": [],
+       "title": "New England Journal of Medicine (2023) — SELECT",
+       "authors": "Lincoff AM et al."
+      },
+      {
+       "links": [],
+       "title": "The Lancet (2019) — PIONEER-6",
+       "authors": "Husain M et al."
+      },
+      {
+       "links": [],
+       "title": "Diabetes Care (2020)",
+       "authors": "Pratley RE et al."
+      },
+      {
+       "links": [
+        {
+         "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+         "label": "PeptideMap"
+        }
+       ],
+       "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+       "authors": "PeptideMap",
+       "citation": "PeptideMap educational compare page, 22 October 2026.",
+       "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+      },
+      {
+       "links": [
+        {
+         "url": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-very-rare-serious-risk-vision-loss-semaglutide-drugs",
+         "label": "Health Canada"
+        }
+       ],
+       "title": "Health Canada warns of very rare but serious risk of vision loss with semaglutide drugs",
+       "authors": "Health Canada",
+       "citation": "Health Canada public advisory RA-83010, 25 November 2026.",
+       "description": "Safety review found a possible link between prescription semaglutide drugs and NAION; Health Canada describes the risk as very rare."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.ema.europa.eu/en/news/prac-concludes-eye-condition-naion-very-rare-side-effect-semaglutide-medicines-ozempic-rybelsus-wegovy",
+         "label": "European Medicines Agency"
+        }
+       ],
+       "title": "PRAC concludes eye condition NAION is a very rare side effect of semaglutide medicines Ozempic, Rybelsus and Wegovy",
+       "authors": "European Medicines Agency",
+       "citation": "EMA Pharmacovigilance Risk Assessment Committee, 6 June 2025 (news announcement revised 13 June 2025).",
+       "description": "PRAC concluded that NAION is a very rare side effect of semaglutide. Current EU product information, checked 30 November 2026, carries corresponding section 4.4 wording."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+         "label": "FDA"
+        }
+       ],
+       "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+       "authors": "U.S. Food and Drug Administration",
+       "citation": "FDA, content current as of 2 December 2026.",
+       "description": "FDA says that, as of 31 October 2026, it had received more than 1,150 reports of adverse events associated with compounded semaglutide."
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "Semaglutide has multiple FDA approvals as branded products. Research-grade semaglutide is not equivalent and is for research use only."
+     ]
+    }
+   }
+  },
+  "tirzepatide": {
+   "category_slug": "tirzepatide",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "FDA Status",
+        "entries": [
+         {
+          "type": "content",
+          "value": "Tirzepatide is FDA-approved as branded medicines from Eli Lilly. Mounjaro is approved for type 2 diabetes (May 2022) and to lower the risk of major cardiovascular events in adults with type 2 diabetes at high cardiovascular risk (August 2026). Zepbound is approved for chronic weight management (November 2023) and for moderate to severe obstructive sleep apnea in adults with obesity (December 2024)."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "FDA Status",
+       "entries": [
+        {
+         "type": "content",
+         "value": "Tirzepatide is FDA-approved as branded medicines from Eli Lilly. Mounjaro is approved for type 2 diabetes (May 2022) and to lower the risk of major cardiovascular events in adults with type 2 diabetes at high cardiovascular risk (August 2026). Zepbound is approved for chronic weight management (November 2023) and for moderate to severe obstructive sleep apnea in adults with obesity (December 2024)."
+        }
+       ]
+      },
+      {
+       "title": "Compounded tirzepatide: FDA adverse event reports (as of 31 October 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "FDA's page, current as of 2 December 2026, says that as of 31 October 2026 the agency had received more than 900 reports of adverse events associated with compounded tirzepatide. FDA says such events are likely underreported because federal law does not require state-licensed pharmacies that are not outsourcing facilities to submit them, and that it is not always possible to determine whether an adverse event directly resulted from use of the drug or whether other factors contributed. The page gives no denominator, so the count cannot be read as a rate or compared across drugs."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2206038",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2022), SURMOUNT-1",
+        "authors": "Jastreboff AM et al.",
+        "citation": "N Engl J Med 2022;387:205-216"
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2107519",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2021), SURPASS-2",
+        "authors": "Frías JP et al.",
+        "citation": "N Engl J Med 2021;385:503-515"
+       },
+       {
+        "links": [
+         {
+          "url": "https://insight.jci.org/articles/view/140532",
+          "label": "JCI Insight"
+         }
+        ],
+        "title": "JCI Insight (2020), imbalanced and biased dual GIP and GLP-1 receptor agonist",
+        "authors": "Willard FS et al.",
+        "citation": "JCI Insight 2020;5(17):e140532"
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37385275/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "The Lancet (2023), SURMOUNT-2",
+        "authors": "Garvey WT et al."
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2505928",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2025), SURPASS-CVOT",
+        "authors": "Nicholls SJ et al.",
+        "citation": "N Engl J Med 2025;393:2409-2420",
+        "description": null
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2404881",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2024), SURMOUNT-OSA",
+        "authors": "Malhotra A et al.",
+        "citation": "N Engl J Med 2024;391:1193-1205",
+        "description": null
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2401943",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2024), SYNERGY-NASH",
+        "authors": "Loomba R et al.",
+        "citation": "doi:10.1056/NEJMoa2401943",
+        "description": null
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1056/NEJMoa2410027",
+          "label": "NEJM"
+         }
+        ],
+        "title": "New England Journal of Medicine (2025), SUMMIT",
+        "authors": "Packer M et al.",
+        "citation": "N Engl J Med 2025;392:427-437",
+        "description": null
+       },
+       {
+        "links": [
+         {
+          "url": "https://doi.org/10.1016/j.molmet.2018.09.009",
+          "label": "Molecular Metabolism"
+         }
+        ],
+        "title": "Molecular Metabolism (2018), LY3298176 discovery and first clinical data",
+        "authors": "Coskun T et al.",
+        "citation": "Mol Metab 2018;18:3-14",
+        "description": null
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2206038",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2022), SURMOUNT-1",
+       "authors": "Jastreboff AM et al.",
+       "citation": "N Engl J Med 2022;387:205-216"
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2107519",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2021), SURPASS-2",
+       "authors": "Frías JP et al.",
+       "citation": "N Engl J Med 2021;385:503-515"
+      },
+      {
+       "links": [
+        {
+         "url": "https://insight.jci.org/articles/view/140532",
+         "label": "JCI Insight"
+        }
+       ],
+       "title": "JCI Insight (2020), imbalanced and biased dual GIP and GLP-1 receptor agonist",
+       "authors": "Willard FS et al.",
+       "citation": "JCI Insight 2020;5(17):e140532"
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/37385275/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "The Lancet (2023), SURMOUNT-2",
+       "authors": "Garvey WT et al."
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2505928",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2025), SURPASS-CVOT",
+       "authors": "Nicholls SJ et al.",
+       "citation": "N Engl J Med 2025;393:2409-2420",
+       "description": null
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2404881",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2024), SURMOUNT-OSA",
+       "authors": "Malhotra A et al.",
+       "citation": "N Engl J Med 2024;391:1193-1205",
+       "description": null
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2401943",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2024), SYNERGY-NASH",
+       "authors": "Loomba R et al.",
+       "citation": "doi:10.1056/NEJMoa2401943",
+       "description": null
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1056/NEJMoa2410027",
+         "label": "NEJM"
+        }
+       ],
+       "title": "New England Journal of Medicine (2025), SUMMIT",
+       "authors": "Packer M et al.",
+       "citation": "N Engl J Med 2025;392:427-437",
+       "description": null
+      },
+      {
+       "links": [
+        {
+         "url": "https://doi.org/10.1016/j.molmet.2018.09.009",
+         "label": "Molecular Metabolism"
+        }
+       ],
+       "title": "Molecular Metabolism (2018), LY3298176 discovery and first clinical data",
+       "authors": "Coskun T et al.",
+       "citation": "Mol Metab 2018;18:3-14",
+       "description": null
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+         "label": "FDA"
+        }
+       ],
+       "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+       "authors": "U.S. Food and Drug Administration",
+       "citation": "FDA, content current as of 2 December 2026.",
+       "description": "FDA says that, as of 31 October 2026, it had received more than 900 reports of adverse events associated with compounded tirzepatide."
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "Tirzepatide is FDA-approved as Mounjaro and Zepbound. Research-grade tirzepatide listed on Peptidemap is neither of these medicines and is for laboratory research use only, not for human consumption."
+     ]
+    }
+   }
+  },
+  "BPC-157": {
+   "category_slug": "BPC-157",
+   "columns": {
+    "regulatory_subsections": {
+     "old_values": [
+      [
+       {
+        "title": "Current Approval Status",
+        "entries": [
+         {
+          "type": "content",
+          "value": "As of now, no country has approved BPC-157 as a prescription drug. It's not available through legitimate pharmacies for medical use. The peptide is officially designated for research use only."
+         }
+        ]
+       },
+       {
+        "title": "United States",
+        "entries": [
+         {
+          "type": "content",
+          "value": "As of 29 October 2026, BPC-157 is not FDA-approved.\n\nProducts sold as \"research chemicals\" are not FDA-regulated drugs. Many websites sell BPC-157 with disclaimers that it is not for human use."
+         }
+        ]
+       },
+       {
+        "title": "World Anti-Doping Agency (WADA)",
+        "entries": [
+         {
+          "type": "content",
+          "value": "WADA has banned BPC-157 for athletes under the class of \"S0: Non-approved substances.\" This means athletes can face sanctions if caught using it in sport. The ban signals that BPC-157 is considered experimental and not recognized as a legitimate medication."
+         }
+        ]
+       },
+       {
+        "title": "Animal Safety Data",
+        "entries": [
+         {
+          "type": "content",
+          "value": "One attractive feature of BPC-157 in research is its apparently favorable safety profile in animals. Toxicology studies have found no lethal dose even at extremely high amounts:"
+         },
+         {
+          "type": "item",
+          "value": "In rats, a single injection of 20 mg per kilogram caused no deaths or obvious toxic effects"
+         },
+         {
+          "type": "item",
+          "value": "In dogs, daily injections for a month at doses up to 1 mg/kg showed no significant adverse effects compared to control animals"
+         },
+         {
+          "type": "item",
+          "value": "Studies reported no changes in body weight, behavior, or organ health attributable to BPC-157"
+         }
+        ]
+       },
+       {
+        "title": "Theoretical Concerns",
+        "entries": [
+         {
+          "type": "content",
+          "value": "The most prominent theoretical concern is BPC-157's ability to promote growth factors and blood vessel formation. While beneficial for healing injuries, this raises a question: could BPC-157 unintentionally help existing cancer cells grow or spread? Cancerous tumors often exploit the same pathways (like FAK/paxillin and VEGF) to invade tissues and nourish themselves with blood supply.\n\nThis idea is currently theoretical – no study has shown BPC-157 causes cancer in animals or humans. In fact, one lab test showed BPC-157 inhibited growth of a particular cancer cell line in culture. Nonetheless, experts urge caution until more is known about long-term effects."
+         }
+        ]
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "title": "Current Approval Status",
+       "entries": [
+        {
+         "type": "content",
+         "value": "As of now, no country has approved BPC-157 as a prescription drug. It's not available through legitimate pharmacies for medical use. The peptide is officially designated for research use only."
+        }
+       ]
+      },
+      {
+       "title": "United States",
+       "entries": [
+        {
+         "type": "content",
+         "value": "As of 29 October 2026, BPC-157 is not FDA-approved.\n\nProducts sold as \"research chemicals\" are not FDA-regulated drugs. Many websites sell BPC-157 with disclaimers that it is not for human use."
+        }
+       ]
+      },
+      {
+       "title": "World Anti-Doping Agency (WADA)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "WADA has banned BPC-157 for athletes under the class of \"S0: Non-approved substances.\" This means athletes can face sanctions if caught using it in sport. The ban signals that BPC-157 is considered experimental and not recognized as a legitimate medication."
+        }
+       ]
+      },
+      {
+       "title": "Animal Safety Data",
+       "entries": [
+        {
+         "type": "content",
+         "value": "One attractive feature of BPC-157 in research is its apparently favorable safety profile in animals. Toxicology studies have found no lethal dose even at extremely high amounts:"
+        },
+        {
+         "type": "item",
+         "value": "In rats, a single injection of 20 mg per kilogram caused no deaths or obvious toxic effects"
+        },
+        {
+         "type": "item",
+         "value": "In dogs, daily injections for a month at doses up to 1 mg/kg showed no significant adverse effects compared to control animals"
+        },
+        {
+         "type": "item",
+         "value": "Studies reported no changes in body weight, behavior, or organ health attributable to BPC-157"
+        }
+       ]
+      },
+      {
+       "title": "Theoretical Concerns",
+       "entries": [
+        {
+         "type": "content",
+         "value": "The most prominent theoretical concern is BPC-157's ability to promote growth factors and blood vessel formation. While beneficial for healing injuries, this raises a question: could BPC-157 unintentionally help existing cancer cells grow or spread? Cancerous tumors often exploit the same pathways (like FAK/paxillin and VEGF) to invade tissues and nourish themselves with blood supply.\n\nThis idea is currently theoretical – no study has shown BPC-157 causes cancer in animals or humans. In fact, one lab test showed BPC-157 inhibited growth of a particular cancer cell line in culture. Nonetheless, experts urge caution until more is known about long-term effects."
+        }
+       ]
+      },
+      {
+       "title": "Developer announcement: BPC-157 API manufacturing agreement (Peptide Development Labs, company-reported, 7 December 2026)",
+       "entries": [
+        {
+         "type": "content",
+         "value": "On 7 December 2026, Peptide Development Labs (PDL), a Canadian company developing an investigational BPC-157 drug candidate, announced a development and manufacturing agreement with Aurigene Pharmaceutical Services, a subsidiary of Dr. Reddy’s Laboratories, for the development and eventual cGMP manufacturing of BPC-157 acetate active pharmaceutical ingredient (API) for that candidate. This is a company-reported announcement from a developer-affiliated source. PDL's own forward-looking statements list definitive supply and quality agreements for cGMP manufacturing as a step still ahead, and PDL said it is preparing for its Health Canada filing. PDL states that neither BPC-157 nor its candidate has been approved for marketing by Health Canada or any other regulatory authority. An agreement, a filing plan or manufacturing-grade API is not an approval, and the announcement does not describe any product as available."
+        }
+       ]
+      }
+     ]
+    },
+    "references": {
+     "old_values": [
+      [
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21030672/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "The promoting effect of pentadecapeptide BPC 157 on tendon healing involves tendon outgrowth, cell survival, and cell migration",
+        "authors": "Chang CH, Tsai WC, Lin MS, Hsu YH, Pang JH",
+        "citation": "J Appl Physiol (1985). 2011;110(3):774–780. PMID 21030672.",
+        "description": "Ex vivo and in vitro study using rat Achilles tendon explants and cultured tendon fibroblasts: outgrowth, cell survival under oxidative stress, migration, and FAK–paxillin activation. Not an in vivo healing study."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.mdpi.com/1424-8247/18/2/185",
+          "label": "MDPI"
+         },
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40005999/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Multifunctionality and Possible Medical Application of the BPC 157 Peptide—Literature and Patent Review",
+        "authors": "Jóźwiak M, Bauer M, Kamysz W, et al.",
+        "citation": "Pharmaceuticals (Basel). 2025;18(2):185. PMID 40005999.",
+        "description": "Literature and patent review."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38675421/",
+          "label": "PubMed"
+         },
+         {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053547/",
+          "label": "PMC"
+         }
+        ],
+        "title": "The Stable Gastric Pentadecapeptide BPC 157 Pleiotropic Beneficial Activity and Its Possible Relations with Neurotransmitter Activity",
+        "authors": "Sikiric P, Boban Blagaic A, Strbe S, et al.",
+        "citation": "Pharmaceuticals (Basel). 2024;17(4):461. PMID 38675421.",
+        "description": "Review by the Zagreb group that first described BPC-157 (developer-affiliated)."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40131143/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Safety of Intravenous Infusion of BPC157 in Humans: A Pilot Study",
+        "authors": "Lee E, Burgess K",
+        "citation": "Altern Ther Health Med. 2025;31(5):20–24. PMID 40131143.",
+        "description": "Two-participant intravenous pilot at a private clinic; no control group; three days of follow-up."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/40756949/",
+          "label": "PubMed"
+         },
+         {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12313605/",
+          "label": "PMC"
+         }
+        ],
+        "title": "Emerging Use of BPC-157 in Orthopaedic Sports Medicine: A Systematic Review",
+        "authors": "Vasireddi N, Hahamyan H, Salata MJ, et al.",
+        "citation": "HSS J. 2025;21(4):485–495. PMID 40756949.",
+        "description": "Systematic review of 36 studies published 1993–2024 (35 preclinical, 1 clinical)."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.usada.org/spirit-of-sport/bpc-157-peptide-prohibited/",
+          "label": null
+         }
+        ],
+        "title": "USADA - U.S. Anti-Doping Agency (2020)",
+        "authors": null,
+        "citation": null,
+        "description": "BPC-157: Experimental Peptide Creates Risk for Athletes. Official announcement that BPC-157 is a prohibited, unapproved substance, not legal as a supplement."
+       },
+       {
+        "links": [
+         {
+          "url": "https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf",
+          "label": "WADA (PDF)"
+         }
+        ],
+        "title": "World Anti-Doping Code International Standard: Prohibited List 2026",
+        "authors": "World Anti-Doping Agency",
+        "citation": "In effect from 1 January 2026.",
+        "description": "Class S0 (Non-approved substances), prohibited at all times; BPC-157 is named as an example."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32334036/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Preclinical safety evaluation of body protective compound-157, a potential drug for treating various wounds",
+        "authors": "Xu C, Sun L, Ren F, et al.",
+        "citation": "Regul Toxicol Pharmacol. 2020;114:104665. PMID 32334036.",
+        "description": "Acute and 28-day toxicity and embryo-fetal toxicity studies by intramuscular injection, plus genotoxicity tests (in vitro and in mice), by a group developing BPC-157 as a wound-treatment drug (developer-affiliated); summarized and critiqued in FDA’s July 2026 briefing document."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Pharmacokinetics, distribution, metabolism, and excretion of body-protective compound 157, a potential drug for treating various wounds, in rats and dogs",
+        "authors": "He L, Feng D, Guo H, et al.",
+        "citation": "Front Pharmacol. 2022;13:1026182. PMID 36588717.",
+        "description": "Animal pharmacokinetic study (rats and dogs) by the same developer-affiliated group. No human pharmacokinetic data."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42885452/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Human evidence for BPC-157 in orthopaedic and regenerative medicine: a systematic review of efficacy and safety",
+        "authors": "Poolton JT, Minett J, Kazmi A",
+        "citation": "Acta Orthop Belg. 2026;92(3). PMID 42885452.",
+        "description": "Three small human studies without control groups; poor methodological quality; overall certainty of evidence rated very low."
+       },
+       {
+        "links": [
+         {
+          "url": "https://clinicaltrials.gov/study/NCT02637284",
+          "label": "ClinicalTrials.gov"
+         }
+        ],
+        "title": "PCO-02 - Safety and Pharmacokinetics Trial (NCT02637284)",
+        "authors": "PharmaCotherapia d.o.o.",
+        "citation": "ClinicalTrials.gov record, first posted December 2015; last update December 2015.",
+        "description": "Phase 1 study of oral BPC-157 tablets versus placebo in healthy volunteers; status unknown; estimated enrollment 42; no results posted."
+       },
+       {
+        "links": [
+         {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/14554208/",
+          "label": "PubMed"
+         }
+        ],
+        "title": "Gastric pentadecapeptide BPC 157 accelerates healing of transected rat Achilles tendon and in vitro stimulates tendocytes growth",
+        "authors": "Staresinic M, Sebecic B, Patrlj L, et al.",
+        "citation": "J Orthop Res. 2003;21(6):976–983. PMID 14554208.",
+        "description": "Rat Achilles-tendon transection study with a cultured-tendocyte arm, by the Zagreb group that first described BPC-157 (developer-affiliated)."
+       }
+      ]
+     ],
+     "target_value": [
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/21030672/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "The promoting effect of pentadecapeptide BPC 157 on tendon healing involves tendon outgrowth, cell survival, and cell migration",
+       "authors": "Chang CH, Tsai WC, Lin MS, Hsu YH, Pang JH",
+       "citation": "J Appl Physiol (1985). 2011;110(3):774–780. PMID 21030672.",
+       "description": "Ex vivo and in vitro study using rat Achilles tendon explants and cultured tendon fibroblasts: outgrowth, cell survival under oxidative stress, migration, and FAK–paxillin activation. Not an in vivo healing study."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.mdpi.com/1424-8247/18/2/185",
+         "label": "MDPI"
+        },
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/40005999/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Multifunctionality and Possible Medical Application of the BPC 157 Peptide—Literature and Patent Review",
+       "authors": "Jóźwiak M, Bauer M, Kamysz W, et al.",
+       "citation": "Pharmaceuticals (Basel). 2025;18(2):185. PMID 40005999.",
+       "description": "Literature and patent review."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/38675421/",
+         "label": "PubMed"
+        },
+        {
+         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053547/",
+         "label": "PMC"
+        }
+       ],
+       "title": "The Stable Gastric Pentadecapeptide BPC 157 Pleiotropic Beneficial Activity and Its Possible Relations with Neurotransmitter Activity",
+       "authors": "Sikiric P, Boban Blagaic A, Strbe S, et al.",
+       "citation": "Pharmaceuticals (Basel). 2024;17(4):461. PMID 38675421.",
+       "description": "Review by the Zagreb group that first described BPC-157 (developer-affiliated)."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/40131143/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Safety of Intravenous Infusion of BPC157 in Humans: A Pilot Study",
+       "authors": "Lee E, Burgess K",
+       "citation": "Altern Ther Health Med. 2025;31(5):20–24. PMID 40131143.",
+       "description": "Two-participant intravenous pilot at a private clinic; no control group; three days of follow-up."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/40756949/",
+         "label": "PubMed"
+        },
+        {
+         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12313605/",
+         "label": "PMC"
+        }
+       ],
+       "title": "Emerging Use of BPC-157 in Orthopaedic Sports Medicine: A Systematic Review",
+       "authors": "Vasireddi N, Hahamyan H, Salata MJ, et al.",
+       "citation": "HSS J. 2025;21(4):485–495. PMID 40756949.",
+       "description": "Systematic review of 36 studies published 1993–2024 (35 preclinical, 1 clinical)."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.usada.org/spirit-of-sport/bpc-157-peptide-prohibited/",
+         "label": null
+        }
+       ],
+       "title": "USADA - U.S. Anti-Doping Agency (2020)",
+       "authors": null,
+       "citation": null,
+       "description": "BPC-157: Experimental Peptide Creates Risk for Athletes. Official announcement that BPC-157 is a prohibited, unapproved substance, not legal as a supplement."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf",
+         "label": "WADA (PDF)"
+        }
+       ],
+       "title": "World Anti-Doping Code International Standard: Prohibited List 2026",
+       "authors": "World Anti-Doping Agency",
+       "citation": "In effect from 1 January 2026.",
+       "description": "Class S0 (Non-approved substances), prohibited at all times; BPC-157 is named as an example."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/32334036/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Preclinical safety evaluation of body protective compound-157, a potential drug for treating various wounds",
+       "authors": "Xu C, Sun L, Ren F, et al.",
+       "citation": "Regul Toxicol Pharmacol. 2020;114:104665. PMID 32334036.",
+       "description": "Acute and 28-day toxicity and embryo-fetal toxicity studies by intramuscular injection, plus genotoxicity tests (in vitro and in mice), by a group developing BPC-157 as a wound-treatment drug (developer-affiliated); summarized and critiqued in FDA’s July 2026 briefing document."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Pharmacokinetics, distribution, metabolism, and excretion of body-protective compound 157, a potential drug for treating various wounds, in rats and dogs",
+       "authors": "He L, Feng D, Guo H, et al.",
+       "citation": "Front Pharmacol. 2022;13:1026182. PMID 36588717.",
+       "description": "Animal pharmacokinetic study (rats and dogs) by the same developer-affiliated group. No human pharmacokinetic data."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/42885452/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Human evidence for BPC-157 in orthopaedic and regenerative medicine: a systematic review of efficacy and safety",
+       "authors": "Poolton JT, Minett J, Kazmi A",
+       "citation": "Acta Orthop Belg. 2026;92(3). PMID 42885452.",
+       "description": "Three small human studies without control groups; poor methodological quality; overall certainty of evidence rated very low."
+      },
+      {
+       "links": [
+        {
+         "url": "https://clinicaltrials.gov/study/NCT02637284",
+         "label": "ClinicalTrials.gov"
+        }
+       ],
+       "title": "PCO-02 - Safety and Pharmacokinetics Trial (NCT02637284)",
+       "authors": "PharmaCotherapia d.o.o.",
+       "citation": "ClinicalTrials.gov record, first posted December 2015; last update December 2015.",
+       "description": "Phase 1 study of oral BPC-157 tablets versus placebo in healthy volunteers; status unknown; estimated enrollment 42; no results posted."
+      },
+      {
+       "links": [
+        {
+         "url": "https://pubmed.ncbi.nlm.nih.gov/14554208/",
+         "label": "PubMed"
+        }
+       ],
+       "title": "Gastric pentadecapeptide BPC 157 accelerates healing of transected rat Achilles tendon and in vitro stimulates tendocytes growth",
+       "authors": "Staresinic M, Sebecic B, Patrlj L, et al.",
+       "citation": "J Orthop Res. 2003;21(6):976–983. PMID 14554208.",
+       "description": "Rat Achilles-tendon transection study with a cultured-tendocyte arm, by the Zagreb group that first described BPC-157 (developer-affiliated)."
+      },
+      {
+       "links": [
+        {
+         "url": "https://www.globenewswire.com/news-release/2026/12/07/3416248/0/en/peptide-development-labs-engages-aurigene-a-dr-reddy-s-company-for-development-and-eventual-cgmp-manufacture-of-bpc-157-acetate-api.html",
+         "label": "PDL news release (GlobeNewswire)"
+        }
+       ],
+       "title": "Peptide Development Labs Engages Aurigene, a Dr. Reddy’s Company, for Development and Eventual cGMP Manufacture of BPC-157 Acetate API",
+       "authors": "Peptide Development Labs Inc.",
+       "citation": "Company news release issued by Peptide Development Labs Inc., 7 December 2026, distributed via GlobeNewswire. Company-reported; developer-affiliated.",
+       "description": "Company announcement of an agreement for development and eventual cGMP manufacturing of BPC-157 acetate API for PDL's investigational drug candidate. PDL states neither BPC-157 nor the candidate is approved for marketing by any regulatory authority, and its forward-looking statements list definitive supply and quality agreements as a step still ahead."
+      }
+     ]
+    }
+   },
+   "drift": {
+    "regulatory_important_note": {
+     "expected": [
+      "\"Absence of evidence is not evidence of absence\" when it comes to safety. Because BPC-157 has not been extensively studied in people, there could be side effects that haven't been observed in small samples. Minor side effects like headaches, dizziness, or injection site reactions might not show up in tiny studies but could in larger populations.\n\nRegulatory status (as of 29 October 2026): BPC-157 is not approved by FDA. PeptideMap does not predict outcomes."
+     ]
+    }
+   }
+  }
+ }
+}

@@ -6,6 +6,7 @@ use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,6 +55,11 @@ class RunBigCommerceIngestJob implements ShouldBeUnique, ShouldQueue
 
         if (!$storeHash || !$accessToken) {
             $this->recordFailure('Missing BigCommerce store_hash or access_token');
+            return;
+        }
+
+        // At most one fetch per vendor in 24 hours, whatever started this run.
+        if (! VendorSyncLimit::claimForConfig($this->config)) {
             return;
         }
 

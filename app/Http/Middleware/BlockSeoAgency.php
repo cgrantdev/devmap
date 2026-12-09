@@ -32,6 +32,7 @@ class BlockSeoAgency
         'admin/applicants',
         'admin/users',
         'admin/affiliates',
+        'admin/subscribers',
         'admin/dev',
         'admin/settings',
         'admin/scraping',

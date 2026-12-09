@@ -17,7 +17,8 @@ use Illuminate\Console\Command;
  *   php artisan reviews:set-manual certified-pep pepreviewpro 4.5 12
  *
  * Values re-computed automatically:
- *   - vendor_settings.external_ratings_json[{platform}] gets rating + count
+ *   - vendor_settings.external_ratings_json[{platform}] gets rating + count,
+ *     and last_checked = today (the vendor page's "Checked {date}" line)
  *   - vendor_settings.external_rating_avg + external_rating_count get
  *     count-weighted-mean recalculated across all populated platforms
  */
@@ -81,6 +82,8 @@ class SetManualReviewData extends Command
             'rating' => $rating,
             'count' => $count,
             'manual' => true,
+            // The day these numbers were looked up.
+            'last_checked' => now()->toDateString(),
         ];
 
         // Recompute aggregate across every populated platform.

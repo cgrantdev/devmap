@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Brand;
+use App\Support\VendorSyncLimit;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Console\Command;
@@ -47,6 +48,13 @@ class SyncAustralianResearchPeptides extends Command
         if (!$brand) {
             $this->error('ARP brand not found. Tried slugs: ' . implode(', ', self::BRAND_SLUGS));
             return self::FAILURE;
+        }
+
+        // At most one fetch per vendor in 24 hours (VendorSyncLimit).
+        $syncKey = VendorSyncLimit::keyForBrand($brand->id);
+        if (! VendorSyncLimit::claim($syncKey, $this->getName())) {
+            $this->warn(VendorSyncLimit::skipNote($syncKey, $brand->name));
+            return self::SUCCESS;
         }
 
         $productUrls = $this->fetchProductUrls();

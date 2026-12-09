@@ -204,7 +204,10 @@ onBeforeUnmount(() => clearTimeout(noticeTimer))
 const navItems = computed(() => [
   { href: '/vendor/dashboard', icon: 'dashboard', label: 'Dashboard' },
   { href: '/vendor/profile', icon: 'user', label: 'Profile & Branding' },
+  { href: '/vendor/business-details', icon: 'business', label: 'Business details' },
+  { href: '/vendor/location', icon: 'location', label: 'Location' },
   { href: '/vendor/products', icon: 'products', label: 'Products' },
+  { href: '/vendor/coas', icon: 'coas', label: 'COAs' },
   { href: '/vendor/coupon-page', icon: 'coupon', label: 'Coupon page' },
   { href: '/vendor/reviews', icon: 'reviews', label: 'Reviews', badge: page.props.approved_reviews_count },
   { href: '/vendor/storefront-analytics', icon: 'analytics', label: 'Analytics' },
@@ -285,6 +288,9 @@ const NavItem = {
       analytics: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
       ads: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
       coupon: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+      coas: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+      location: 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+      business: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
       integrations: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1',
     }
 

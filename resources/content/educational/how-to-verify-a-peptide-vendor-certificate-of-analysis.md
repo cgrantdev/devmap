@@ -2,7 +2,7 @@ A Certificate of Analysis (COA) is often the strongest paperwork a research-use 
 
 Peptidemap is a research-use-only (RUO) peptide comparison publisher. This guide is educational literacy about documents and labs. It is **not** medical advice, a reconstitution recipe, a treatment claim, or a vendor ranking. Peptidemap does not endorse any single testing laboratory.
 
-This guide covers the basics plus shared-lot reuse, lab-site verification, redaction, and what a COA does not prove.
+This guide covers the basics plus shared-lot reuse, lab-site verification, redaction, what a COA does not prove, and what home color-reaction kits can and cannot show.
 
 ## Why third-party testing matters
 
@@ -97,6 +97,24 @@ A verified, lot-matched COA is evidence about **the sample the laboratory receiv
 
 A high purity percentage does not make a research vial “safe.” It does not convert an unapproved product into a medicine. For retatrutide-labeled research products and public-health alerts that sit beside COA literacy, see the companion post: [Retatrutide testing and COA limits](/blog/retatrutide-testing-coa-limits).
 
+## What home color-reaction kits can and cannot show
+
+Some people meet color-change "test kits" sold as a quick look at a vial. This section is literacy about what that kind of test is and how it differs from the laboratory methods named on a COA. It gives no test procedure and does not recommend or rate any kit. Most of the primary literature below concerns seized-drug testing and general protein assays, not peptide vials, so read it as the principle, not as a result for any particular kit.
+
+**What a color reaction is.** A colorimetric or reagent kit brings a sample into contact with a chemical reagent and records a color change. The output is an observation that something in the sample reacted, not a measurement. UNODC says the results of the color-test kits it distributes are "presumptive" and should not be used as a definite identification ([UNODC, drug and precursor field test kits](https://www.unodc.org/documents/scientific/Brochure_Lab_Drug_kits.pdf)). The forensic SWGDRUG recommendations place color tests in Category C, techniques that "achieve a low level of selectivity but provide general or class information". Mass spectrometry is in Category A, which provides "the highest level of selectivity through structural information", and liquid chromatography is in Category B ([SWGDRUG Recommendations, Part IIIB](https://swgdrug.org/approved.htm)). A review of color spot tests names selectivity and sensitivity among the challenges those tests face ([Philp and Fu, Drug Testing and Analysis, 2018](https://pubmed.ncbi.nlm.nih.gov/28915346/)).
+
+**What a color change generally cannot show:**
+
+- **Which peptide it is.** Color-forming protein assays respond to general chemistry. Their response depends on amino acid composition, which is why the literature stresses calibrating against a standard that matches the sample ([Brady and Macnaughtan, Analytical Biochemistry, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4631703/); [Sapan, Lundblad and Price, Biotechnology and Applied Biochemistry, 1999](https://pubmed.ncbi.nlm.nih.gov/10075906/)). A composition-dependent signal is a class-level signal, not a sequence readout.
+- **How pure it is, or how much peptide is present.** Purity and content are quantities. The color spot test is described as a presumptive identification technique, and digital image color analysis and sensor devices are described as newer research developments rather than an eye-read color change ([Philp and Fu, 2018](https://pubmed.ncbi.nlm.nih.gov/28915346/)).
+- **Related-substance impurities.** Peptide-related impurities include deleted or inserted amino acids, racemized residues that form diastereomers, oxidized side chains, and contamination by other peptides ([D'Hondt et al., Journal of Pharmaceutical and Biomedical Analysis, 2014](https://pubmed.ncbi.nlm.nih.gov/25044089/)). These share much of their chemistry with the intended peptide, so a reaction aimed at general features is not built to separate them. Separation is what chromatography is for.
+- **Endotoxin or sterility.** These are separate laboratory tests: USP <85> Bacterial Endotoxins Test ([FDA, Pyrogen and Endotoxins Testing: Questions and Answers](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/pyrogen-and-endotoxins-testing-questions-and-answers)) and USP <71> Sterility Tests ([USP-NF](https://doi.org/10.31003/USPNF_M98810_01_01)). A reaction aimed at peptide chemistry says nothing about either.
+- **A different substance with similar chemistry.** The UNODC seized-drug manual warns that other materials "may give similar colours with the test reagents" ([UNODC, cocaine manual](https://www.unodc.org/documents/scientific/Cocaine_Manual_Rev_1.pdf)). A color alone cannot tell a look-alike from the intended compound.
+
+**What the laboratory methods add.** HPLC separates the components of a sample and reports each peak's area. A "% area" purity is the share of detected signal under that method. A USP-led paper describes peptide purity as HPLC impurities "measured as a % of the total detected area" combined with counter ion and other impurities "measured on a weight/weight basis", so an area percentage is not the same as the share of the powder that is peptide ([McCarthy et al., Pharmaceutical Research, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10338602/)). Mass spectrometry measures mass and, with fragmentation, can support the amino acid sequence. The same paper notes that features such as chiral or isobaric amino acids "may require additional techniques". That is why a COA that names both HPLC and MS answers two different questions, and why ICH Q2(R2) says that where one analytical procedure "does not provide sufficient discrimination, a combination of two or more procedures is recommended" ([ICH Q2(R2)](https://database.ich.org/sites/default/files/ICH_Q2%28R2%29_Guideline_2023_1130.pdf)).
+
+**What laboratory methods do not show either.** A lab result describes the sample the lab received. One tested sample is not the whole lot, and it is not the vial in your hand. An HPLC and MS report says nothing about sterility or endotoxin unless those assays were ordered and appear on the report. A method also reports only what it was set up to measure, so the report's method, lot, date and laboratory are part of reading any single percentage.
+
 ## Purity figures without inventing pass rates
 
 Vendors and forums often treat HPLC area-percent bands as informal quality talk. Those bands are **not** universal regulatory pass rates, and Peptidemap does not publish vendor pass/fail scores. Read the method, treat ultra-high marketing percentages as needing context, and remember that purity is not identity and identity is not sterility.
@@ -130,6 +148,10 @@ Not as documentation for **that** vial. A genuine report for another lot answers
 ### Does Peptidemap endorse Janoshik?
 
 No. Janoshik is one lab with a public verify page common in circulating paperwork. Mention is process literacy, not endorsement.
+
+### Can a home color-reaction kit show which peptide is in a vial or how pure it is?
+
+Generally not. A color reaction is a presumptive, class-level observation. It does not name one peptide sequence, measure purity or content, or detect related-substance impurities, endotoxin or sterility. Identity by mass spectrometry and purity by HPLC are separate laboratory measurements, and each describes only the sample that was tested.
 
 ## Bottom line
 

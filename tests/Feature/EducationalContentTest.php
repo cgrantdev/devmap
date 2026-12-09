@@ -692,7 +692,7 @@ class EducationalContentTest extends TestCase
 
         $page = $this->get('/blog/how-to-verify-a-peptide-vendor-certificate-of-analysis');
         $page->assertOk();
-        $page->assertSee('How to Verify a Peptide Vendor Certificate of Analysis', false);
+        $page->assertSee('How to Read a Peptide Vendor\'s Certificate of Analysis', false);
         $page->assertSee('https://peptidemap.com/blog/how-to-verify-a-peptide-vendor-certificate-of-analysis', false);
         $page->assertSee('janoshik.com\\/verify', false);
         $page->assertSee('blog\\/retatrutide-testing-coa-limits', false);

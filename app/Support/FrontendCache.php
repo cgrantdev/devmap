@@ -36,6 +36,15 @@ class FrontendCache
     }
 
     /**
+     * The current version. Caches that rebuild on their own schedule (the
+     * vendor page price ranks) compare it to tell that something changed.
+     */
+    public static function version(): int
+    {
+        return (int) Cache::get(self::VERSION_KEY, 1);
+    }
+
+    /**
      * Bump the version. All existing cached frontend entries become
      * unreachable (their keys contain the old version) and expire on
      * their own TTLs. Called from FrontendCacheBuster observer on any

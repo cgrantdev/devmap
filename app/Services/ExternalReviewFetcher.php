@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\VendorSetting;
+use App\Support\VendorPage\RatingSources;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -13,6 +15,13 @@ use Illuminate\Support\Facades\Log;
  * a single local read instead of hitting third parties per pageview.
  *
  * Refreshed by the reviews:refresh scheduler; can be run manually.
+ *
+ * Each source keeps a last_checked date (Y-m-d) for the vendor page's
+ * "Checked {date}" line: the newest import for imported reviews, today for
+ * a score read from the platform's page, and the stored date when the
+ * previous numbers are kept. A score entered by hand with a date (Brand
+ * SEO, reviews:set-manual) is kept over imported reviews that are not
+ * newer than it.
  */
 class ExternalReviewFetcher
 {
@@ -39,6 +48,13 @@ class ExternalReviewFetcher
         foreach ($platforms as $p) {
             if (!$p['url']) continue;
             $entry = ['url' => $p['url'], 'platform' => $p['label']];
+            $prev = is_array($existing[$p['key']] ?? null) ? $existing[$p['key']] : [];
+            $prevChecked = RatingSources::date($prev['last_checked'] ?? null);
+            // Numbers a person looked up and dated (Brand SEO or
+            // reviews:set-manual).
+            $handChecked = !empty($prev['manual']) && !empty($prev['rating']) && !empty($prev['count'])
+                ? $prevChecked
+                : null;
 
             // Prefer locally-imported reviews when we have them — the
             // per-review importers (reviews:import-reviews-io,
@@ -47,27 +63,45 @@ class ExternalReviewFetcher
             $imported = \App\Models\ExternalReview::where('brand_id', $vs->brand_id)
                 ->where('source', $p['key'])
                 ->whereNotNull('rating')
-                ->selectRaw('AVG(rating) as avg, COUNT(*) as cnt')
+                ->selectRaw('AVG(rating) as avg, COUNT(*) as cnt, MAX(imported_at) as last_import')
                 ->first();
+            $hasImports = $imported && $imported->cnt > 0;
+            $importedOn = null;
+            if ($hasImports && $imported->last_import) {
+                try {
+                    $importedOn = Carbon::parse($imported->last_import)->startOfDay();
+                } catch (\Throwable) {
+                    $importedOn = null;
+                }
+            }
+            // A dated hand entry stays unless the imports are newer.
+            $keepHand = $handChecked !== null && $hasImports
+                && ($importedOn === null || $importedOn->lte($handChecked));
 
-            if ($imported && $imported->cnt > 0) {
+            if ($hasImports && !$keepHand) {
                 $entry['rating'] = round((float) $imported->avg, 2);
                 $entry['count'] = (int) $imported->cnt;
                 $entry['manual'] = false;
+                if ($importedOn !== null && $importedOn->lte(Carbon::today())) {
+                    $entry['last_checked'] = $importedOn->toDateString();
+                }
             } else {
                 // Try to scrape schema.org rating from the URL when supported.
-                $scraped = $p['scrape'] ? $this->fetchSchemaOrgRating($p['url']) : null;
+                $scraped = (!$hasImports && $p['scrape']) ? $this->fetchSchemaOrgRating($p['url']) : null;
                 if ($scraped) {
                     $entry['rating'] = $scraped['rating'];
                     $entry['count'] = $scraped['count'];
                     $entry['manual'] = false;
+                    $entry['last_checked'] = Carbon::today()->toDateString();
                 } else {
                     // Fall back to any previously-stored numbers so manual
                     // entries survive refreshes.
-                    $prev = $existing[$p['key']] ?? [];
                     if (!empty($prev['rating'])) $entry['rating'] = $prev['rating'];
                     if (!empty($prev['count']))  $entry['count'] = $prev['count'];
                     if (!empty($prev['manual'])) $entry['manual'] = true;
+                    if ($prevChecked !== null && !empty($prev['rating'])) {
+                        $entry['last_checked'] = $prevChecked->toDateString();
+                    }
                 }
             }
 

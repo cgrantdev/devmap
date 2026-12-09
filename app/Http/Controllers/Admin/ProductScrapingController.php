@@ -134,6 +134,16 @@ class ProductScrapingController extends Controller
         
         $config = ScrapingConfig::findOrFail($id);
 
+        // Once a day per vendor (VendorSyncLimit): say so rather than queue
+        // a run that would send nothing.
+        $wait = \App\Support\VendorSyncLimit::waitMessage(
+            \App\Support\VendorSyncLimit::keyForConfig($config),
+            $config->vendor_name ?: 'This vendor',
+        );
+        if ($wait !== null) {
+            return redirect()->back()->with('error', $wait);
+        }
+
         // The config's own importer (WooCommerce, JSON-LD, Store API and the
         // rest). A Page Scraper config refreshes the pages of the products
         // we list, as "Update Products" on the vendor page does, and only a

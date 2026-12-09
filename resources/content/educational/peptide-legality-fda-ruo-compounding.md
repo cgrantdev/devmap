@@ -208,18 +208,29 @@ The **24 August 2026** FDA warning letter to an online peptide seller, issued fo
 
 ## Outside the U.S.: Australia (as of 23 November 2026)
 
-**As of 23 November 2026.** These are Australian regulator and health-department statements. They are not U.S. law and do not change any FDA or HHS status described above.
+**As of 23 November 2026.** These are Australian regulator and health-department statements, plus one press-reported laboratory claim added on 7 December 2026. They are not U.S. law and do not change any FDA or HHS status described above.
 
 - **Research-use labels (TGA).** The Therapeutic Goods Administration’s page on how it regulates peptide products says peptide products regulated as therapeutic goods “must be included in the Australian Register of Therapeutic Goods (ARTG) before they can be imported, manufactured, supplied, exported or advertised,” with “some limited exceptions.” It says: “Disclaimers that a product is for ‘research use only’ or ‘not for human use’ do not change whether a product is regulated as a therapeutic good. These claims do not remove advertising, manufacture, import, export or supply obligations.” It also says it is “generally unlawful to advertise unapproved therapeutic goods to the Australian public, including unapproved peptide products.”
 - **TGA notice, 13 April 2026.** The TGA says it is concerned about “the rise in the import, supply, compounding and advertising of unapproved peptide products,” and gives products containing BPC‑157, GHK‑Cu, TB‑500, retatrutide and CJC‑1295 as examples of unapproved peptide products. It adds that “State and territory laws may impose additional controls on the sale, supply and possession of unapproved peptide products.”
 - **New South Wales, 19 October 2026.** A ministerial release from the NSW Minister for Health reports NSW Health surveillance data showing “1,180 presentations to NSW emergency departments associated with peptide use between 1 July 2025 and 30 September 2026,” with monthly presentations rising “from just five in July 2025 to more than 217 presentations in September 2026.” It says products may claim to contain BPC‑157, GHK‑Cu, TB‑500, retatrutide and CJC‑1295, and that “none of these peptides are currently approved in Australia for any purpose.” “Associated with” is the release’s wording. It does not attribute presentations to any named product.
 - **Victoria, 19 June 2026.** A health alert from Victoria’s Chief Health Officer, still listed as active, reports “six cases of acute liver toxicity associated with an unapproved peptide product in Australia, labelled Retatrutide,” and says the effects are “possibly associated with a contaminant.” The alert does not name a seller.
+- **Laboratory testing claim (press-reported; 7NEWS, 5 December 2026).** 7NEWS reported that the founder of a peptide-testing laboratory said the lab “very regularly” finds, in products bought online, “substantially more or less than the advertised amount, entirely different compounds, or no detectable amount of the advertised peptide whatsoever.” The article does not say how many samples showed these results and gives no product list, and the statement is the laboratory’s own account [company-reported]. It is not a TGA or health-department finding.
 
 ## Outside the U.S.: Brazil (as of 30 November 2026)
 
 **As of 30 November 2026.** This is a Brazilian regulator’s action. It is not U.S. law and does not change any FDA or HHS status described above.
 
 - **Anvisa seizure order, 26 November 2026.** Brazil’s health regulator, Anvisa, reported that on 26 November 2026 it ordered the seizure (“determinou … a apreensão”) of three products that “não têm registro na Anvisa” (have no Anvisa registration): an unregistered tirzepatide-labelled product, a product labelled Retatrutide and a product labelled GHK-CU. Anvisa says the products “não podem ser importados, vendidos, distribuídos, divulgados ou utilizados” (may not be imported, sold, distributed, advertised or used), and that the measures apply to “quaisquer pessoas físicas ou jurídicas ou veículos de comunicação que comercializem ou divulguem os produtos” (any individual, company or media outlet that sells or advertises the products). The news item points to Resolução 4.622/2026 in Brazil’s Diário Oficial da União. It names the company it lists for two of the products; this guide does not. It reports no test results or harms.
+
+## Outside the U.S.: China import and export rules (1 December 2026)
+
+**As of 7 December 2026.** This section covers a Chinese court and prosecutor interpretation on anti-doping crimes and the Chinese anti-doping catalog it relies on. They are not U.S. law and do not change any FDA or HHS status described above.
+
+- **Effective date.** On 26 November 2026 China's Supreme People's Court and Supreme People's Procuratorate published a joint judicial interpretation (《关于办理妨害兴奋剂管理等刑事案件适用法律若干问题的解释》, 法释〔2026〕20号). The text says it applies “自2026年12月1日起施行” (from 1 December 2026) and that the 2019 interpretation (法释〔2019〕16号) is “同时废止” (repealed at the same time).
+- **Import and export (Article 4).** Article 4 covers bringing doping-catalog substances into or out of China (“进出口”). It treats three situations as smuggling of goods the state bars from import or export: smuggling a catalog substance that is itself a prohibited item; importing or exporting a catalog substance “未经许可” (without a permit) where it is a restricted item such as an anabolic agent or peptide hormone (“蛋白同化制剂、肽类激素等国家限制进出口的货物、物品”); and doing the same on another person's permit. Those acts are the offence of smuggling prohibited goods where the amount involved is 50,000 yuan or more, the person had two or more administrative penalties for such acts within a year and did it again, or the conduct caused “恶劣社会影响” (a bad social impact). A company that does this is fined, and its responsible managers and other responsible persons are also punished.
+- **Other provisions.** Article 5 treats catalog-substance smuggling that falls short of that offence, but meets Criminal Law Article 153, as smuggling ordinary goods; Article 6 applies the illegal-business offence (Criminal Law Article 225) to unlicensed dealing in legally restricted catalog substances where the circumstances are serious; Article 7 applies the matching offence, such as fake or substandard drugs, to producing, selling or providing drugs or food that contain catalog substances, where its elements are met; and Article 13 refers non-criminal breaches to the competent authority for administrative or other penalties.
+- **The 2026 catalog.** Article 11 says that “兴奋剂” (doping agent) is determined under the catalog the national sport authority publishes with other departments. The 2026 catalog (Announcement No. 6 of 2025, dated 30 December 2025, effective 1 January 2026) prints “AOD-9604”, “CJC-1293”, “CJC-1295”, “Ipamorelin”, “Sermorelin”, “Tesamorelin”, “Thymosin-β4 and its derivatives (TB-500)” and “Ibutamoren (MK-677)” on its peptide-hormone list, and “BPC-157” and “MOTS-c” on its “其他品种” (other varieties) list; its notes say the varieties on the anabolic-agent and peptide-hormone lists need an import or export permit.
+- **What the documents do not state.** The interpretation, the court's announcement and the Xinhua report state no sentence lengths or fine amounts; Article 5 points to a 2014 smuggling interpretation (法释〔2014〕10号) for those standards, which this guide does not summarize. This guide does not say how these rules apply to any particular shipment, buyer or compound, including the “其他品种” entries, and nothing in this section means that any import, export or purchase is lawful or goes unenforced.
 
 ## WADA / sport (briefly)
 
@@ -381,6 +392,16 @@ Added 30 November 2026 (checked 30 November 2026):
 8k. Anvisa, “Anvisa proíbe tirzepatida, retatrutida e GHK-CU sem registro,” 26 November 2026 (Resolução 4.622/2026): https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-determina-apreensao-de-tirzepatida-retatrutida-e-ghk-ku-sem-registro
 
 8l. Talia Ricci, “Health Canada seizes peptides from Toronto shop, warns of health risks of unregulated market,” CBC News, 24 November 2026 (press report): https://www.cbc.ca/news/canada/toronto/toronto-peptide-shop-concerns-9.7428435
+
+Added 7 December 2026 (checked 7 December 2026):
+
+9a. Supreme People's Court of China, “‘两高’发布《关于办理妨害兴奋剂管理等刑事案件适用法律若干问题的解释》” (announcement, 26 November 2026, with the full text of 法释〔2026〕20号, in Chinese): https://www.court.gov.cn/zixun/xiangqing/518571.html
+
+9b. Xinhua, “依法严惩各类兴奋剂犯罪 “两高”发布司法解释,” 26 November 2026 (in Chinese; reports the same announcement): https://www.news.cn/legal/20261126/14c0a85715e047e1a1683da1d945bda9/c.html
+
+9c. General Administration of Sport, Ministry of Commerce, National Health Commission, General Administration of Customs and National Medical Products Administration, “2026年兴奋剂目录公告” (Announcement No. 6 of 2025, 30 December 2025; effective 1 January 2026), with the 2026 doping catalog attached as a PDF (in Chinese), on the General Administration of Sport site, dated 30 December 2025: https://www.sport.gov.cn/kjs/n5084/c29328536/content.html
+
+9d. 7NEWS (Australia), “Peptide warning for Australians amid claims of a fake testing website and impure products being sold online,” 5 December 2026 (press report): https://7news.com.au/lifestyle/health-wellbeing/peptide-warning-for-australians-amid-claims-of-a-fake-testing-website-and-impure-products-being-sold-online--c-23242973
 
 ## Disclaimer
 

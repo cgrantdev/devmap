@@ -98,24 +98,18 @@ class ScrapingConfig extends Model
         };
     }
 
+    /**
+     * Weekly configs run weekly; everything else daily. "Hourly" (and an
+     * unset or unknown frequency) also means daily: each vendor is synced
+     * at most once in 24 hours (Colin, Dec 9 2026; App\Support\VendorSyncLimit
+     * enforces it at every fetch). Never leaves next_run_at in the past,
+     * or the every-minute scheduler would dispatch the config every minute.
+     */
     public function calculateNextRunAt(): void
     {
-        $now = now();
-        switch ($this->frequency) {
-            case 'hourly':
-                $this->next_run_at = $now->copy()->addHour();
-                break;
-            case 'daily':
-                $this->next_run_at = $now->copy()->addDay();
-                break;
-            case 'weekly':
-                $this->next_run_at = $now->copy()->addWeek();
-                break;
-            default:
-                // Never leave next_run_at in the past: the scheduler checks
-                // every minute and would dispatch this config every minute.
-                $this->next_run_at = $now->copy()->addHour();
-        }
+        $this->next_run_at = $this->frequency === 'weekly'
+            ? now()->addWeek()
+            : now()->addDay();
     }
 
     /**

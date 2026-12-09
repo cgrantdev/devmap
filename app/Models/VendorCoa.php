@@ -14,7 +14,9 @@ use Illuminate\Database\QueryException;
  * The COA is an image (image_path) or a PDF (file_path, with an optional
  * picture of its first page in image_path). Julia's uploads are approved
  * at once; a vendor's wait for her (VendorSubmissions). The review
- * columns are set in code, never mass-assigned.
+ * columns are set in code, never mass-assigned, and so are product_id
+ * and batch (the listing the COA is for, from the Dec 8 2026 vendor page
+ * migration; CoaUpload checks the listing is the vendor's own).
  */
 class VendorCoa extends Model
 {
@@ -48,6 +50,12 @@ class VendorCoa extends Model
     public function reviewedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by_user_id');
+    }
+
+    /** The listing this COA is for, when the vendor named one. */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
     }
 
     /** The picture on the card: the COA image or a PDF's first page. */
@@ -132,6 +140,9 @@ class VendorCoa extends Model
             'image_url' => $this->imageUrl(),
             'file_url' => $this->fileUrl(),
             'is_pdf' => (bool) $this->file_path,
+            // Null until the vendor page migration has run.
+            'product_id' => $this->product_id !== null ? (int) $this->product_id : null,
+            'batch' => $this->batch,
         ];
     }
 }

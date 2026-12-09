@@ -490,6 +490,8 @@ class VendorsController extends Controller
             // sent that still waits in /admin/vendor-submissions.
             'coas' => \App\Models\VendorCoa::adminCardsFor($brand),
             'coaMaxKb' => \App\Support\CoaUpload::MAX_KB,
+            // The vendor's listings, for the COA form's product picker.
+            'coaProducts' => \App\Support\CoaUpload::productChoices($brand),
             // City and region (Dec 2026) need the vendor-submissions migration.
             'submissionsReady' => \App\Support\VendorSubmissions::ready(),
             // "Prices checked" on the coupon page and where it comes from
@@ -570,6 +572,10 @@ class VendorsController extends Controller
             'affiliate_tag' => 'nullable|string|max:100',
             'api_platform' => 'nullable|string|in:woocommerce,medusa,shopify,custom,page_scrape',
             'api_key' => 'nullable|string|max:1000',
+            // The WooCommerce secret that goes with the key. Write-only:
+            // it is kept on the importer's encrypted credentials and never
+            // sent back to the page.
+            'api_secret' => 'nullable|string|max:1000',
         ]);
 
         // Update brand name, is_active, and affiliate fields
@@ -733,8 +739,10 @@ class VendorsController extends Controller
         if ($keyEntered) {
             $settings->api_key = $validated['api_key'];
         }
+        // Only a WooCommerce key has a secret. Blank keeps the saved one.
+        $secretEntered = !empty($validated['api_secret']) && $settings->api_platform === 'woocommerce';
         // Read before save(): did this save change how we import?
-        $integrationChanged = $keyEntered || $settings->isDirty(['api_platform', 'shop_url']);
+        $integrationChanged = $keyEntered || $secretEntered || $settings->isDirty(['api_platform', 'shop_url']);
 
         $settings->save();
 
@@ -759,7 +767,7 @@ class VendorsController extends Controller
         // reconnected with.
         if ($settings->api_platform
             && ($integrationChanged || !ScrapingConfig::where('vendor_id', $brand->id)->exists())) {
-            $this->syncScrapingConfig($brand, $settings, $keyEntered);
+            $this->syncScrapingConfig($brand, $settings, $keyEntered, $secretEntered ? $validated['api_secret'] : null);
         }
 
         // A feed that takes this key in its URL (Peptix USA, Dec 2026) runs
@@ -770,6 +778,17 @@ class VendorsController extends Controller
                 ->where('enabled', true)
                 ->get()
                 ->filter(fn (ScrapingConfig $config) => !empty($config->selectors['key_param']))
+                ->each(fn (ScrapingConfig $config) => $config->forceFill(['next_run_at' => now()])->save());
+        }
+
+        // New WooCommerce keys are tried within a minute, not after the
+        // day a refused key waits (Southern Aminos reissued theirs, Dec
+        // 2026). One run, the same requests as the daily one.
+        if ($keyEntered || $secretEntered) {
+            ScrapingConfig::where('vendor_id', $brand->id)
+                ->where('type', ScrapingConfig::TYPE_WOO_API)
+                ->where('enabled', true)
+                ->get()
                 ->each(fn (ScrapingConfig $config) => $config->forceFill(['next_run_at' => now()])->save());
         }
 
@@ -1728,6 +1747,13 @@ class VendorsController extends Controller
             }
         }
 
+        // Once a day per vendor (VendorSyncLimit): say so rather than queue
+        // a run that would send nothing.
+        $wait = \App\Support\VendorSyncLimit::waitMessage(\App\Support\VendorSyncLimit::keyForConfig($config), $brand->name);
+        if ($wait !== null) {
+            return back()->with('error', $wait);
+        }
+
         // A config with its own importer (WooCommerce, JSON-LD, JSON feed,
         // Medusa, BigCommerce) runs it; anything else refreshes the pages
         // of the products we already list.
@@ -1736,7 +1762,7 @@ class VendorsController extends Controller
         return back()->with('success', 'Scrape triggered! Check back in a minute for results.');
     }
 
-    protected function syncScrapingConfig(Brand $brand, VendorSetting $settings, bool $keyEntered = false): void
+    protected function syncScrapingConfig(Brand $brand, VendorSetting $settings, bool $keyEntered = false, ?string $secret = null): void
     {
         $typeMap = [
             'woocommerce' => 'woo_api',
@@ -1784,11 +1810,18 @@ class VendorsController extends Controller
         // a key typed in this save, or the stored key on a config created
         // just now. The stored key can be older than the pair the vendor
         // reconnected with (plugin, vendor dashboard), and copying it back
-        // over that pair breaks the integration with a 401.
+        // over that pair breaks the integration with a 401. A secret typed
+        // in this save goes with it as consumer_secret; the form had no box
+        // for it, so a key a vendor sent us ran with the old secret.
         if ($settings->api_platform === 'woocommerce' && $settings->api_key
-            && ($keyEntered || $config->wasRecentlyCreated)) {
+            && ($keyEntered || $secret !== null || $config->wasRecentlyCreated)) {
             $creds = $config->auth_credentials ?? [];
-            $creds['consumer_key'] = $settings->api_key;
+            if ($keyEntered || $config->wasRecentlyCreated) {
+                $creds['consumer_key'] = $settings->api_key;
+            }
+            if ($secret !== null) {
+                $creds['consumer_secret'] = $secret;
+            }
             $config->auth_credentials = $creds;
             $config->save();
         }
