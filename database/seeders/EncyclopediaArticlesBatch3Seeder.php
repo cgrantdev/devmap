@@ -1418,7 +1418,7 @@ class EncyclopediaArticlesBatch3Seeder extends Seeder
             // ──────────────────────────────────────────────
             'thymagen' => [
                 'title' => 'Thymagen',
-                'peptide_full_name' => 'L-Glutamyl-L-Tryptophan (EW Dipeptide)',
+                'peptide_full_name' => 'L-Glutamyl-L-Tryptophan (EW Dipeptide; also spelled Thymogen)',
                 'research_title' => 'Thymagen (Glu-Trp): A Comprehensive Research Overview of the Thymic Bioregulator',
                 'research_outline' => 'An analysis of Thymagen, a synthetic dipeptide from the Khavinson bioregulator peptide research program, examining its thymic immunomodulatory properties and role in bioregulatory peptide research.',
                 'education_tag' => 'Bioregulatory Peptides',
@@ -1427,7 +1427,9 @@ class EncyclopediaArticlesBatch3Seeder extends Seeder
                 'molecular_weight' => '333.34 g/mol',
                 'half_life' => 'Short (typical for unmodified dipeptides)',
                 'bioavailability' => 'Variable depending on route of administration in research settings',
-                'background' => 'Thymagen is a product of the Khavinson bioregulatory peptide research program, which has operated since the 1970s at the Saint Petersburg Institute of Bioregulation and Gerontology in Russia. The program is based on the hypothesis that short peptides (2-4 amino acids) isolated from specific organs possess tissue-specific regulatory activity, capable of restoring function in the corresponding organs through gene expression modulation. Thymagen was derived from research on thymic extracts, with the Glu-Trp dipeptide identified as an active component with immunomodulatory properties. The thymus gland is the primary site of T-lymphocyte maturation, and thymic involution with aging is associated with declining T-cell-mediated immunity. Thymagen has been studied in immunosuppressed animal models and has been registered as a pharmaceutical preparation in Russia for immunomodulation. It is important to note that the majority of published research originates from Russian-language journals, and independent replication by Western research groups is limited.',
+                'background' => 'Thymagen is a product of the Khavinson bioregulatory peptide research program, which has operated since the 1970s at the Saint Petersburg Institute of Bioregulation and Gerontology in Russia. The program is based on the hypothesis that short peptides (2-4 amino acids) isolated from specific organs possess tissue-specific regulatory activity, capable of restoring function in the corresponding organs through gene expression modulation. Thymagen was derived from research on thymic extracts, with the Glu-Trp dipeptide identified as an active component with immunomodulatory properties. The thymus gland is the primary site of T-lymphocyte maturation, and thymic involution with aging is associated with declining T-cell-mediated immunity. Thymagen has been studied in immunosuppressed animal models and has been registered as a pharmaceutical preparation in Russia for immunomodulation. It is important to note that the majority of published research originates from Russian-language journals, and independent replication by Western research groups is limited.
+
+The same Glu-Trp dipeptide is widely published under the spelling Thymogen (Deigin et al., Int J Mol Sci 2024, PMID 38732260, which discusses Thymogen as L-Glu-L-Trp; Avolio et al., Int J Mol Sci 2022, PMID 35408963, which lists Thymogen as the dipeptide Glu-Trp). A 1991 paper uses the spelling Thymagen (PMID 1659006). This page uses the catalog name Thymagen and does not treat the two spellings as different sequences. A PubChem record titled Thymogen (CID 100094) matches the EW formula already shown on this page; no CAS is stated here.',
                 'mechanism_of_action_intro' => 'Thymagen is proposed to act as a thymic bioregulator, modulating gene expression in thymocytes and mature T-lymphocytes to support immune function.',
                 'mechanism_subsections' => json_encode([
                     [
@@ -1470,10 +1472,50 @@ class EncyclopediaArticlesBatch3Seeder extends Seeder
                 ]),
                 'potential_applications_important_context' => 'Applications are based primarily on research from the originating laboratory. Independent validation is needed.',
                 'conclusion' => 'Thymagen (Glu-Trp) is a dipeptide from the Khavinson bioregulatory peptide program with proposed thymic immunomodulatory properties. The underlying concept — that short peptides derived from organ-specific extracts can restore function in those organs — is intriguing but remains insufficiently validated by independent Western research groups. While Thymagen has been registered as a pharmaceutical in Russia and has an extensive publication history in Russian-language journals, the absence of independent replication and Western regulatory evaluation limits the strength of conclusions that can be drawn. It remains a research tool for studying bioregulatory peptide biology and thymic immunomodulation.',
-                'references' => json_encode([
-                    ['title' => 'Bulletin of Experimental Biology and Medicine (2003)', 'authors' => 'Khavinson VKh.', 'links' => []],
-                    ['title' => 'Peptides (2003)', 'authors' => 'Khavinson VKh, Morozov VG.', 'links' => []],
-                ]),
+                'references' => [
+                    [
+                        'authors' => 'Khavinson VKh.',
+                        'title' => 'Bulletin of Experimental Biology and Medicine (2003)',
+                        'description' => '',
+                        'citation' => '',
+                        'links' => [],
+                    ],
+                    [
+                        'authors' => 'Khavinson VKh, Morozov VG.',
+                        'title' => 'Peptides (2003)',
+                        'description' => '',
+                        'citation' => '',
+                        'links' => [],
+                    ],
+                    [
+                        'authors' => 'Deigin V, Linkova N, Vinogradova J, et al.',
+                        'title' => 'The first reciprocal activities of chiral peptide pharmaceuticals: Thymogen and Thymodepressin, as examples.',
+                        'description' => 'Discusses Thymogen as L-Glu-L-Trp. Developer-affiliated authors.',
+                        'citation' => 'Int J Mol Sci. 2024;25(9):5042. PMID 38732260. doi:10.3390/ijms25095042.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/38732260/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Avolio F, Martinotti S, Khavinson VK, et al.',
+                        'title' => 'Peptides regulating proliferative activity and inflammatory pathways in the monocyte/macrophage THP-1 cell line.',
+                        'description' => 'Lists Thymogen as the dipeptide Glu-Trp. Developer-affiliated authors.',
+                        'citation' => 'Int J Mol Sci. 2022;23(7):3607. PMID 35408963. doi:10.3390/ijms23073607.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/35408963/',
+                                'label' => 'PubMed',
+                            ],
+                            [
+                                'url' => 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8999041/',
+                                'label' => 'PMC',
+                            ],
+                        ],
+                    ],
+                ],
                 'key_points' => json_encode(['Thymagen (Glu-Trp) is a dipeptide thymic bioregulator from the Khavinson research program', 'Proposed to modulate T-lymphocyte maturation and thymic function', 'Registered as a pharmaceutical in Russia but not approved by Western regulators', 'Independent replication of findings is limited — research use only (RUO)']),
                 'overview' => 'Thymagen is a dipeptide thymic bioregulator studied for T-lymphocyte maturation support and immunomodulation in the Khavinson bioregulatory peptide research framework.',
                 'areas_of_research_intro' => 'Research focuses on thymic immunobiology and bioregulatory peptide science.',

@@ -33,7 +33,9 @@ use Illuminate\Support\Facades\Log;
  * not the payload's, so a strict key-ordered compare turns a matching
  * value into a false mismatch, and a re-run never sees "already current".
  * The value written is the target exactly as given, never the
- * normalized form.
+ * normalized form. A null target is a real value: apply() stores null
+ * when the column matches an old value (blank chemistry, not an empty
+ * string and not a placeholder).
  *
  * How a new content migration should use it:
  *
