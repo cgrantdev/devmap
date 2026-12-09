@@ -40,9 +40,9 @@ Under the treatment-policy estimand, estimated mean change in body weight at wee
 
 ## What TRIUMPH-5 actually says
 
-ClinicalTrials.gov NCT06662383 is titled TRIUMPH-5. The official title is a phase 3, randomized, double-blind study of the efficacy and safety of retatrutide compared with tirzepatide in adults who have obesity. Status fetched on 5 October 2026: ACTIVE_NOT_RECRUITING. Estimated enrollment: 800. Arms listed: retatrutide (experimental) and tirzepatide (active comparator). Primary outcome: percent change from baseline in body weight at week 80. The record does not list cagrilintide as an intervention. HasResults was false when checked. This note invents no outcome percent for TRIUMPH-5.
+ClinicalTrials.gov NCT06662383 is titled TRIUMPH-5. The official title is a phase 3, randomized, double-blind study of the efficacy and safety of retatrutide compared with tirzepatide in adults who have obesity. Status fetched on 5 October 2026: ACTIVE_NOT_RECRUITING. Estimated enrollment: 800. Arms listed: retatrutide (experimental) and tirzepatide (active comparator). Primary outcome: percent change from baseline in body weight at week 80. The record does not list cagrilintide as an intervention. On 7 December 2026, Lilly reported topline results from TRIUMPH-5 [company-reported]. Those results have not been peer-reviewed. When checked on 9 December 2026, the ClinicalTrials.gov record had posted no results. TRIUMPH-5 compares retatrutide with tirzepatide and does not test cagrilintide or any blend. Lilly’s released figures, with their limits, are in [the retatrutide vs tirzepatide evidence note](/blog/retatrutide-vs-tirzepatide).
 
-A ClinicalTrials.gov search for both “retatrutide” and “cagrilintide” returned no registered study of that pairing on the same date. Catalog co-vialing is not a substitute for a registered combination trial.
+A ClinicalTrials.gov search for both “retatrutide” and “cagrilintide” returned no registered study of that pairing on 5 October 2026. Catalog co-vialing is not a substitute for a registered combination trial.
 
 ## Why these percents cannot be applied to a blend
 
@@ -75,3 +75,4 @@ Educational only. Not medical advice.
 12. Peptidemap compare page. https://peptidemap.com/compare/retatrutide-cagrilintide-blend
 13. Eli Lilly and Company (company-reported). Lilly's triple agonist, retatrutide, delivered powerful weight loss in pivotal Phase 3 obesity trial, 21 May 2026. https://investor.lilly.com/news-releases/news-release-details/lillys-triple-agonist-retatrutide-delivered-powerful-weight-loss
 14. Eli Lilly and Company (company-reported). Lilly's triple agonist, retatrutide, successful in two additional Phase 3 obesity trials, delivering significant improvements in weight and A1C, 23 July 2026. https://investor.lilly.com/news-releases/news-release-details/lillys-triple-agonist-retatrutide-successful-two-additional
+15. Eli Lilly and Company (company-reported). Press release on TRIUMPH-5 topline results, 7 December 2026. [investor.lilly.com](https://investor.lilly.com/news-releases/news-release-details/lillys-retatrutide-first-therapy-deliver-superior-weight-loss-vs)
