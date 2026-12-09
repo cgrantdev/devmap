@@ -141,7 +141,7 @@ class LandingPageController extends Controller
 
         $seo = [
             'title' => 'Third-Party Testing Labs — Which Peptide Vendors Use Which Lab',
-            'description' => 'Listed vendors grouped by the third-party lab named on their storefront (Janoshik, Certara, KryoLabs). Peptidemap does not test products.',
+            'description' => 'Listed vendors grouped by the third-party lab named on their storefront (Janoshik Analytical, BioTech Analytical). Peptidemap does not test products.',
             'canonical' => url('/testing-labs'),
         ];
         session(['page_seo_data' => $seo]);

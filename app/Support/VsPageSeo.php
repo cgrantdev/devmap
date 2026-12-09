@@ -5,14 +5,20 @@ namespace App\Support;
 /**
  * Neutral title and meta for /compare/{a}-vs-{b}.
  *
- * Display names are passed in already. Retatrutide, tirzepatide, and
- * semaglutide stay on their CompoundDisplay code names (GLP3-R, GLP2-T,
- * GLP1-S). This class only shortens for length.
+ * Display names are passed in already. CompareController::showVs
+ * passes raw category names for SEO (Retatrutide, Semaglutide), not
+ * CompoundDisplay code names. This class only shortens for length.
  *
- * app.blade.php appends " — Peptidemap" to the document <title> only.
- * The stored title omits that suffix. The rendered title stays within
- * 60 characters. Featured-pair metas land between 140 and 155
+ * app.blade.php and resources/js/utils/pageTitle.js use the title
+ * as-is and strip a trailing " — Peptidemap" if a legacy caller
+ * still appended one. Nothing appends that 13-character suffix
+ * any more, so TITLE_LIMIT (60) applies to the title and og:title
+ * themselves. Featured-pair metas land between 140 and 155
  * characters and do not name a dollar amount, a coupon, or a best vendor.
+ *
+ * The first candidate is Colin's original pattern,
+ * "{A} vs {B} — Vendor & Price Comparison". Pairs that cannot
+ * fit that string use "{A} vs {B}: Research Comparison".
  *
  * KlowCompareCopy::seoOverride replaces title, H1, and description for
  * a canonical pair slug when the display labels would not fit.
@@ -51,13 +57,13 @@ class VsPageSeo
         $pair = self::pair($a, $b);
         $candidates = [
             "{$pair} — Vendor & Price Comparison",
-            "{$pair} — Price Comparison",
+            "{$pair}: Research Comparison",
             "{$pair} Comparison",
             $pair,
         ];
 
         foreach ($candidates as $candidate) {
-            if (self::chars($candidate.self::SITE_SUFFIX) <= self::TITLE_LIMIT) {
+            if (self::chars($candidate) <= self::TITLE_LIMIT) {
                 return $candidate;
             }
         }
@@ -65,6 +71,10 @@ class VsPageSeo
         return self::fitPair(trim($a), trim($b));
     }
 
+    /**
+     * Title plus SITE_SUFFIX. Live pages no longer append the suffix;
+     * prefer title() when checking the 60-character limit.
+     */
     public static function renderedTitle(string $a, string $b): string
     {
         return self::title($a, $b).self::SITE_SUFFIX;
@@ -105,7 +115,7 @@ class VsPageSeo
         [$left, $right] = self::shortenPair(
             $a,
             $b,
-            self::TITLE_LIMIT - self::chars(' vs '.self::SITE_SUFFIX)
+            self::TITLE_LIMIT - self::chars(' vs ')
         );
 
         return $left.' vs '.$right;
