@@ -144,7 +144,7 @@ class VsPairEvidenceCopyTest extends TestCase
             'Obstructive sleep apnea (OSA): what the trials report',
             $copy['evidence']['sections'][0]['title']
         );
-        $this->assertCount(11, $copy['evidence']['sources']);
+        $this->assertCount(12, $copy['evidence']['sources']);
         $this->assertCount(2, $copy['faqs']);
 
         ProductCategory::create(['name' => 'Retatrutide', 'slug' => 'retatrutide', 'is_active' => true]);

@@ -11,6 +11,9 @@ namespace App\Support;
  * report, without those figures. Its two Q&As are this page's FAQ;
  * the visible questions and the FAQPage JSON-LD are this same list.
  * Checked 2026-10-19 against PubMed (PMID 42810372) and ClinicalTrials.gov.
+ * The TRIUMPH-5 note was checked 2026-12-09 against Lilly's 7 December 2026
+ * release and the ClinicalTrials.gov record. It is a dated, neutral readout
+ * line: no per-arm figures, no dose strings, no ranking words.
  * OSA sources checked against the NEJM paper (published online
  * 20 October 2026) and the 20 December 2024 FDA announcement.
  */
@@ -49,7 +52,8 @@ class RetatrutideTirzepatideCompareCopy
             ],
             'notes' => [
                 'TRIUMPH-2 compared retatrutide with placebo, not with tirzepatide. Tirzepatide’s SURMOUNT trials are separate trials with their own populations, durations, and placebo groups, so results from the two programmes are not a ranking of the two compounds.',
-                'We found no published trial of retatrutide and tirzepatide used in combination. TRIUMPH-5 (NCT06662383) is a head-to-head comparison of retatrutide versus tirzepatide in adults with obesity, not a combination. ClinicalTrials.gov lists it as active, not recruiting, with no results posted (record last updated 20 July 2026; checked 19 October 2026). A vendor blend containing both is two molecules in one vial, not one compound.',
+                'We found no published trial of retatrutide and tirzepatide used in combination. A vendor blend containing both is two molecules in one vial, not one compound.',
+                'Lilly reported topline results from TRIUMPH-5 (NCT06662383), a head-to-head Phase 3 trial of retatrutide versus tirzepatide in adults with obesity, on 7 December 2026 [company-reported] [12]. It is not a combination trial. The results have not been peer-reviewed or published, and ClinicalTrials.gov had posted none when checked on 9 December 2026. This page does not reproduce the figures. Retatrutide is investigational and not approved.',
             ],
             'sections' => [
                 self::osaSection(),
@@ -98,6 +102,10 @@ class RetatrutideTirzepatideCompareCopy
                 [
                     'title' => 'U.S. FDA. "FDA Approves First Medication for Obstructive Sleep Apnea." Press announcement, December 20, 2024.',
                     'url' => 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-medication-obstructive-sleep-apnea',
+                ],
+                [
+                    'title' => 'Eli Lilly and Company (company-reported). TRIUMPH-5 topline press release, December 7, 2026.',
+                    'url' => 'https://investor.lilly.com/news-releases/news-release-details/lillys-retatrutide-first-therapy-deliver-superior-weight-loss-vs',
                 ],
             ],
         ];
