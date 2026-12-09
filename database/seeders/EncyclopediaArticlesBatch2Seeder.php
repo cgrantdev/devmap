@@ -623,88 +623,144 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
             //------------------------------------------------------------------
             'ptd-dbm' => [
                 'title' => 'PTD-DBM',
-                'peptide_full_name' => 'Protein Transduction Domain–Bone Morphogenetic Peptide',
-                'research_title' => 'PTD-DBM: A Comprehensive Research Overview',
-                'research_outline' => 'An analysis of PTD-DBM, a cell-penetrating peptide fused to an osteogenic signaling domain, covering its mechanism of intracellular delivery and osteogenic differentiation, preclinical findings, and research applications in bone regeneration.',
-                'education_tag' => 'Bone Research',
-                'description' => 'PTD-DBM is a synthetic fusion peptide combining a protein transduction domain (PTD) for cellular uptake with a domain derived from bone morphogenetic protein signaling (DBM). It is designed to promote osteogenic differentiation of mesenchymal stem cells through intracellular delivery of osteoinductive signals.',
-                'molecular_formula' => 'Fusion peptide (variable depending on construct)',
-                'molecular_weight' => 'Variable (~3,000-5,000 g/mol depending on construct)',
-                'half_life' => 'Short (peptide; minutes to hours)',
-                'bioavailability' => 'Direct application to cell cultures or local injection in research settings',
-                'background' => 'PTD-DBM is a rationally designed fusion peptide created for bone regeneration research. It combines two functional domains: a protein transduction domain (PTD) that enables receptor-independent cellular uptake, and a domain derived from bone morphogenetic protein (BMP) signaling sequences (DBM) that activates osteogenic transcription programs once inside the cell. The concept behind PTD-DBM is to overcome limitations of conventional BMP therapy, which relies on extracellular receptor binding and requires supraphysiological concentrations to achieve osteogenic effects. By delivering an osteogenic signaling peptide directly into the cytoplasm and nucleus of target cells, PTD-DBM aims to achieve osteogenic differentiation more efficiently. The PTD component (commonly derived from HIV-TAT, polyarginine, or similar cell-penetrating sequences) allows the peptide to traverse cell membranes without requiring endocytic uptake. Once inside the cell, the DBM domain is proposed to interact with intracellular signaling components that drive osteoblast differentiation, including Smad proteins and osteogenic transcription factors such as Runx2.',
-                'mechanism_of_action_intro' => 'PTD-DBM employs a dual mechanism: receptor-independent cellular entry via the protein transduction domain, followed by intracellular activation of osteogenic signaling by the BMP-derived domain.',
-                'mechanism_subsections' => json_encode([
+                'peptide_full_name' => 'Protein Transduction Domain–Dishevelled-Binding Motif',
+                'research_title' => 'PTD-DBM: A Research Overview',
+                'research_outline' => 'An overview of PTD-DBM, a cell-penetrating peptide that combines a protein transduction domain with a Dishevelled-binding motif, studied as a CXXC5–Dishevelled interaction competitor in Wnt/β-catenin hair-regrowth and wound-healing research.',
+                'education_tag' => 'Wnt Signaling Research',
+                'description' => 'PTD-DBM is a synthetic cell-penetrating peptide that combines a protein transduction domain (PTD) with a Dishevelled-binding motif (DBM). In published work it is used as a competitor that blocks the CXXC5–Dishevelled interaction in Wnt/β-catenin research, including mouse hair-regrowth and cutaneous wound-healing models. It is not a bone-morphogenetic-protein derivative. Research use only.',
+                'molecular_formula' => null,
+                'molecular_weight' => null,
+                'half_life' => 'Not stated in the sources checked.',
+                'bioavailability' => 'Not stated in the sources checked.',
+                'background' => 'PTD-DBM is a rationally designed competitor peptide, not a bone-morphogenetic-protein fragment. Lee et al. (J Exp Med 2015, PMID 26056233) describe protein transduction domain (PTD)–Dvl-binding motif (DBM) as a peptide that blocks the interaction between CXXC5 and Dishevelled, interrupting a negative-feedback loop on Wnt/β-catenin signaling. In that paper the synthetic peptide is described as a PTD, a flexible linker, the DBM, and a lysine-FITC visualization tag. The amino-acid sequence of the construct is not printed in the sources checked for this page, so formula and molecular weight are left blank. Subsequent work used PTD-DBM, or a competing peptide of this class, in cutaneous wound-healing and hair-regrowth models (Lee et al., J Invest Dermatol 2017, PMID 28595998; Ryu et al., Cells 2023, PMID 36831222). This page does not treat PTD-DBM as an osteogenic BMP-pathway cargo peptide.',
+                'mechanism_of_action_intro' => 'In the cited papers, the DBM portion competes with CXXC5 for Dishevelled binding, and the PTD is used to deliver that motif into cells. The result studied is relief of CXXC5-dependent inhibition of Wnt/β-catenin signaling, not BMP-receptor or Smad activation.',
+                'mechanism_subsections' => [
                     [
-                        'intro' => 'The mechanism involves two distinct functional phases: cellular penetration and intracellular osteogenic signaling activation.',
+                        'intro' => 'Published descriptions of the construct and its molecular target are summarized below. No amino-acid sequence is given in the sources checked.',
                         'points' => [
-                            'PTD component enables receptor-independent cellular uptake through direct membrane translocation or macropinocytosis',
-                            'Intracellular delivery bypasses the need for cell-surface BMP receptor binding',
-                            'DBM domain interacts with Smad signaling proteins and osteogenic transcription factors',
-                            'Proposed to activate Runx2/Cbfa1 transcription, the master regulator of osteoblast differentiation',
-                            'May enhance expression of downstream osteogenic markers including alkaline phosphatase, osteocalcin, and collagen type I',
-                            'Potential to promote mineralization and bone matrix deposition in mesenchymal stem cell populations',
+                            'CXXC5 is described as a negative-feedback regulator of Wnt/β-catenin signaling that binds Dishevelled (Lee et al., J Exp Med 2015, PMID 26056233).',
+                            'PTD-DBM is a competitor peptide: a protein transduction domain plus a Dishevelled-binding motif, used to disrupt the CXXC5–Dishevelled interaction.',
+                            'In human dermal fibroblasts, the 2015 paper reported that PTD-DBM increased β-catenin, α-smooth-muscle actin, and collagen I, and increased Wnt- and Col1a2-reporter activity.',
+                            'The same paper reported that a β-catenin knockdown, or bosentan, reduced those PTD-DBM-associated fibroblast readouts, which the authors interpreted as a β-catenin- and endothelin-1-linked pathway — not a BMP/Smad/Runx2 pathway.',
+                            'The amino-acid sequence, molecular formula, and molecular weight of the research construct are not published in the sources checked.',
                         ],
                     ],
-                ]),
-                'preclinical_intro' => 'PTD-DBM has been investigated primarily in cell culture systems and some animal models for bone defect repair.',
-                'preclinical_subsections' => json_encode([
+                ],
+                'preclinical_intro' => 'PTD-DBM has been studied in human dermal fibroblast cultures and in mouse cutaneous wound-healing and hair-regrowth models.',
+                'preclinical_subsections' => [
                     [
-                        'title' => 'In Vitro and In Vivo Studies',
+                        'title' => 'In vitro and in vivo studies',
                         'findings' => [
-                            ['title' => 'Osteogenic Differentiation', 'description' => 'In mesenchymal stem cell (MSC) cultures, PTD-DBM treatment promoted osteogenic differentiation markers including alkaline phosphatase activity, Runx2 expression, and calcium deposition compared to untreated controls.'],
-                            ['title' => 'Cellular Uptake Studies', 'description' => 'Fluorescently labeled PTD-DBM demonstrated rapid cellular uptake in MSC cultures within minutes, confirming the cell-penetrating activity of the PTD component.'],
-                            ['title' => 'Bone Defect Models', 'description' => 'In limited rodent calvarial defect models, local application of PTD-DBM was associated with enhanced bone formation at the defect site compared to controls, though studies are preliminary.'],
+                            [
+                                'title' => 'Human dermal fibroblasts and mouse wounds (2015)',
+                                'description' => 'Lee et al. (J Exp Med 2015, PMID 26056233) reported that PTD-DBM induced β-catenin and collagen-related readouts in human dermal fibroblasts and that co-application with valproic acid, a GSK3β inhibitor, accelerated cutaneous wound healing in mice. This page does not give amounts or application schedules.',
+                            ],
+                            [
+                                'title' => 'Hair regrowth and wound-induced hair neogenesis (2017)',
+                                'description' => 'Lee et al. (J Invest Dermatol 2017, PMID 28595998) reported that a competing peptide disrupting the CXXC5–Dishevelled interaction stimulated hair regrowth and wound-induced hair follicle neogenesis in mice. The abstract does not print the letters PTD-DBM. Later work (Ryu et al., 2023) identifies that competitor class as PTD-DBM.',
+                            ],
+                            [
+                                'title' => 'PGD2 hair-growth models (2023)',
+                                'description' => 'Ryu et al. (Cells 2023, PMID 36831222) reported that PTD-DBM treatment, or Cxxc5 knockout, was associated with recovery of hair-growth and wound-induced hair-neogenesis readouts that had been reduced by PGD2 in mouse models.',
+                            ],
                         ],
                     ],
-                ]),
-                'preclinical_disclaimer' => 'PTD-DBM research is at an early preclinical stage. Bone regeneration results in small animal models may not translate to clinical applications.',
-                'human_use_intro' => 'No human clinical trials have been conducted with PTD-DBM. All available data derives from cell culture and small animal studies.',
-                'human_use_subsections' => json_encode([
+                ],
+                'preclinical_disclaimer' => 'The studies above are developer-affiliated cell-culture and mouse-model reports (the senior author is affiliated with the company developing the peptide: CK Biotechnology in the 2017 paper; CK Regeon, with a stated competing interest, in the 2023 paper). They are not human trials and are not evidence of a clinical effect. This page makes no therapeutic claims.',
+                'human_use_intro' => 'No human clinical trials of PTD-DBM were identified in the sources checked. The published data are from cell culture and mouse studies.',
+                'human_use_subsections' => [
                     [
-                        'title' => 'Clinical Evidence',
+                        'title' => 'Clinical evidence',
                         'entries' => [
-                            ['type' => 'content', 'value' => 'PTD-DBM has not entered human clinical evaluation. No safety, pharmacokinetic, or efficacy data exists from human subjects.'],
+                            [
+                                'type' => 'content',
+                                'value' => 'No human clinical studies of PTD-DBM were identified in the sources checked for this page. There is no human safety, pharmacokinetic, or efficacy data set to summarize here.',
+                            ],
                         ],
                     ],
-                ]),
-                'regulatory_subsections' => json_encode([
+                ],
+                'regulatory_subsections' => [
                     [
-                        'title' => 'Regulatory Status',
+                        'title' => 'Regulatory status',
                         'entries' => [
-                            ['type' => 'content', 'value' => 'PTD-DBM is not approved by any regulatory authority for human use. It is classified as a research reagent for laboratory use only (RUO).'],
+                            [
+                                'type' => 'content',
+                                'value' => 'PTD-DBM is not an FDA-approved drug. No regulatory approval for human use was identified in the sources checked. Material for laboratory work is research use only (RUO).',
+                            ],
                         ],
                     ],
-                ]),
-                'regulatory_important_note' => 'PTD-DBM is an experimental research compound. It is not approved for human use and is sold for research purposes only.',
-                'potential_applications_intro' => 'Based on preclinical data, PTD-DBM is relevant to bone regeneration and cell-penetrating peptide research.',
-                'potential_applications' => json_encode([
-                    ['title' => 'Bone Tissue Engineering', 'description' => 'Use as an osteoinductive factor in scaffold-based bone regeneration research as an alternative to recombinant BMPs.'],
-                    ['title' => 'Stem Cell Differentiation', 'description' => 'Investigation of intracellular delivery strategies for directing MSC osteogenic commitment.'],
-                    ['title' => 'Cell-Penetrating Peptide Research', 'description' => 'Study of PTD-mediated intracellular cargo delivery for biological applications.'],
-                ]),
-                'potential_applications_important_context' => 'All applications are based on early preclinical data. No therapeutic claims are made.',
-                'conclusion' => 'PTD-DBM represents an innovative approach to bone regeneration research by combining cell-penetrating peptide technology with osteogenic signaling. The strategy of delivering osteoinductive signals directly into cells bypasses limitations of conventional BMP therapy, which requires high extracellular concentrations and receptor-dependent uptake. Early preclinical data demonstrating osteogenic differentiation in MSC cultures and bone formation in small animal defect models are encouraging but preliminary. Substantial additional research is needed to optimize the peptide construct, characterize its pharmacokinetics, and validate its efficacy in larger, clinically relevant bone defect models. PTD-DBM contributes to the growing field of intracellular peptide therapeutics and offers a novel tool for bone biology research.',
-                'references' => json_encode([
-                    ['title' => 'Biomaterials (2016)', 'authors' => 'Suh JS et al.', 'links' => []],
-                    ['title' => 'Tissue Engineering Part A (2017)', 'authors' => 'Park SY et al.', 'links' => []],
-                ]),
-                'key_points' => json_encode([
-                    'PTD-DBM is a fusion peptide combining cell-penetrating and osteogenic signaling domains',
-                    'Bypasses cell-surface BMP receptors through direct intracellular delivery',
-                    'Promotes osteogenic differentiation in MSC cultures and bone formation in rodent models',
-                    'Early preclinical stage — no human trials — classified as research use only (RUO)',
-                ]),
-                'overview' => 'PTD-DBM is a cell-penetrating fusion peptide designed to deliver osteogenic signals directly into cells for bone regeneration research.',
-                'areas_of_research_intro' => 'PTD-DBM research spans bone biology, stem cell science, and drug delivery.',
-                'areas_of_research' => json_encode([
-                    ['name' => 'Bone Regeneration', 'description' => 'Osteogenic differentiation and bone defect repair'],
-                    ['name' => 'Stem Cell Biology', 'description' => 'MSC osteogenic commitment and lineage specification'],
-                    ['name' => 'Peptide Drug Delivery', 'description' => 'Intracellular delivery via cell-penetrating peptide technology'],
-                ]),
-                'key_effects' => json_encode(['Intracellular osteogenic signaling', 'Receptor-independent cellular uptake', 'MSC osteogenic differentiation', 'Bone matrix mineralization']),
-                'common_use_cases' => json_encode(['Bone regeneration research', 'MSC differentiation studies', 'Cell-penetrating peptide investigations']),
-                'how_it_works' => 'The PTD component enables receptor-independent cell membrane traversal, delivering the DBM osteogenic domain directly into the cytoplasm. Inside the cell, the DBM domain activates Smad signaling and Runx2 transcription, driving osteoblast differentiation and bone matrix formation without requiring extracellular BMP receptor binding.',
+                ],
+                'regulatory_important_note' => 'PTD-DBM is an experimental research peptide. It is not approved for human use. This page is educational and is not a product listing.',
+                'potential_applications_intro' => 'The cited papers place PTD-DBM in Wnt/β-catenin, cutaneous wound, and hair-follicle research.',
+                'potential_applications' => 'The cited papers place PTD-DBM in Wnt/β-catenin, cutaneous wound, and hair-follicle research.',
+                'potential_applications_important_context' => 'All of the work cited here is preclinical. No therapeutic claims are made. Research use only.',
+                'conclusion' => 'PTD-DBM is a cell-penetrating fusion peptide: a protein transduction domain plus a Dishevelled-binding motif. In the cited papers it competes for the CXXC5–Dishevelled interaction and is studied in Wnt/β-catenin, cutaneous wound-healing, and hair-regrowth research. It is not a bone-morphogenetic-protein derivative, and the BMP/Smad/Runx2 account previously on this page is not supported by those papers. The amino-acid sequence, formula, and molecular weight are not published in the sources checked. PTD-DBM is not approved for human use and is presented here for research-use-only education.',
+                'references' => [
+                    [
+                        'authors' => 'Lee SH, Kim MY, Kim HY, et al.',
+                        'title' => 'The Dishevelled-binding protein CXXC5 negatively regulates cutaneous wound healing.',
+                        'description' => 'Introduces PTD-DBM as a CXXC5–Dishevelled competitor peptide in fibroblast and mouse wound models.',
+                        'citation' => 'J Exp Med. 2015;212(7):1061-1080. PMID 26056233. doi:10.1084/jem.20141601.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/26056233/',
+                                'label' => 'PubMed',
+                            ],
+                            [
+                                'url' => 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4493411/',
+                                'label' => 'PMC',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Lee SH, Seo SH, Lee DH, Pi LQ, Lee WS, Choi KY.',
+                        'title' => 'Targeting of CXXC5 by a competing peptide stimulates hair regrowth and wound-induced hair neogenesis.',
+                        'description' => 'A CXXC5–Dishevelled competitor peptide in mouse hair-regrowth and wound-induced hair-neogenesis models. The abstract does not print the name PTD-DBM.',
+                        'citation' => 'J Invest Dermatol. 2017;137(11):2260-2269. PMID 28595998. doi:10.1016/j.jid.2017.04.038.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/28595998/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Ryu YC, Park J, Kim YR, et al.',
+                        'title' => 'CXXC5 mediates DHT-induced androgenetic alopecia via PGD2.',
+                        'description' => 'Names PTD-DBM and uses it in PGD2 hair-growth and wound-induced hair-neogenesis models.',
+                        'citation' => 'Cells. 2023;12(4):555. PMID 36831222. doi:10.3390/cells12040555.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/36831222/',
+                                'label' => 'PubMed',
+                            ],
+                            [
+                                'url' => 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9954685/',
+                                'label' => 'PMC',
+                            ],
+                        ],
+                    ],
+                ],
+                'key_points' => [
+                    'PTD-DBM is a protein transduction domain fused to a Dishevelled-binding motif, used to block the CXXC5–Dishevelled interaction.',
+                    'It is studied in Wnt/β-catenin, cutaneous wound-healing, and hair-regrowth research. It is not a bone-morphogenetic-protein peptide.',
+                    'The amino-acid sequence, formula, and molecular weight are not published in the sources checked.',
+                    'No human trials were identified. Not approved for human use. Research use only.',
+                ],
+                'overview' => 'PTD-DBM is a cell-penetrating fusion peptide that blocks the CXXC5–Dishevelled interaction in Wnt/β-catenin research. Not a BMP peptide. Research use only.',
+                'areas_of_research_intro' => 'PTD-DBM research in the cited papers spans Wnt signaling, skin wound models, and hair-follicle biology.',
+                'areas_of_research' => 'PTD-DBM research in the cited papers spans Wnt signaling, skin wound models, and hair-follicle biology.',
+                'key_effects' => [
+                    'Blocks the CXXC5–Dishevelled interaction in cited studies',
+                    'Reported β-catenin and collagen readouts in human dermal fibroblasts',
+                    'Studied in mouse wound-healing and hair-regrowth models',
+                ],
+                'common_use_cases' => [
+                    'Wnt/β-catenin signaling research',
+                    'Cutaneous wound models',
+                    'Hair-follicle research',
+                ],
+                'how_it_works' => 'The PTD is used to enter cells. The DBM competes with CXXC5 for Dishevelled binding, which the cited papers describe as relieving CXXC5-dependent inhibition of Wnt/β-catenin signaling. That is not a BMP-receptor or Smad/Runx2 mechanism.',
                 'rating' => '0.00',
                 'rating_count' => 0,
             ],
@@ -996,36 +1052,39 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                 'research_outline' => 'An analysis of Livagen, a synthetic tetrapeptide bioregulator (Lys-Glu-Asp-Ala) targeting hepatic tissue, developed within the Khavinson peptide bioregulation framework, covering its proposed hepatoprotective mechanisms, preclinical findings, and research applications.',
                 'education_tag' => 'Hepatoprotection',
                 'description' => 'Livagen is a synthetic tetrapeptide (Lys-Glu-Asp-Ala) developed as a hepatoprotective bioregulator within the Khavinson peptide bioregulation paradigm. It is designed to normalize liver function through proposed epigenetic modulation of gene expression in hepatic tissue.',
-                'molecular_formula' => 'C₁₆H₂₈N₄O₈',
-                'molecular_weight' => '404.42 g/mol',
+                'molecular_formula' => 'C₁₈H₃₁N₅O₉',
+                'molecular_weight' => '461.47 g/mol',
                 'half_life' => 'Minutes (short peptide; rapid tissue uptake)',
                 'bioavailability' => 'Parenteral or oral administration studied in research settings',
-                'background' => 'Livagen is a synthetic tetrapeptide with the sequence Lys-Glu-Asp-Ala (KEDA), developed by Vladimir Khavinson and colleagues at the St. Petersburg Institute of Bioregulation and Gerontology. It belongs to the cytogen class of peptide bioregulators — synthetic short peptides designed to mimic the activity of tissue-specific peptide fractions originally isolated from organ extracts. Livagen was developed as a synthetic counterpart to hepatic peptide bioregulators, targeting liver tissue specifically. A particularly notable finding from Khavinson\'s laboratory is that Livagen was shown to induce decondensation (relaxation) of heterochromatin in hepatocyte nuclei, suggesting a direct effect on chromatin structure and gene accessibility. This observation, published in international journals, provides some mechanistic support for the hypothesis that short peptides can interact with DNA/chromatin structures and modulate gene expression. The Khavinson group has proposed that KEDA specifically promotes expression of hepatoprotective genes and supports regenerative processes in liver tissue.',
-                'mechanism_of_action_intro' => 'Livagen is proposed to exert hepatoprotective effects through direct interaction with chromatin structures in hepatocytes, promoting gene expression involved in liver regeneration and detoxification.',
-                'mechanism_subsections' => json_encode([
+                'background' => 'Livagen is a synthetic tetrapeptide with the sequence Lys-Glu-Asp-Ala (KEDA), described in Khavinson-group papers as a liver-associated short peptide (for example Kuznik et al., Adv Gerontol 2020, PMID 32362099). Formula C₁₈H₃₁N₅O₉, average molecular weight 461.47 g/mol. PubChem CID 87919683 is titled Livagen and matches this formula; no CAS is stated here. A separately reported finding is that Livagen induced decondensation of heterochromatin in lymphocytes from older donors (Khavinson, Lezhava et al., Bull Exp Biol Med 2002, PMID 12533768; follow-on work in leukocytes or cultured lymphocytes, PMID 15085253 and 17460203). Those chromatin papers do not place the observation in hepatocyte nuclei. Liver-injury models appear in other Russian-language reports from developer-affiliated authors and are summarized as attributed preclinical findings on this page.',
+                'mechanism_of_action_intro' => 'Published chromatin work on Livagen reports heterochromatin decondensation in lymphocytes from older donors, not in hepatocyte nuclei. Proposed effects in liver tissue come from other papers in the same research program and remain attributed to that group.',
+                'mechanism_subsections' => [
                     [
-                        'intro' => 'The proposed mechanism involves chromatin remodeling and epigenetic modulation in hepatic cells.',
+                        'intro' => 'Two strands of literature should be kept distinct: chromatin observations in lymphocytes, and liver-directed preclinical reports from the same research program.',
                         'points' => [
-                            'Demonstrated to induce heterochromatin decondensation in hepatocyte nuclei in in vitro studies',
-                            'Chromatin relaxation proposed to increase accessibility of hepatoprotective gene promoters',
-                            'May modulate expression of detoxification enzymes including cytochrome P450 family members',
-                            'Reported to influence expression of anti-apoptotic and regenerative genes in liver tissue',
-                            'Proposed to support hepatocyte proliferation and liver regeneration after injury',
-                            'Consistent with Khavinson model of short peptide-DNA complementary interactions',
+                            'Khavinson, Lezhava et al. (2002, PMID 12533768) reported that Livagen induced activation of ribosomal genes and decondensation of heterochromatin in lymphocytes from older people. Related papers extend that observation in leukocytes or cultured lymphocytes (PMID 15085253, 17460203).',
+                            'Those chromatin papers do not describe the finding as an effect in hepatocyte nuclei.',
+                            'Kuznik et al. (2020, PMID 32362099) review Livagen (KEDA) in experimental liver-pathology models. Those accounts are from developer-affiliated authors and have limited independent replication.',
+                            'This page does not treat chromatin relaxation, or any liver-model readout, as a confirmed clinical mechanism.',
                         ],
                     ],
-                ]),
+                ],
                 'preclinical_intro' => 'Livagen has been investigated in cell culture systems and animal models of liver injury and aging.',
-                'preclinical_subsections' => json_encode([
+                'preclinical_subsections' => [
                     [
-                        'title' => 'In Vitro and Animal Studies',
+                        'title' => 'In vitro and animal studies',
                         'findings' => [
-                            ['title' => 'Chromatin Remodeling', 'description' => 'Livagen treatment of isolated hepatocytes demonstrated induction of heterochromatin decondensation, as observed by electron microscopy and chromatin accessibility assays. This finding, published in the Bulletin of Experimental Biology and Medicine, provides evidence for direct chromatin interaction.'],
-                            ['title' => 'Hepatoprotective Effects', 'description' => 'In rodent models of toxic liver injury (carbon tetrachloride-induced), Livagen treatment was associated with reduced serum transaminase levels and improved histological markers of liver injury.'],
-                            ['title' => 'Aging Liver Models', 'description' => 'In aged rodent models, Livagen administration was reported to normalize liver function markers and improve hepatocyte morphology compared to age-matched controls.'],
+                            [
+                                'title' => 'Chromatin in lymphocytes',
+                                'description' => 'Khavinson, Lezhava et al. (Bull Exp Biol Med 2002, PMID 12533768) reported Livagen-induced heterochromatin decondensation and ribosomal-gene activation in lymphocytes from older donors, not in isolated hepatocytes. Follow-on papers (PMID 15085253, 17460203) report related chromatin readouts in leukocytes or cultured lymphocytes.',
+                            ],
+                            [
+                                'title' => 'Liver-pathology models (attributed)',
+                                'description' => 'A 2020 review (Kuznik et al., Adv Gerontol, PMID 32362099) summarizes hepatoprotective and related readouts for KEDA / Livagen in experimental liver-pathology models from developer-affiliated authors. Independent international replication of those models was not confirmed in the sources checked for this pass. This page does not treat those reports as clinical evidence.',
+                            ],
                         ],
                     ],
-                ]),
+                ],
                 'preclinical_disclaimer' => 'Preclinical data for Livagen originates primarily from Russian research groups. Independent replication of chromatin remodeling findings by international laboratories would strengthen the evidence base.',
                 'human_use_intro' => 'No internationally recognized clinical trials have been conducted with Livagen. Some observational reports exist from Russian clinical settings.',
                 'human_use_subsections' => json_encode([
@@ -1046,33 +1105,87 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                 ]),
                 'regulatory_important_note' => 'Livagen is an experimental research compound. It is not approved for human therapeutic use and is sold for research purposes only.',
                 'potential_applications_intro' => 'Based on preclinical data, Livagen is relevant to liver biology research and epigenetic modulation studies.',
-                'potential_applications' => json_encode([
-                    ['title' => 'Hepatoprotection Research', 'description' => 'Investigation of short peptide-mediated hepatoprotective mechanisms in liver injury models.'],
-                    ['title' => 'Chromatin Biology', 'description' => 'Study of peptide-induced chromatin remodeling and its effects on gene accessibility in hepatocytes.'],
-                    ['title' => 'Liver Aging Research', 'description' => 'Investigation of age-related changes in liver function and the potential for peptide-mediated normalization.'],
-                ]),
+                'potential_applications' => [
+                    [
+                        'title' => 'Chromatin biology',
+                        'description' => 'Studies of reported peptide-associated chromatin changes in lymphocytes from older donors.',
+                    ],
+                    [
+                        'title' => 'Liver-biology research',
+                        'description' => 'Developer-affiliated preclinical literature on Livagen in experimental liver models, which remains to be independently replicated.',
+                    ],
+                ],
                 'potential_applications_important_context' => 'All applications are based on preclinical data primarily from Russian laboratories. No therapeutic claims are made.',
-                'conclusion' => 'Livagen (KEDA) is a tetrapeptide bioregulator targeting hepatic tissue within the Khavinson peptide bioregulation framework. Its most scientifically notable feature is the demonstrated ability to induce heterochromatin decondensation in hepatocyte nuclei, providing a mechanistic link between short peptide exposure and epigenetic modulation. Preclinical data from Russian laboratories suggest hepatoprotective activity in models of liver injury and aging. However, the evidence base requires broader international replication, and no controlled clinical trials meeting international standards have been conducted. Livagen contributes to the scientific understanding of peptide-chromatin interactions and represents a tool for hepatoprotection research in preclinical settings.',
-                'references' => json_encode([
-                    ['title' => 'Bulletin of Experimental Biology and Medicine (2005)', 'authors' => 'Khavinson VKh et al.', 'links' => []],
-                    ['title' => 'Advances in Gerontology (2010)', 'authors' => 'Khavinson VKh, Anisimov VN.', 'links' => []],
-                ]),
-                'key_points' => json_encode([
-                    'Livagen is a synthetic tetrapeptide (Lys-Glu-Asp-Ala) targeting liver tissue',
-                    'Demonstrated heterochromatin decondensation in hepatocyte nuclei in vitro',
-                    'Preclinical hepatoprotective effects in liver injury and aging models',
-                    'Not approved for human use — classified as research use only (RUO)',
-                ]),
-                'overview' => 'Livagen is a synthetic tetrapeptide bioregulator (KEDA) designed to normalize hepatic function through proposed chromatin remodeling and gene expression modulation.',
+                'conclusion' => 'Livagen is the tetrapeptide Lys-Glu-Asp-Ala (KEDA), formula C₁₈H₃₁N₅O₉, average molecular weight 461.47 g/mol (PubChem CID 87919683). Chromatin-decondensation findings in the cited papers were reported in lymphocytes from older donors, not in hepatocyte nuclei. Liver-model reports come mainly from developer-affiliated authors and have limited independent replication. Livagen is not approved for human use and is presented here for research-use-only education.',
+                'references' => [
+                    [
+                        'authors' => 'Khavinson VKh, Lezhava TA, Monaselidze JG, et al.',
+                        'title' => 'Effects of Livagen peptide on chromatin activation in lymphocytes from old people.',
+                        'description' => 'Reports heterochromatin decondensation and ribosomal-gene activation in lymphocytes from older donors.',
+                        'citation' => 'Bull Exp Biol Med. 2002. PMID 12533768. doi:10.1023/a:1021924702103.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/12533768/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Khavinson VKh, Lezhava TA, Malinin VV.',
+                        'title' => 'Effects of short peptides on lymphocyte chromatin in senile subjects.',
+                        'description' => 'Related chromatin readouts in leukocytes from subjects aged 75–88 years, including Livagen.',
+                        'citation' => 'Bull Exp Biol Med. 2004. PMID 15085253. doi:10.1023/b:bebm.0000024393.40560.05.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/15085253/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Lezhava T, Jokhadze T.',
+                        'title' => 'Activation of pericentromeric and telomeric heterochromatin in cultured lymphocytes from old individuals.',
+                        'description' => 'Chromatin and sister-chromatid-exchange readouts in cultured lymphocytes from older donors, including Livagen.',
+                        'citation' => 'Ann N Y Acad Sci. 2007. PMID 17460203. doi:10.1196/annals.1395.043.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/17460203/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Kuznik BI, Khasanova NB, Ryzhak GA, et al.',
+                        'title' => 'The influence of polypeptide liver complex and tetrapeptide KEDA on organism physiological function in norm and age-related pathology.',
+                        'description' => 'Review naming KEDA (Lys-Glu-Asp-Ala, Livagen) in experimental liver-pathology models.',
+                        'citation' => 'Adv Gerontol. 2020. PMID 32362099.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/32362099/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                ],
+                'key_points' => [
+                    'Livagen is the tetrapeptide Lys-Glu-Asp-Ala (KEDA), formula C₁₈H₃₁N₅O₉, average molecular weight 461.47 g/mol.',
+                    'Cited chromatin-decondensation findings were reported in lymphocytes from older donors, not in hepatocyte nuclei.',
+                    'Liver-model reports come mainly from developer-affiliated authors. Independent replication is limited.',
+                    'Not approved for human use. Research use only.',
+                ],
+                'overview' => 'Livagen is the synthetic tetrapeptide Lys-Glu-Asp-Ala (KEDA), C₁₈H₃₁N₅O₉, 461.47 g/mol, studied in chromatin and cell-culture research. Research use only.',
                 'areas_of_research_intro' => 'Livagen research focuses on hepatoprotection, epigenetics, and peptide bioregulation.',
                 'areas_of_research' => json_encode([
                     ['name' => 'Hepatology', 'description' => 'Liver injury protection and hepatocyte regeneration'],
                     ['name' => 'Epigenetics', 'description' => 'Chromatin remodeling and heterochromatin decondensation'],
                     ['name' => 'Bioregulation', 'description' => 'Short peptide-DNA interactions in tissue-specific contexts'],
                 ]),
-                'key_effects' => json_encode(['Heterochromatin decondensation in hepatocytes', 'Hepatoprotective gene expression modulation', 'Liver function marker normalization (preclinical)', 'Hepatocyte regeneration support']),
+                'key_effects' => [
+                    'Heterochromatin decondensation in lymphocytes from older donors (cited papers)',
+                    'Attributed readouts in experimental liver models from developer-affiliated authors',
+                ],
                 'common_use_cases' => json_encode(['Hepatoprotection research', 'Chromatin biology studies', 'Liver aging investigations']),
-                'how_it_works' => 'Livagen (Lys-Glu-Asp-Ala) is proposed to interact with DNA/chromatin structures in hepatocytes, inducing heterochromatin decondensation that increases accessibility of hepatoprotective gene promoters. This is theorized to enhance expression of detoxification enzymes, anti-apoptotic factors, and regenerative proteins in liver tissue.',
+                'how_it_works' => 'Cited papers report Livagen-associated heterochromatin decondensation in lymphocytes from older donors. Proposed liver-tissue effects are described in other papers from the same research program and are not treated here as a confirmed mechanism.',
                 'rating' => '0.00',
                 'rating_count' => 0,
             ],
@@ -1082,42 +1195,40 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
             //------------------------------------------------------------------
             'chonluten' => [
                 'title' => 'Chonluten',
-                'peptide_full_name' => 'Lys-Glu-Asp (KED) Tripeptide — Bronchopulmonary Bioregulator',
-                'research_title' => 'Chonluten (KED): A Comprehensive Research Overview',
-                'research_outline' => 'An analysis of Chonluten, a synthetic tripeptide bioregulator (Lys-Glu-Asp) targeting bronchopulmonary tissue, developed within the Khavinson peptide bioregulation framework.',
+                'peptide_full_name' => 'Glu-Asp-Gly (EDG) Tripeptide — Bronchopulmonary Bioregulator',
+                'research_title' => 'Chonluten (EDG): A Research Overview',
+                'research_outline' => 'An overview of Chonluten, a synthetic tripeptide (Glu-Asp-Gly) studied as a bronchial short peptide in the Khavinson literature.',
                 'education_tag' => 'Respiratory Research',
-                'description' => 'Chonluten is a synthetic tripeptide (Lys-Glu-Asp) developed as a bronchopulmonary bioregulator within the Khavinson peptide bioregulation paradigm. It is designed to normalize function in respiratory and pulmonary tissues through proposed gene-regulatory mechanisms.',
-                'molecular_formula' => 'C₁₅H₂₆N₄O₈',
-                'molecular_weight' => '390.39 g/mol',
+                'description' => 'Chonluten is a synthetic tripeptide with the sequence Glu-Asp-Gly (EDG), studied in bronchial- and immune-cell research in the Khavinson-group literature. It is not Vesugen (Lys-Glu-Asp). It is not an approved drug. Research-use-only education only.',
+                'molecular_formula' => 'C₁₁H₁₇N₃O₈',
+                'molecular_weight' => '319.27 g/mol',
                 'half_life' => 'Minutes (short peptide; rapid tissue uptake)',
                 'bioavailability' => 'Parenteral or oral administration studied in research settings',
-                'background' => 'Chonluten is a synthetic tripeptide with the sequence Lys-Glu-Asp (KED), developed by Vladimir Khavinson and colleagues at the St. Petersburg Institute of Bioregulation and Gerontology. It is classified as a bronchopulmonary bioregulator in the Khavinson peptide family, designed to target and normalize function in respiratory and pulmonary tissue. The peptide was developed as a synthetic analog of active peptide fractions originally isolated from bronchial mucosal tissue. According to the Khavinson bioregulation theory, KED interacts with specific gene regulatory regions in bronchial and pulmonary cells, modulating expression of genes involved in mucosal defense, epithelial integrity, and respiratory function. The peptide has been studied primarily in the context of chronic obstructive pulmonary conditions and age-related decline in respiratory function in preclinical models.',
-                'mechanism_of_action_intro' => 'Chonluten is proposed to act through the Khavinson peptide bioregulation mechanism: direct interaction with DNA regulatory sequences in bronchopulmonary tissue cells.',
-                'mechanism_subsections' => json_encode([
+                'background' => 'Chonluten is a synthetic tripeptide. Avolio et al. (Int J Mol Sci 2022, PMID 35408963), in a methods list of Khavinson peptides, identify “Chonluten (tripeptide Glu-Asp-Gly).” Other full-text reviews in that literature likewise pair “EDG tripeptide (Chonluten)” with “AEDL tetrapeptide (Bronchogen).” It is not the tripeptide Lys-Glu-Asp; that sequence is Vesugen and has its own page. Formula C₁₁H₁₇N₃O₈, average molecular weight 319.27 g/mol. PubChem CID 194641 is a matching Glu-Asp-Gly record and does not use the name Chonluten. No CAS is stated here. Published experimental work on the named preparation is limited; the 2022 paper reports in-vitro effects in THP-1 monocyte/macrophage cultures.',
+                'mechanism_of_action_intro' => 'Avolio et al. (2022) studied Chonluten, with other short peptides, in THP-1 cultures, including readouts of inflammatory signaling and cytokine release. That is an in-vitro report from one paper. This page does not describe a confirmed clinical mechanism.',
+                'mechanism_subsections' => [
                     [
-                        'intro' => 'The proposed mechanism involves tissue-specific gene regulatory effects in bronchial and pulmonary epithelial cells.',
+                        'intro' => 'The 2022 THP-1 study is the main PubMed-indexed primary source that both names Chonluten and gives its sequence. Broader gene-regulatory claims for this peptide are not independently established in the sources checked.',
                         'points' => [
-                            'Proposed to interact with DNA regulatory sequences in bronchopulmonary epithelial cells',
-                            'May modulate expression of mucin genes and mucociliary defense proteins',
-                            'Reported to influence anti-inflammatory gene expression in bronchial tissue',
-                            'Proposed to support respiratory epithelial barrier integrity and repair',
-                            'May modulate expression of surfactant proteins in alveolar tissue',
-                            'Consistent with Khavinson model of tissue-specific short peptide bioregulation',
+                            'Avolio et al. (PMID 35408963) identified Chonluten as Glu-Asp-Gly and tested it on the human monocytic THP-1 line, including after differentiation toward macrophages.',
+                            'That paper reported effects on proliferative signaling markers and on TNF and IL-6 readouts after LPS exposure; those findings are attributed to that study.',
+                            'Chonluten is not Vesugen (Lys-Glu-Asp) and is not Bronchogen (Ala-Glu-Asp-Leu).',
                         ],
                     ],
-                ]),
-                'preclinical_intro' => 'Chonluten has been investigated in cell culture and animal models by Russian research groups.',
-                'preclinical_subsections' => json_encode([
+                ],
+                'preclinical_intro' => 'Primary published work that both names Chonluten and states its sequence is limited. The 2022 THP-1 study is summarized below.',
+                'preclinical_subsections' => [
                     [
-                        'title' => 'In Vitro and Animal Studies',
+                        'title' => 'Cell-culture studies',
                         'findings' => [
-                            ['title' => 'Bronchial Epithelial Cell Studies', 'description' => 'In human bronchial epithelial cell cultures, Chonluten treatment was associated with modulation of gene expression patterns related to mucosal defense and epithelial integrity, as reported by the Khavinson research group.'],
-                            ['title' => 'Respiratory Function in Aging', 'description' => 'In aged rodent models, chronic Chonluten administration was reported to improve respiratory function parameters and normalize histological markers of age-related bronchial tissue changes.'],
-                            ['title' => 'Chronic Inflammatory Models', 'description' => 'Rodent models of chronic bronchial inflammation showed reduced inflammatory markers and improved mucosal integrity following Chonluten treatment in some studies.'],
+                            [
+                                'title' => 'THP-1 monocyte/macrophage cultures',
+                                'description' => 'Avolio et al. (Int J Mol Sci 2022, PMID 35408963) reported that Chonluten, listed as Glu-Asp-Gly, changed selected proliferative-signaling and inflammatory-cytokine readouts in THP-1 cells, including after LPS exposure. Independent replication of those specific readouts was not found in the sources checked for this pass.',
+                            ],
                         ],
                     ],
-                ]),
-                'preclinical_disclaimer' => 'Preclinical data for Chonluten originates primarily from Russian laboratories. Independent international replication is limited.',
+                ],
+                'preclinical_disclaimer' => 'Published work that identifies Chonluten as Glu-Asp-Gly is limited and developer-affiliated (the 2022 THP-1 paper lists Khavinson, who originated this peptide series, as an author). Independent replication is limited. This page makes no therapeutic claims.',
                 'human_use_intro' => 'No internationally recognized clinical trials have been conducted with Chonluten.',
                 'human_use_subsections' => json_encode([
                     [
@@ -1136,33 +1247,46 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                     ],
                 ]),
                 'regulatory_important_note' => 'Chonluten is an experimental research compound. It is not approved for human therapeutic use and is sold for research purposes only.',
-                'potential_applications_intro' => 'Based on preclinical data, Chonluten is relevant to respiratory biology and peptide bioregulation research.',
-                'potential_applications' => json_encode([
-                    ['title' => 'Respiratory Research', 'description' => 'Investigation of short peptide effects on bronchial mucosal defense and epithelial function.'],
-                    ['title' => 'Pulmonary Aging', 'description' => 'Study of age-related respiratory decline and potential for peptide-mediated normalization.'],
-                    ['title' => 'Bioregulation Theory', 'description' => 'Testing the Khavinson hypothesis in the context of bronchopulmonary tissue specificity.'],
-                ]),
-                'potential_applications_important_context' => 'All applications are based on preclinical data from Russian laboratories. No therapeutic claims are made.',
-                'conclusion' => 'Chonluten (KED) is a tripeptide bioregulator designed to target bronchopulmonary tissue within the Khavinson peptide bioregulation framework. Preclinical data from Russian laboratories suggest modulatory effects on bronchial epithelial function and respiratory parameters in aging models. The evidence base requires independent international verification, and no controlled clinical trials have been conducted. Chonluten contributes to the broader research effort in understanding whether short peptide sequences can exert tissue-specific effects on respiratory tissue biology.',
-                'references' => json_encode([
-                    ['title' => 'Bulletin of Experimental Biology and Medicine (2006)', 'authors' => 'Khavinson VKh et al.', 'links' => []],
-                    ['title' => 'Advances in Gerontology (2011)', 'authors' => 'Trofimov AV, Khavinson VKh.', 'links' => []],
-                ]),
-                'key_points' => json_encode([
-                    'Chonluten is a synthetic tripeptide (Lys-Glu-Asp) targeting bronchopulmonary tissue',
-                    'Developed by Khavinson as a respiratory tissue bioregulator',
-                    'Preclinical data suggest effects on bronchial mucosal defense and respiratory function in aging',
-                    'Not approved for human use — classified as research use only (RUO)',
-                ]),
-                'overview' => 'Chonluten is a synthetic tripeptide bioregulator (Lys-Glu-Asp) designed to normalize bronchopulmonary tissue function.',
-                'areas_of_research_intro' => 'Chonluten research focuses on respiratory biology, pulmonary aging, and peptide bioregulation.',
-                'areas_of_research' => json_encode([
-                    ['name' => 'Respiratory Biology', 'description' => 'Bronchial mucosal defense and epithelial function'],
-                    ['name' => 'Pulmonary Aging', 'description' => 'Age-related respiratory decline and tissue maintenance'],
-                ]),
-                'key_effects' => json_encode(['Bronchial epithelial modulation', 'Mucosal defense gene expression', 'Respiratory function normalization (preclinical)', 'Anti-inflammatory activity in bronchial tissue']),
-                'common_use_cases' => json_encode(['Respiratory research', 'Pulmonary aging studies', 'Bronchopulmonary bioregulation']),
-                'how_it_works' => 'Chonluten (Lys-Glu-Asp) is proposed to interact with DNA regulatory sequences in bronchopulmonary tissue, modulating expression of genes involved in mucosal defense, epithelial integrity, and surfactant production, consistent with the Khavinson peptide bioregulation model.',
+                'potential_applications_intro' => 'The cited paper places Chonluten in short-peptide and myeloid-cell signaling research.',
+                'potential_applications' => 'The cited paper places Chonluten in short-peptide and myeloid-cell signaling research.',
+                'potential_applications_important_context' => 'The work cited here is in vitro. No therapeutic claims are made. Research use only.',
+                'conclusion' => 'Chonluten is a synthetic tripeptide with the sequence Glu-Asp-Gly (EDG), formula C₁₁H₁₇N₃O₈, average molecular weight 319.27 g/mol. It is not Vesugen (Lys-Glu-Asp). A PubMed-indexed primary source for the name-plus-sequence identification is Avolio et al., 2022 (PMID 35408963). A PubChem record for Glu-Asp-Gly (CID 194641) matches the formula but does not list the name Chonluten. Chonluten is not approved for human use and is presented here for research-use-only education.',
+                'references' => [
+                    [
+                        'authors' => 'Avolio F, Martinotti S, Khavinson VK, et al.',
+                        'title' => 'Peptides regulating proliferative activity and inflammatory pathways in the monocyte/macrophage THP-1 cell line.',
+                        'description' => 'Methods identify Chonluten as the tripeptide Glu-Asp-Gly and report THP-1 culture readouts.',
+                        'citation' => 'Int J Mol Sci. 2022;23(7):3607. PMID 35408963. doi:10.3390/ijms23073607.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/35408963/',
+                                'label' => 'PubMed',
+                            ],
+                            [
+                                'url' => 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8999041/',
+                                'label' => 'PMC',
+                            ],
+                        ],
+                    ],
+                ],
+                'key_points' => [
+                    'Chonluten is the tripeptide Glu-Asp-Gly (EDG), formula C₁₁H₁₇N₃O₈, average molecular weight 319.27 g/mol.',
+                    'It is not Vesugen (Lys-Glu-Asp) and is not Bronchogen (Ala-Glu-Asp-Leu).',
+                    'Avolio et al., 2022 (PMID 35408963) is the primary PubMed-indexed source that both names Chonluten and states the sequence.',
+                    'Not approved for human use. Research use only.',
+                ],
+                'overview' => 'Chonluten is the synthetic tripeptide Glu-Asp-Gly (EDG), C₁₁H₁₇N₃O₈, 319.27 g/mol, studied in short-peptide and cell-culture research. Research use only.',
+                'areas_of_research_intro' => 'The cited literature places Chonluten in short-peptide identity and in-vitro myeloid-cell research.',
+                'areas_of_research' => 'The cited literature places Chonluten in short-peptide identity and in-vitro myeloid-cell research.',
+                'key_effects' => [
+                    'Identified as Glu-Asp-Gly in Avolio et al., 2022',
+                    'Attributed in-vitro inflammatory-signaling readouts in THP-1 cultures',
+                ],
+                'common_use_cases' => [
+                    'Short-peptide identity research',
+                    'In-vitro myeloid-cell studies',
+                ],
+                'how_it_works' => 'Avolio et al. (2022) tested Chonluten, identified as Glu-Asp-Gly, in THP-1 cultures and reported changes in selected signaling and cytokine readouts. A confirmed, tissue-specific gene-regulatory mechanism is not established in the sources checked for this page.',
                 'rating' => '0.00',
                 'rating_count' => 0,
             ],
@@ -1262,42 +1386,45 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
             //------------------------------------------------------------------
             'bronchogen' => [
                 'title' => 'Bronchogen',
-                'peptide_full_name' => 'Ala-Glu-Asp (AED) Tripeptide — Respiratory Bioregulator',
-                'research_title' => 'Bronchogen (AED): A Comprehensive Research Overview',
-                'research_outline' => 'An analysis of Bronchogen, a synthetic tripeptide bioregulator (Ala-Glu-Asp) targeting respiratory tissue, developed within the Khavinson peptide bioregulation framework.',
+                'peptide_full_name' => 'Ala-Glu-Asp-Leu (AEDL) Tetrapeptide — Respiratory Bioregulator',
+                'research_title' => 'Bronchogen (AEDL): A Research Overview',
+                'research_outline' => 'An overview of Bronchogen, a synthetic tetrapeptide (Ala-Glu-Asp-Leu) studied in bronchial-epithelium research in the Khavinson short-peptide literature.',
                 'education_tag' => 'Respiratory Research',
-                'description' => 'Bronchogen is a synthetic tripeptide (Ala-Glu-Asp) developed as a respiratory bioregulator within the Khavinson peptide bioregulation paradigm. It targets bronchial and pulmonary tissue to normalize respiratory function through proposed gene-regulatory mechanisms.',
-                'molecular_formula' => 'C₁₁H₁₈N₂O₇',
-                'molecular_weight' => '305.26 g/mol',
+                'description' => 'Bronchogen is a synthetic tetrapeptide with the sequence Ala-Glu-Asp-Leu (AEDL), studied in bronchial-epithelium and respiratory-tissue research in papers from the Khavinson group. It is not an approved drug. This page is for research-use-only education.',
+                'molecular_formula' => 'C₁₈H₃₀N₄O₉',
+                'molecular_weight' => '446.46 g/mol',
                 'half_life' => 'Minutes (short peptide; rapid tissue uptake)',
                 'bioavailability' => 'Parenteral or oral administration studied in research settings',
-                'background' => 'Bronchogen is a synthetic tripeptide with the sequence Ala-Glu-Asp (AED), developed by Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology. It is a cytogen-class bioregulator designed to target bronchial and pulmonary tissue. While Chonluten (KED) is another Khavinson respiratory bioregulator, Bronchogen has a distinct amino acid sequence (AED versus KED) and is proposed to have a complementary but different spectrum of gene-regulatory activity in respiratory tissue. The Khavinson group has published research demonstrating that AED can influence gene expression patterns in bronchial epithelial cells, particularly genes involved in anti-inflammatory responses and mucosal repair. Bronchogen has been studied in the context of chronic respiratory conditions and age-related pulmonary decline in preclinical models.',
-                'mechanism_of_action_intro' => 'Bronchogen is proposed to exert respiratory-protective effects through tissue-specific gene regulation in bronchial and pulmonary cells.',
-                'mechanism_subsections' => json_encode([
+                'background' => 'Bronchogen is a synthetic tetrapeptide. Khavinson-group papers name it Ala-Glu-Asp-Leu (AEDL) (for example Khavinson et al., Bull Exp Biol Med 2012, PMID 22808515; Fedoreyeva et al., Biochemistry (Mosc) 2011, PMID 22117547, and 2017, PMID 28371610). Some papers write the same four residues as Ala-Asp-Glu-Leu (ADEL) (Monaselidze et al., Bull Exp Biol Med 2011, PMID 21240358; Khavinson et al., Lung 2014, PMID 25015171). That reordering does not change the elemental formula. Bronchogen is not the tripeptide Ala-Glu-Asp, and it is not Chonluten (Glu-Asp-Gly), which has its own page. A matching PubChem record (CID 11690869) is titled Bronchogen; no CAS is stated here. Published work is preclinical or in-vitro and comes largely from developer-affiliated authors.',
+                'mechanism_of_action_intro' => 'In the papers cited below, Bronchogen is discussed as a short peptide studied in bronchial-epithelium cultures and, in some reports, as a DNA-binding ligand in cell-free assays. Those accounts are from developer-affiliated authors and have limited independent replication.',
+                'mechanism_subsections' => [
                     [
-                        'intro' => 'The proposed mechanism involves selective interaction with gene regulatory elements in respiratory tissue.',
+                        'intro' => 'Published descriptions emphasize in-vitro gene and protein readouts in bronchial epithelium, and a reported peptide–DNA interaction. This page does not treat those findings as established clinical mechanisms.',
                         'points' => [
-                            'Proposed to interact with DNA regulatory sequences specific to bronchial and pulmonary epithelial cells',
-                            'May modulate expression of anti-inflammatory mediators in respiratory tissue',
-                            'Reported to influence expression of genes involved in mucosal repair and epithelial regeneration',
-                            'Proposed to support ciliary function and mucociliary clearance mechanisms',
-                            'May modulate inflammatory cytokine expression in bronchial tissue',
-                            'Distinct gene-regulatory profile from Chonluten (KED) despite shared organ targeting',
+                            'Khavinson et al. (Lung 2014, PMID 25015171), using the ADEL wording, reported regulation of Ki67, Mcl-1, p53, CD79, and NOS-3 protein levels and of selected bronchial-epithelium differentiation genes in human embryonic bronchial epithelial cell cultures.',
+                            'The same paper reported a peptide–DNA interaction in cell-free spectrophotometry, viscometry, and circular-dichroism assays, with a proposed contact in the DNA major groove.',
+                            'Fedoreyeva et al. (2011, PMID 22117547) reported that bronchogen (Ala-Glu-Asp-Leu) bound preferentially to CNG-containing deoxyribooligonucleotide sequences in fluorescence-quenching assays.',
+                            'Some papers write Ala-Asp-Glu-Leu (ADEL) rather than Ala-Glu-Asp-Leu (AEDL); see the background note. Chonluten is a different peptide (Glu-Asp-Gly).',
                         ],
                     ],
-                ]),
-                'preclinical_intro' => 'Bronchogen has been investigated in cell culture systems and animal models of respiratory conditions.',
-                'preclinical_subsections' => json_encode([
+                ],
+                'preclinical_intro' => 'Bronchogen has been studied in cell-culture systems and in animal models of respiratory injury, mainly in Russian-language or Khavinson-group publications.',
+                'preclinical_subsections' => [
                     [
-                        'title' => 'In Vitro and Animal Studies',
+                        'title' => 'In vitro and animal studies',
                         'findings' => [
-                            ['title' => 'Bronchial Epithelial Studies', 'description' => 'In bronchial epithelial cell cultures, Bronchogen treatment modulated expression of genes involved in inflammatory responses and epithelial integrity, as reported by the Khavinson group.'],
-                            ['title' => 'Respiratory Aging Models', 'description' => 'Aged rodent models showed improved respiratory function parameters and reduced age-related bronchial tissue changes following chronic Bronchogen administration.'],
-                            ['title' => 'Chronic Inflammation', 'description' => 'In models of chronic bronchial inflammation, Bronchogen treatment was associated with reduced inflammatory infiltrates and improved mucosal morphology.'],
+                            [
+                                'title' => 'Bronchial epithelial cultures',
+                                'description' => 'Khavinson et al. (Lung 2014, PMID 25015171) reported that the tetrapeptide they wrote as ADEL changed proliferation- and differentiation-related protein and gene readouts in passaged human embryonic bronchial epithelial cells. Independent replication outside that group is limited.',
+                            ],
+                            [
+                                'title' => 'Obstructive-lung animal model',
+                                'description' => 'Kuzubova et al. (Bull Exp Biol Med 2015, PMID 26468022), and a related 2017 physiology paper (PMID 30199201), reported that a course of tetrapeptide Bronchogen in a rat nitrogen-dioxide COPD model was associated with changes in bronchial-epithelium histology, secretory IgA, and bronchoalveolar inflammatory markers. Those are attributed findings from developer-affiliated authors; this page does not treat them as clinical evidence.',
+                            ],
                         ],
                     ],
-                ]),
-                'preclinical_disclaimer' => 'Preclinical data originates primarily from Russian research groups. Independent international verification is limited.',
+                ],
+                'preclinical_disclaimer' => 'The preclinical literature for Bronchogen comes primarily from developer-affiliated research groups. Independent international replication is limited. This page makes no therapeutic claims.',
                 'human_use_intro' => 'No internationally recognized clinical trials have been conducted with Bronchogen.',
                 'human_use_subsections' => json_encode([
                     [
@@ -1316,32 +1443,91 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                     ],
                 ]),
                 'regulatory_important_note' => 'Bronchogen is an experimental research compound. It is not approved for human therapeutic use and is sold for research purposes only.',
-                'potential_applications_intro' => 'Based on preclinical data, Bronchogen is relevant to respiratory biology and bioregulation research.',
-                'potential_applications' => json_encode([
-                    ['title' => 'Respiratory Biology', 'description' => 'Study of short peptide effects on bronchial epithelial function and mucosal defense.'],
-                    ['title' => 'Pulmonary Aging', 'description' => 'Investigation of age-related respiratory decline and peptide-mediated normalization.'],
-                ]),
-                'potential_applications_important_context' => 'All applications are based on preclinical data from Russian laboratories. No therapeutic claims are made.',
-                'conclusion' => 'Bronchogen (AED) is a tripeptide bioregulator targeting respiratory tissue within the Khavinson framework. It shares organ targeting with Chonluten (KED) but has a distinct amino acid sequence and proposed gene-regulatory profile. Preclinical data suggest modulatory effects on bronchial epithelial function and respiratory parameters in aging models. Independent verification is needed, and no controlled clinical trials have been conducted. Bronchogen is a research compound contributing to the study of peptide-based respiratory tissue bioregulation.',
-                'references' => json_encode([
-                    ['title' => 'Bulletin of Experimental Biology and Medicine (2009)', 'authors' => 'Khavinson VKh et al.', 'links' => []],
-                    ['title' => 'Peptides (2003)', 'authors' => 'Khavinson VKh.', 'links' => []],
-                ]),
-                'key_points' => json_encode([
-                    'Bronchogen is a synthetic tripeptide (Ala-Glu-Asp) targeting respiratory tissue',
-                    'Distinct sequence from Chonluten (KED) with complementary respiratory bioregulation',
-                    'Preclinical data suggest bronchial anti-inflammatory and mucosal protective effects',
-                    'Not approved for human use — classified as research use only (RUO)',
-                ]),
-                'overview' => 'Bronchogen is a synthetic tripeptide bioregulator (Ala-Glu-Asp) designed to normalize bronchial and respiratory tissue function.',
-                'areas_of_research_intro' => 'Bronchogen research spans respiratory biology, pulmonary aging, and peptide bioregulation.',
-                'areas_of_research' => json_encode([
-                    ['name' => 'Respiratory Biology', 'description' => 'Bronchial epithelial function and mucosal defense mechanisms'],
-                    ['name' => 'Pulmonary Aging', 'description' => 'Age-related respiratory changes and tissue maintenance'],
-                ]),
-                'key_effects' => json_encode(['Bronchial anti-inflammatory modulation', 'Mucosal repair gene expression', 'Respiratory function normalization (preclinical)', 'Epithelial integrity support']),
-                'common_use_cases' => json_encode(['Respiratory research', 'Bronchial biology studies', 'Pulmonary aging investigations']),
-                'how_it_works' => 'Bronchogen (Ala-Glu-Asp) is proposed to interact with DNA regulatory sequences in bronchial and pulmonary epithelial cells, modulating expression of anti-inflammatory genes, mucosal repair factors, and ciliary function proteins, consistent with the Khavinson peptide bioregulation model.',
+                'potential_applications_intro' => 'The publications above place Bronchogen in bronchial-epithelium and short-peptide research.',
+                'potential_applications' => 'The publications above place Bronchogen in bronchial-epithelium and short-peptide research.',
+                'potential_applications_important_context' => 'All of the work cited here is preclinical or in vitro. No therapeutic claims are made. Research use only.',
+                'conclusion' => 'Bronchogen is a synthetic tetrapeptide. The sequence used on this page is Ala-Glu-Asp-Leu (AEDL), formula C₁₈H₃₀N₄O₉, average molecular weight 446.46 g/mol. Some papers write Ala-Asp-Glu-Leu (ADEL). It is not the tripeptide Ala-Glu-Asp, and it is not Chonluten (Glu-Asp-Gly). Published studies are preclinical or in-vitro and come largely from developer-affiliated authors. Bronchogen is not approved for human use and is presented here for research-use-only education.',
+                'references' => [
+                    [
+                        'authors' => 'Khavinson VKh, Linkova NS, Polyakova VO, et al.',
+                        'title' => 'Peptides tissue-specifically stimulate cell differentiation during their aging.',
+                        'description' => 'Names bronchogen as Ala-Glu-Asp-Leu and vesugen as Lys-Glu-Asp.',
+                        'citation' => 'Bull Exp Biol Med. 2012. PMID 22808515. doi:10.1007/s10517-012-1664-1.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/22808515/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Fedoreyeva LI, Kireev II, Khavinson VKh, Vanyushin BF.',
+                        'title' => 'Penetration of short fluorescence-labeled peptides into the nucleus in HeLa cells and in vitro specific interaction of the peptides with deoxyribooligonucleotides and DNA.',
+                        'description' => 'Names bronchogen as Ala-Glu-Asp-Leu in oligonucleotide-binding assays.',
+                        'citation' => 'Biochemistry (Mosc). 2011. PMID 22117547. doi:10.1134/S0006297911110022.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/22117547/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Monaselidze JR, Khavinson VKh, Gorgoshidze MZ, et al.',
+                        'title' => 'Effect of the peptide bronchogen (Ala-Asp-Glu-Leu) on DNA thermostability.',
+                        'description' => 'Uses the ADEL wording for bronchogen in a DNA-melting study.',
+                        'citation' => 'Bull Exp Biol Med. 2011. PMID 21240358. doi:10.1007/s10517-011-1146-x.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/21240358/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Khavinson VKh, et al.',
+                        'title' => 'Peptide regulation of gene expression and protein synthesis in bronchial epithelium.',
+                        'description' => 'Uses the ADEL wording and reports gene and protein readouts in bronchial epithelial cultures.',
+                        'citation' => 'Lung. 2014. PMID 25015171. doi:10.1007/s00408-014-9620-7.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/25015171/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                    [
+                        'authors' => 'Kuzubova NA, Lebedeva ES, Dvorakovskaya IV, et al.',
+                        'title' => 'Modulating effect of peptide therapy on the morphofunctional state of bronchial epithelium in rats with obstructive lung pathology.',
+                        'description' => 'Rat COPD-model paper on tetrapeptide Bronchogen.',
+                        'citation' => 'Bull Exp Biol Med. 2015. PMID 26468022. doi:10.1007/s10517-015-3047-x.',
+                        'links' => [
+                            [
+                                'url' => 'https://pubmed.ncbi.nlm.nih.gov/26468022/',
+                                'label' => 'PubMed',
+                            ],
+                        ],
+                    ],
+                ],
+                'key_points' => [
+                    'Bronchogen is the tetrapeptide Ala-Glu-Asp-Leu (AEDL), formula C₁₈H₃₀N₄O₉, average molecular weight 446.46 g/mol.',
+                    'Some papers write Ala-Asp-Glu-Leu (ADEL); the formula is the same.',
+                    'It is not the tripeptide Ala-Glu-Asp, and it is not Chonluten (Glu-Asp-Gly).',
+                    'Published work is preclinical or in vitro. Not approved for human use. Research use only.',
+                ],
+                'overview' => 'Bronchogen is the synthetic tetrapeptide Ala-Glu-Asp-Leu (AEDL), C₁₈H₃₀N₄O₉, 446.46 g/mol, studied in bronchial-epithelium research. Research use only.',
+                'areas_of_research_intro' => 'Bronchogen research in the cited literature is concentrated on bronchial epithelium and short-peptide biochemistry.',
+                'areas_of_research' => 'Bronchogen research in the cited literature is concentrated on bronchial epithelium and short-peptide biochemistry.',
+                'key_effects' => [
+                    'Reported changes in bronchial-epithelium gene and protein readouts (in vitro)',
+                    'Reported peptide–DNA binding in cell-free assays',
+                    'Attributed histology and lavage-marker changes in a rat COPD model',
+                ],
+                'common_use_cases' => [
+                    'Bronchial epithelium research',
+                    'Short-peptide biochemistry',
+                ],
+                'how_it_works' => 'Papers from developer-affiliated authors report that the tetrapeptide (written as AEDL or ADEL) can change gene and protein readouts in bronchial epithelial cultures and can interact with DNA in cell-free assays. Those reports are attributed and have limited independent replication. This page does not describe a confirmed clinical mechanism.',
                 'rating' => '0.00',
                 'rating_count' => 0,
             ],
@@ -1713,12 +1899,12 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                 'research_title' => 'Vesugen (KED): A Comprehensive Research Overview',
                 'research_outline' => 'An analysis of Vesugen, a synthetic tripeptide bioregulator (Lys-Glu-Asp) targeting vascular tissue, developed within the Khavinson peptide bioregulation framework.',
                 'education_tag' => 'Cardiovascular Research',
-                'description' => 'Vesugen is a synthetic tripeptide (Lys-Glu-Asp) developed as a vascular bioregulator within the Khavinson peptide bioregulation paradigm. It targets vascular endothelium and smooth muscle to normalize vessel function through proposed gene-regulatory mechanisms. Note: Vesugen shares the KED sequence with Chonluten but is classified distinctly as a vascular rather than bronchopulmonary bioregulator.',
+                'description' => 'Vesugen is a synthetic tripeptide (Lys-Glu-Asp) developed as a vascular bioregulator within the Khavinson peptide bioregulation paradigm. It targets vascular endothelium and smooth muscle to normalize vessel function through proposed gene-regulatory mechanisms.',
                 'molecular_formula' => 'C₁₅H₂₆N₄O₈',
                 'molecular_weight' => '390.39 g/mol',
                 'half_life' => 'Minutes (short peptide; rapid tissue uptake)',
                 'bioavailability' => 'Parenteral or oral administration studied in research settings',
-                'background' => 'Vesugen is a synthetic tripeptide with the sequence Lys-Glu-Asp (KED), developed by Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology as a vascular-specific bioregulator. Notably, Vesugen shares the same amino acid sequence as Chonluten (which targets bronchopulmonary tissue), illustrating a key aspect of the Khavinson bioregulation model: the same short peptide sequence may be classified differently based on its proposed primary tissue target and the tissue context of its study. The Khavinson group proposes that the KED sequence has affinity for gene regulatory regions in both vascular and pulmonary tissue, with the preparation method and delivery route influencing tissue-specific activity. Vesugen has been studied primarily in the context of vascular aging, endothelial dysfunction, and atherosclerosis models. The research focuses on the peptide\'s proposed ability to modulate expression of genes involved in endothelial function, vasodilation, and vascular wall integrity.',
+                'background' => 'Vesugen is a synthetic tripeptide with the sequence Lys-Glu-Asp (KED), described in Khavinson-group papers as a vascular-associated short peptide (for example Khavinson et al., Bull Exp Biol Med 2012, PMID 22808515, which names “vesugen (Lys-Glu-Asp)”). Formula C₁₅H₂₆N₄O₈, average molecular weight 390.39 g/mol. It is not Chonluten. Chonluten is a different tripeptide, Glu-Asp-Gly, and has its own page. Vesugen has been studied in developer-affiliated papers in the context of vascular aging and endothelial biology. Those reports have limited independent international replication.',
                 'mechanism_of_action_intro' => 'Vesugen is proposed to normalize vascular function through tissue-specific gene regulation in endothelial and vascular smooth muscle cells.',
                 'mechanism_subsections' => json_encode([
                     [
@@ -1744,7 +1930,7 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                         ],
                     ],
                 ]),
-                'preclinical_disclaimer' => 'Preclinical data originates primarily from Russian research institutions. The shared sequence with Chonluten raises questions about tissue-specific classification that require further clarification.',
+                'preclinical_disclaimer' => 'Preclinical data originate primarily from developer-affiliated research groups. Vesugen and Chonluten are different sequences. Independent international replication is limited. This page makes no therapeutic claims.',
                 'human_use_intro' => 'No internationally recognized clinical trials have been conducted with Vesugen.',
                 'human_use_subsections' => json_encode([
                     [
@@ -1770,17 +1956,17 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                     ['title' => 'Anti-Atherosclerosis Research', 'description' => 'Investigation of peptide-mediated anti-inflammatory effects in vascular endothelium.'],
                 ]),
                 'potential_applications_important_context' => 'All applications are based on preclinical data from Russian laboratories. No therapeutic claims are made.',
-                'conclusion' => 'Vesugen (KED) is a tripeptide bioregulator targeting vascular tissue within the Khavinson framework. It shares the KED sequence with Chonluten, reflecting the Khavinson model\'s tissue-context-dependent classification. Preclinical data suggest effects on endothelial function, vascular gene expression, and anti-inflammatory activity. Independent international verification is needed, and no controlled clinical trials have been conducted. Vesugen contributes to research on peptide-mediated vascular bioregulation and endothelial biology.',
+                'conclusion' => 'Vesugen is the tripeptide Lys-Glu-Asp (KED), formula C₁₅H₂₆N₄O₈, average molecular weight 390.39 g/mol. It is not Chonluten (Glu-Asp-Gly). Preclinical reports on endothelial and vascular readouts come mainly from developer-affiliated authors and have limited independent replication. Vesugen is not approved for human use and is presented here for research-use-only education.',
                 'references' => json_encode([
                     ['title' => 'Bulletin of Experimental Biology and Medicine (2012)', 'authors' => 'Khavinson VKh et al.', 'links' => []],
                     ['title' => 'Advances in Gerontology (2016)', 'authors' => 'Khavinson VKh, Linkova NS et al.', 'links' => []],
                 ]),
-                'key_points' => json_encode([
-                    'Vesugen is a synthetic tripeptide (Lys-Glu-Asp) classified as a vascular bioregulator',
-                    'Shares KED sequence with Chonluten (bronchopulmonary) — tissue-context classification',
-                    'Preclinical data suggest endothelial function and vascular homeostasis effects',
-                    'Not approved for human use — classified as research use only (RUO)',
-                ]),
+                'key_points' => [
+                    'Vesugen is a synthetic tripeptide (Lys-Glu-Asp) described as a vascular-associated short peptide.',
+                    'It is not Chonluten. Chonluten is Glu-Asp-Gly and has its own page.',
+                    'Published work is mainly from developer-affiliated authors. Independent replication is limited.',
+                    'Not approved for human use. Research use only.',
+                ],
                 'overview' => 'Vesugen is a synthetic tripeptide bioregulator (Lys-Glu-Asp) designed to normalize vascular endothelial function and vessel wall biology.',
                 'areas_of_research_intro' => 'Vesugen research focuses on vascular biology, cardiovascular aging, and endothelial function.',
                 'areas_of_research' => json_encode([
@@ -1799,18 +1985,18 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
             //------------------------------------------------------------------
             'cartalax' => [
                 'title' => 'Cartalax',
-                'peptide_full_name' => 'Ala-Glu-Asp (AED) Tripeptide — Cartilage/Musculoskeletal Bioregulator',
+                'peptide_full_name' => 'Ala-Glu-Asp (AED) Tripeptide, PubChem-indexed — Cartilage Research Peptide',
                 'research_title' => 'Cartalax (AED): A Comprehensive Research Overview',
                 'research_outline' => 'An analysis of Cartalax, a synthetic tripeptide bioregulator (Ala-Glu-Asp) targeting cartilage and musculoskeletal tissue, developed within the Khavinson peptide bioregulation framework.',
                 'education_tag' => 'Musculoskeletal Research',
-                'description' => 'Cartalax is a synthetic tripeptide (Ala-Glu-Asp) developed as a cartilage and musculoskeletal bioregulator within the Khavinson peptide bioregulation paradigm. It shares the AED sequence with Bronchogen but is classified as a musculoskeletal rather than respiratory bioregulator, targeting chondrocytes and connective tissue.',
-                'molecular_formula' => 'C₁₁H₁₈N₂O₇',
-                'molecular_weight' => '305.26 g/mol',
+                'description' => 'Cartalax is a synthetic tripeptide (Ala-Glu-Asp) developed as a cartilage and musculoskeletal bioregulator within the Khavinson peptide bioregulation paradigm.',
+                'molecular_formula' => 'C₁₂H₁₉N₃O₈',
+                'molecular_weight' => '333.30 g/mol',
                 'half_life' => 'Minutes (short peptide; rapid tissue uptake)',
                 'bioavailability' => 'Parenteral or oral administration studied in research settings',
-                'background' => 'Cartalax is a synthetic tripeptide with the sequence Ala-Glu-Asp (AED), developed by Vladimir Khavinson at the St. Petersburg Institute of Bioregulation and Gerontology. It is classified as a cartilage and musculoskeletal bioregulator. Notably, Cartalax shares its amino acid sequence with Bronchogen (also AED), which targets respiratory tissue. This parallel classification illustrates a distinctive feature of the Khavinson bioregulation system: the same peptide sequence may be assigned different tissue targets based on the context of research and the tissue from which the original peptide fraction was isolated. The Khavinson group proposes that the AED tripeptide interacts with gene regulatory elements present in both cartilage and respiratory tissue, with the specific biological outcome depending on the target cell type. Cartalax has been studied in the context of osteoarthritis models, cartilage degeneration, and age-related musculoskeletal decline. The research focuses on its proposed ability to modulate chondrocyte gene expression, extracellular matrix production, and cartilage homeostasis.',
+                'background' => 'Cartalax is the name used for a short peptide associated with cartilage and musculoskeletal research in the Khavinson literature. This page treats its sequence cautiously: PubChem CID 87815447 is an Ala-Glu-Asp (AED) record that lists Cartalax as a synonym, with formula C₁₂H₁₉N₃O₈ (average molecular weight 333.30 g/mol). A Khavinson-group primary paper that both uses the name Cartalax and prints Ala-Glu-Asp was not confirmed in the abstracts checked for this pass, so the identification rests on that PubChem record. No CAS is stated here. Cartalax is not Bronchogen. Bronchogen is the tetrapeptide Ala-Glu-Asp-Leu and has its own page.',
                 'mechanism_of_action_intro' => 'Cartalax is proposed to normalize cartilage and musculoskeletal function through tissue-specific gene regulation in chondrocytes and connective tissue cells.',
-                'mechanism_subsections' => json_encode([
+                'mechanism_subsections' => [
                     [
                         'intro' => 'The proposed mechanism involves gene-regulatory interactions in chondrocytes and musculoskeletal connective tissue cells.',
                         'points' => [
@@ -1819,10 +2005,10 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                             'Reported to influence expression of matrix metalloproteinases (MMPs) involved in cartilage turnover',
                             'Proposed to support chondrocyte survival and proliferation in aging cartilage',
                             'May modulate inflammatory gene expression in joint tissues',
-                            'Shares AED sequence with Bronchogen but targets musculoskeletal rather than respiratory gene expression',
+                            'Cartalax is not Bronchogen. Bronchogen is Ala-Glu-Asp-Leu, a different peptide.',
                         ],
                     ],
-                ]),
+                ],
                 'preclinical_intro' => 'Cartalax has been investigated in cell culture and animal models of cartilage degeneration and musculoskeletal aging.',
                 'preclinical_subsections' => json_encode([
                     [
@@ -1834,7 +2020,7 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                         ],
                     ],
                 ]),
-                'preclinical_disclaimer' => 'Preclinical data originates primarily from Russian research institutions. The shared sequence with Bronchogen requires further investigation to understand tissue-specific mechanisms.',
+                'preclinical_disclaimer' => 'Preclinical data originate primarily from developer-affiliated research groups. Cartalax and Bronchogen are different sequences. Independent international replication is limited. This page makes no therapeutic claims.',
                 'human_use_intro' => 'No internationally recognized clinical trials have been conducted with Cartalax.',
                 'human_use_subsections' => json_encode([
                     [
@@ -1860,18 +2046,18 @@ class EncyclopediaArticlesBatch2Seeder extends Seeder
                     ['title' => 'Musculoskeletal Aging', 'description' => 'Investigation of age-related cartilage and connective tissue decline.'],
                 ]),
                 'potential_applications_important_context' => 'All applications are based on preclinical data from Russian laboratories. No therapeutic claims are made.',
-                'conclusion' => 'Cartalax (AED) is a tripeptide bioregulator targeting cartilage and musculoskeletal tissue within the Khavinson framework. It shares its amino acid sequence with Bronchogen (respiratory bioregulator), reflecting the Khavinson model\'s tissue-context-dependent classification system. Preclinical data suggest effects on chondrocyte function, cartilage matrix production, and joint tissue preservation in aging models. Independent international verification is needed, and no controlled clinical trials have been conducted. Cartalax serves as a research tool for studying peptide-mediated cartilage bioregulation and the broader question of how identical short peptide sequences may exert tissue-specific effects depending on cellular context.',
+                'conclusion' => 'Cartalax is indexed as the tripeptide Ala-Glu-Asp (AED) in PubChem CID 87815447, which lists Cartalax as a synonym (formula C₁₂H₁₉N₃O₈, average molecular weight 333.30 g/mol). It is not Bronchogen (Ala-Glu-Asp-Leu). This page does not treat the PubChem synonym as a substitute for a primary-literature sequence citation. Cartalax is not approved for human use and is presented here for research-use-only education.',
                 'references' => json_encode([
                     ['title' => 'Bulletin of Experimental Biology and Medicine (2011)', 'authors' => 'Khavinson VKh et al.', 'links' => []],
                     ['title' => 'Advances in Gerontology (2014)', 'authors' => 'Khavinson VKh, Linkova NS.', 'links' => []],
                 ]),
-                'key_points' => json_encode([
-                    'Cartalax is a synthetic tripeptide (Ala-Glu-Asp) targeting cartilage and musculoskeletal tissue',
-                    'Shares AED sequence with Bronchogen — tissue-context classification within the Khavinson system',
-                    'Preclinical data suggest chondroprotective and cartilage matrix-supporting effects',
-                    'Not approved for human use — classified as research use only (RUO)',
-                ]),
-                'overview' => 'Cartalax is a synthetic tripeptide bioregulator (Ala-Glu-Asp) designed to normalize cartilage and musculoskeletal tissue function.',
+                'key_points' => [
+                    'Cartalax is indexed as Ala-Glu-Asp (AED) in PubChem CID 87815447, which lists Cartalax as a synonym. Formula C₁₂H₁₉N₃O₈, average molecular weight 333.30 g/mol.',
+                    'It is not Bronchogen. Bronchogen is the tetrapeptide Ala-Glu-Asp-Leu.',
+                    'A primary paper that both names Cartalax and prints the AED sequence was not confirmed in the abstracts checked for this pass.',
+                    'Not approved for human use. Research use only.',
+                ],
+                'overview' => 'Cartalax is indexed in PubChem as the tripeptide Ala-Glu-Asp (AED), C₁₂H₁₉N₃O₈, 333.30 g/mol. It is not Bronchogen (AEDL). Research use only.',
                 'areas_of_research_intro' => 'Cartalax research focuses on cartilage biology, musculoskeletal aging, and peptide bioregulation.',
                 'areas_of_research' => json_encode([
                     ['name' => 'Cartilage Biology', 'description' => 'Chondrocyte function, extracellular matrix production, and cartilage homeostasis'],

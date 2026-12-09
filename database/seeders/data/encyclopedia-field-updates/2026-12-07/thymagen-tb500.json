@@ -1,0 +1,137 @@
+{
+  "_comment": "2026_12_07_110000 payload. Thymagen old_values are the EncyclopediaArticlesBatch3Seeder strings. TB-500 faqs old_values are the three FAQs written by 2026_10_22_155000 (the live three-item array; the second item already contains 503A and WADA text and is not edited). updated_at is a sibling drift guard and is not written. Thymagen and the six identity posts use 2026-10-21; TB-500 uses 2026-11-19.",
+  "posts": {
+    "thymagen": {
+      "category_slug": "thymagen",
+      "columns": {
+        "peptide_full_name": {
+          "target_value": "L-Glutamyl-L-Tryptophan (EW Dipeptide; also spelled Thymogen)",
+          "old_values": [
+            "L-Glutamyl-L-Tryptophan (EW Dipeptide)"
+          ]
+        },
+        "background": {
+          "target_value": "Thymagen is a product of the Khavinson bioregulatory peptide research program, which has operated since the 1970s at the Saint Petersburg Institute of Bioregulation and Gerontology in Russia. The program is based on the hypothesis that short peptides (2-4 amino acids) isolated from specific organs possess tissue-specific regulatory activity, capable of restoring function in the corresponding organs through gene expression modulation. Thymagen was derived from research on thymic extracts, with the Glu-Trp dipeptide identified as an active component with immunomodulatory properties. The thymus gland is the primary site of T-lymphocyte maturation, and thymic involution with aging is associated with declining T-cell-mediated immunity. Thymagen has been studied in immunosuppressed animal models and has been registered as a pharmaceutical preparation in Russia for immunomodulation. It is important to note that the majority of published research originates from Russian-language journals, and independent replication by Western research groups is limited.\n\nThe same Glu-Trp dipeptide is widely published under the spelling Thymogen (Deigin et al., Int J Mol Sci 2024, PMID 38732260, which discusses Thymogen as L-Glu-L-Trp; Avolio et al., Int J Mol Sci 2022, PMID 35408963, which lists Thymogen as the dipeptide Glu-Trp). A 1991 paper uses the spelling Thymagen (PMID 1659006). This page uses the catalog name Thymagen and does not treat the two spellings as different sequences. A PubChem record titled Thymogen (CID 100094) matches the EW formula already shown on this page; no CAS is stated here.",
+          "old_values": [
+            "Thymagen is a product of the Khavinson bioregulatory peptide research program, which has operated since the 1970s at the Saint Petersburg Institute of Bioregulation and Gerontology in Russia. The program is based on the hypothesis that short peptides (2-4 amino acids) isolated from specific organs possess tissue-specific regulatory activity, capable of restoring function in the corresponding organs through gene expression modulation. Thymagen was derived from research on thymic extracts, with the Glu-Trp dipeptide identified as an active component with immunomodulatory properties. The thymus gland is the primary site of T-lymphocyte maturation, and thymic involution with aging is associated with declining T-cell-mediated immunity. Thymagen has been studied in immunosuppressed animal models and has been registered as a pharmaceutical preparation in Russia for immunomodulation. It is important to note that the majority of published research originates from Russian-language journals, and independent replication by Western research groups is limited."
+          ]
+        },
+        "references": {
+          "target_value": [
+            {
+              "authors": "Khavinson VKh.",
+              "title": "Bulletin of Experimental Biology and Medicine (2003)",
+              "description": "",
+              "citation": "",
+              "links": []
+            },
+            {
+              "authors": "Khavinson VKh, Morozov VG.",
+              "title": "Peptides (2003)",
+              "description": "",
+              "citation": "",
+              "links": []
+            },
+            {
+              "authors": "Deigin V, Linkova N, Vinogradova J, et al.",
+              "title": "The first reciprocal activities of chiral peptide pharmaceuticals: Thymogen and Thymodepressin, as examples.",
+              "description": "Discusses Thymogen as L-Glu-L-Trp. Developer-affiliated authors.",
+              "citation": "Int J Mol Sci. 2024;25(9):5042. PMID 38732260. doi:10.3390/ijms25095042.",
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/38732260/",
+                  "label": "PubMed"
+                }
+              ]
+            },
+            {
+              "authors": "Avolio F, Martinotti S, Khavinson VK, et al.",
+              "title": "Peptides regulating proliferative activity and inflammatory pathways in the monocyte/macrophage THP-1 cell line.",
+              "description": "Lists Thymogen as the dipeptide Glu-Trp. Developer-affiliated authors.",
+              "citation": "Int J Mol Sci. 2022;23(7):3607. PMID 35408963. doi:10.3390/ijms23073607.",
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/35408963/",
+                  "label": "PubMed"
+                },
+                {
+                  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8999041/",
+                  "label": "PMC"
+                }
+              ]
+            }
+          ],
+          "old_values": [
+            [
+              {
+                "title": "Bulletin of Experimental Biology and Medicine (2003)",
+                "authors": "Khavinson VKh.",
+                "links": []
+              },
+              {
+                "title": "Peptides (2003)",
+                "authors": "Khavinson VKh, Morozov VG.",
+                "links": []
+              }
+            ]
+          ]
+        }
+      },
+      "drift": {
+        "updated_at": {
+          "expected": [
+            "2026-10-21"
+          ]
+        }
+      }
+    },
+    "TB-500": {
+      "category_slug": "TB-500",
+      "columns": {
+        "faqs": {
+          "target_value": [
+            {
+              "question": "What is the difference between TB-500 and thymosin beta-4?",
+              "answer": "Thymosin beta-4 is a naturally occurring 43-amino-acid peptide. FDA’s July 2026 compounding briefing describes TB-500 (free base) as a seven-amino-acid synthetic fragment of thymosin beta-4, residues 17 to 23, with an acetyl group on the N-terminal leucine: Ac-Leu-Lys-Lys-Thr-Glu-Thr-Gln-OH, or Ac-LKKTETQ (PubChem CID 62707662, C38H68N10O14). FDA states that “thymosin beta-4 and TB-500 are not the same substance” and that TB-500 is a common name, not an adopted drug name, under which it has encountered different salts and active moieties. Research on full-length thymosin beta-4 is therefore not evidence about the fragment (FDA PCAC briefing, 23–24 July 2026, fda.gov/media/193349)."
+            },
+            {
+              "question": "Is there human evidence for TB-500?",
+              "answer": "Very little. In its July 2026 briefing, FDA reported that neither the nomination nor its own searches identified any clinical studies or human exposure data for TB-500, and concluded that “potential safety risks associated with the use of TB-500 in humans are unknown.” Since then, one uncontrolled 2026 case series has described three patients given TB-500 as part of a multi-ingredient regimen (Froum et al., Front Oral Health 2026, PMID 42876687). One phase 1/2 trial (NCT07487363) was first posted in March 2026 and lists no results; we found no completed human trial as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov). FDA staff proposed not adding TB-500 to the section 503A bulks list, but on 23 July 2026 FDA’s Pharmacy Compounding Advisory Committee voted 8 to 6, with 1 abstention, to recommend adding it (FDA meeting webcast; Reuters, 23 July 2026). Neither the staff proposal nor the advisory vote is an approval or a final decision: as of 22 October 2026 TB-500 is not on the 503A bulks list (21 CFR 216.23) and is not an FDA-approved drug. WADA’s 2026 Prohibited List names TB-500 under S2.3 (thymosin-β4 and its derivatives)."
+            },
+            {
+              "question": "Has TB-500 been studied together with BPC-157?",
+              "answer": "We found no controlled human trial of the combination as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov). A 2026 uncontrolled case series described three patients with inferior alveolar nerve injury who received both, together with ARA-290, dexamethasone and a local anesthetic; the authors state that causality cannot be established (Froum et al., Front Oral Health 2026, PMID 42876687). In one 2026 study of Achilles tendon repair in 32 rats, the authors reported that “Combined BPC-157 and TB-500 treatment did not confer additional benefits compared to either agent alone” (Biçer et al., Jt Dis Relat Surg 2026, PMID 42542926); the paper calls its material “synthetic thymosin beta-4 (TB-500)” and does not confirm it was the Ac-LKKTETQ fragment. FDA’s food and supplement complaint system held two reports about blended TB-500 and BPC-157 products, neither with a safety assessment (FDA PCAC briefing, July 2026). This page does not give combination, dosing or protocol guidance."
+            },
+            {
+              "question": "What is Frag 17-23, and is it the same as HGH fragment 176-191?",
+              "answer": "On this site, product listings labelled “Frag 17-23” are filed under TB-500. FDA’s July 2026 compounding briefing describes TB-500 (free base) as a seven-amino-acid synthetic fragment of thymosin beta-4, residues 17 to 23, with an acetyl group on the N-terminal leucine: Ac-Leu-Lys-Lys-Thr-Glu-Thr-Gln-OH, or Ac-LKKTETQ. That fragment is not HGH fragment 176-191, a different peptide taken from the C-terminus of human growth hormone. This page cannot confirm whether a given Frag 17-23 listing is the acetylated form, and TB-500 is not full-length thymosin beta-4 (43 amino acids; see the first FAQ above). This page does not treat Frag 17-23 as a separate encyclopedia entry. Source: FDA Pharmacy Compounding Advisory Committee briefing, 23–24 July 2026, https://www.fda.gov/media/193349/download."
+            }
+          ],
+          "old_values": [
+            [
+              {
+                "question": "What is the difference between TB-500 and thymosin beta-4?",
+                "answer": "Thymosin beta-4 is a naturally occurring 43-amino-acid peptide. FDA’s July 2026 compounding briefing describes TB-500 (free base) as a seven-amino-acid synthetic fragment of thymosin beta-4, residues 17 to 23, with an acetyl group on the N-terminal leucine: Ac-Leu-Lys-Lys-Thr-Glu-Thr-Gln-OH, or Ac-LKKTETQ (PubChem CID 62707662, C38H68N10O14). FDA states that “thymosin beta-4 and TB-500 are not the same substance” and that TB-500 is a common name, not an adopted drug name, under which it has encountered different salts and active moieties. Research on full-length thymosin beta-4 is therefore not evidence about the fragment (FDA PCAC briefing, 23–24 July 2026, fda.gov/media/193349)."
+              },
+              {
+                "question": "Is there human evidence for TB-500?",
+                "answer": "Very little. In its July 2026 briefing, FDA reported that neither the nomination nor its own searches identified any clinical studies or human exposure data for TB-500, and concluded that “potential safety risks associated with the use of TB-500 in humans are unknown.” Since then, one uncontrolled 2026 case series has described three patients given TB-500 as part of a multi-ingredient regimen (Froum et al., Front Oral Health 2026, PMID 42876687). One phase 1/2 trial (NCT07487363) was first posted in March 2026 and lists no results; we found no completed human trial as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov). FDA staff proposed not adding TB-500 to the section 503A bulks list, but on 23 July 2026 FDA’s Pharmacy Compounding Advisory Committee voted 8 to 6, with 1 abstention, to recommend adding it (FDA meeting webcast; Reuters, 23 July 2026). Neither the staff proposal nor the advisory vote is an approval or a final decision: as of 22 October 2026 TB-500 is not on the 503A bulks list (21 CFR 216.23) and is not an FDA-approved drug. WADA’s 2026 Prohibited List names TB-500 under S2.3 (thymosin-β4 and its derivatives)."
+              },
+              {
+                "question": "Has TB-500 been studied together with BPC-157?",
+                "answer": "We found no controlled human trial of the combination as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov). A 2026 uncontrolled case series described three patients with inferior alveolar nerve injury who received both, together with ARA-290, dexamethasone and a local anesthetic; the authors state that causality cannot be established (Froum et al., Front Oral Health 2026, PMID 42876687). In one 2026 study of Achilles tendon repair in 32 rats, the authors reported that “Combined BPC-157 and TB-500 treatment did not confer additional benefits compared to either agent alone” (Biçer et al., Jt Dis Relat Surg 2026, PMID 42542926); the paper calls its material “synthetic thymosin beta-4 (TB-500)” and does not confirm it was the Ac-LKKTETQ fragment. FDA’s food and supplement complaint system held two reports about blended TB-500 and BPC-157 products, neither with a safety assessment (FDA PCAC briefing, July 2026). This page does not give combination, dosing or protocol guidance."
+              }
+            ]
+          ]
+        }
+      },
+      "drift": {
+        "updated_at": {
+          "expected": [
+            "2026-11-19"
+          ]
+        }
+      }
+    }
+  }
+}
