@@ -8,6 +8,8 @@ use App\Models\VendorCoa;
 use App\Models\VendorProfileChange;
 use App\Models\VendorPromotion;
 use App\Support\CoaUpload;
+use App\Support\VendorPage\VendorPageFields;
+use App\Support\VendorPage\VendorPageHtml;
 use App\Support\VendorSubmissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,37 +18,74 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
- * /vendor/coupon-page: what a vendor adds to its own coupon page. Sales,
- * COAs, and its city and region. Each waits for Julia in
- * /admin/vendor-submissions before it shows (Colin, Dec 4 2026: "Vendors
- * submit, Julia approves"). Vendors can withdraw or end their own items
- * at any time without review.
+ * What a vendor adds to its own Peptidemap pages, one menu page each
+ * (Colin, Dec 9 2026: they used to share the coupon page):
+ * - /vendor/coupon-page: sales;
+ * - /vendor/coas: COAs;
+ * - /vendor/location: city and region;
+ * - /vendor/business-details: legal company name and a one-line returns
+ *   summary, shown on the vendor page.
+ * Each waits for Julia in /admin/vendor-submissions before it shows
+ * (Colin, Dec 4 2026: "Vendors submit, Julia approves"). Vendors can
+ * withdraw or end their own items at any time without review. The forms
+ * post to the /vendor/coupon-page/* routes.
  */
 class CouponPageController extends Controller
 {
     /** Sale times are entered and shown in Eastern time, like the admin promo form. */
     private const TZ = 'America/New_York';
 
+    /** Sales. */
     public function show(Request $request)
     {
         $brand = $this->brand($request);
-        $vs = $brand->vendorSetting;
         $ready = VendorSubmissions::ready();
-        $code = strtoupper(trim((string) $vs?->coupon_code));
 
         return Inertia::render('Vendor/CouponPage', [
             'ready' => $ready,
-            'brand' => [
-                'name' => $brand->name,
-                'code' => $code !== '' ? $code : null,
-                // The page only exists while the vendor is active with a code.
-                'page_url' => ($brand->is_active && $code !== '') ? "/coupon/{$brand->slug}" : null,
-            ],
+            'brand' => $this->brandProps($brand),
             'sales' => $ready ? $this->sales($brand) : [],
+            'maxPending' => VendorSubmissions::MAX_PENDING,
+        ]);
+    }
+
+    public function coasPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready();
+
+        return Inertia::render('Vendor/Coas', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
             'coas' => $ready ? $this->coas($brand) : [],
-            'location' => $ready ? $this->location($brand) : null,
             'maxPending' => VendorSubmissions::MAX_PENDING,
             'coaMaxKb' => CoaUpload::MAX_KB,
+            // The vendor's own listings, for "Which product is this for?".
+            'coaProducts' => $ready ? CoaUpload::productChoices($brand) : [],
+        ]);
+    }
+
+    public function locationPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready();
+
+        return Inertia::render('Vendor/Location', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
+            'location' => $ready ? $this->location($brand) : null,
+        ]);
+    }
+
+    public function detailsPage(Request $request)
+    {
+        $brand = $this->brand($request);
+        $ready = VendorSubmissions::ready() && VendorPageFields::ready();
+
+        return Inertia::render('Vendor/BusinessDetails', [
+            'ready' => $ready,
+            'brand' => $this->brandProps($brand),
+            'details' => $ready ? $this->details($brand) : null,
         ]);
     }
 
@@ -160,7 +199,10 @@ class CouponPageController extends Controller
         return back()->with('success', 'COA removed.');
     }
 
-    /** Asks for a new city and region. Replaces a request still waiting. */
+    /**
+     * Asks for a new city and region. Replaces the city and region of a
+     * request still waiting, and keeps anything else it asks for.
+     */
     public function submitLocation(Request $request)
     {
         $brand = $this->brand($request);
@@ -173,7 +215,7 @@ class CouponPageController extends Controller
             'region' => 'nullable|string|max:80',
         ]);
         $changes = [];
-        foreach (array_keys(VendorProfileChange::FIELDS) as $field) {
+        foreach (VendorProfileChange::LOCATION as $field) {
             $value = trim((string) ($data[$field] ?? ''));
             $changes[$field] = $value !== '' ? $value : null;
         }
@@ -181,12 +223,71 @@ class CouponPageController extends Controller
             throw ValidationException::withMessages(['city' => 'That is already your city and region.']);
         }
 
-        VendorProfileChange::updateOrCreate(
-            ['brand_id' => $brand->id, 'status' => VendorSubmissions::PENDING],
-            ['changes' => $changes, 'submitted_by_user_id' => $request->user()->id]
-        );
+        $this->requestChange($brand, VendorProfileChange::LOCATION, $changes, $request);
 
         return back()->with('success', 'Sent for review. Your coupon page shows the new location once approved.');
+    }
+
+    /**
+     * Asks for a new legal company name and returns line (Advantage
+     * Collective vendor page spec, Dec 7 2026). Only fields that differ
+     * from what the page shows now are sent, so approving never undoes an
+     * edit made meanwhile by the team. Replaces the details of a request
+     * still waiting, and keeps its city and region.
+     */
+    public function submitDetails(Request $request)
+    {
+        $brand = $this->brand($request);
+        $this->requireReady();
+        if (! VendorPageFields::ready()) {
+            throw ValidationException::withMessages(['legal_name' => 'This turns on after a pending update. Please try again later.']);
+        }
+        $vs = $brand->vendorSetting;
+        abort_unless($vs, 403);
+
+        $data = $request->validate([
+            'legal_name' => 'nullable|string|max:160',
+            'returns_summary' => 'nullable|string|max:120',
+        ], [
+            'legal_name.max' => 'Please keep the company name to 160 characters or fewer.',
+            'returns_summary.max' => 'Please keep this to one line of 120 characters or fewer.',
+        ]);
+        $changes = [];
+        foreach (VendorProfileChange::DETAILS as $field) {
+            // Public page text: plain text only.
+            $value = VendorPageHtml::text($data[$field] ?? null);
+            if ($value !== VendorPageHtml::text($vs->{$field})) {
+                $changes[$field] = $value;
+            }
+        }
+        if ($changes === []) {
+            throw ValidationException::withMessages(['legal_name' => 'Those are already your details.']);
+        }
+
+        $this->requestChange($brand, VendorProfileChange::DETAILS, $changes, $request);
+
+        return back()->with('success', 'Sent for review. Your page shows the new details once approved.');
+    }
+
+    /**
+     * Saves $changes into the vendor's one waiting request: what it asked
+     * for $fields is replaced, anything else it asks for is kept, so the
+     * location and details forms never undo each other.
+     *
+     * @param  list<string>  $fields
+     * @param  array<string, string|null>  $changes
+     */
+    private function requestChange(Brand $brand, array $fields, array $changes, Request $request): void
+    {
+        $pending = VendorProfileChange::where('brand_id', $brand->id)
+            ->where('status', VendorSubmissions::PENDING)
+            ->first();
+        $kept = array_diff_key(is_array($pending?->changes) ? $pending->changes : [], array_flip($fields));
+
+        VendorProfileChange::updateOrCreate(
+            ['brand_id' => $brand->id, 'status' => VendorSubmissions::PENDING],
+            ['changes' => $kept + $changes, 'submitted_by_user_id' => $request->user()->id]
+        );
     }
 
     /** @return list<array<string, mixed>> */
@@ -237,9 +338,7 @@ class CouponPageController extends Controller
     private function location(Brand $brand): array
     {
         $vs = $brand->vendorSetting;
-        $requests = VendorProfileChange::where('brand_id', $brand->id)->orderByDesc('id')->limit(5)->get();
-        $pending = $requests->firstWhere('status', VendorSubmissions::PENDING);
-        $last = $requests->first(fn (VendorProfileChange $c) => $c->status !== VendorSubmissions::PENDING);
+        [$pending, $last] = $this->requests($brand, VendorProfileChange::LOCATION);
 
         return [
             'city' => $vs?->city,
@@ -258,6 +357,69 @@ class CouponPageController extends Controller
                 'review_note' => $last->review_note,
                 'reviewed_label' => $last->reviewed_at?->format('M j, Y'),
             ] : null,
+        ];
+    }
+
+    /**
+     * The legal company name and returns line now, what a waiting request
+     * asks for (only the fields it asks about), and the newest decision.
+     *
+     * @return array<string, mixed>
+     */
+    private function details(Brand $brand): array
+    {
+        $vs = $brand->vendorSetting;
+        [$pending, $last] = $this->requests($brand, VendorProfileChange::DETAILS);
+        $now = [];
+        foreach (VendorProfileChange::DETAILS as $field) {
+            $now[$field] = VendorPageHtml::text($vs?->{$field});
+        }
+
+        return $now + [
+            'pending' => $pending ? [
+                'changes' => $pending->requested(VendorProfileChange::DETAILS),
+                'submitted_label' => $pending->updated_at?->format('M j, Y'),
+            ] : null,
+            'last' => $last ? [
+                'status' => $last->status,
+                'changes' => $last->requested(VendorProfileChange::DETAILS),
+                'review_note' => $last->review_note,
+                'reviewed_label' => $last->reviewed_at?->format('M j, Y'),
+            ] : null,
+        ];
+    }
+
+    /**
+     * The waiting request and the newest decided one, among the vendor's
+     * recent requests that ask about any of $fields.
+     *
+     * @param  list<string>  $fields
+     * @return array{0: VendorProfileChange|null, 1: VendorProfileChange|null}
+     */
+    private function requests(Brand $brand, array $fields): array
+    {
+        $requests = VendorProfileChange::where('brand_id', $brand->id)
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get()
+            ->filter(fn (VendorProfileChange $c) => $c->requested($fields) !== []);
+
+        return [
+            $requests->firstWhere('status', VendorSubmissions::PENDING),
+            $requests->first(fn (VendorProfileChange $c) => $c->status !== VendorSubmissions::PENDING),
+        ];
+    }
+
+    /** @return array{name: string, code: string|null, page_url: string|null} */
+    private function brandProps(Brand $brand): array
+    {
+        $code = strtoupper(trim((string) $brand->vendorSetting?->coupon_code));
+
+        return [
+            'name' => $brand->name,
+            'code' => $code !== '' ? $code : null,
+            // The page only exists while the vendor is active with a code.
+            'page_url' => ($brand->is_active && $code !== '') ? "/coupon/{$brand->slug}" : null,
         ];
     }
 

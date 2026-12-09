@@ -35,50 +35,29 @@
               eager
             />
 
-            <!-- Name + rating -->
+            <!-- Name + trust line -->
             <div class="flex-1 min-w-0">
               <h1 class="ui-display text-xl lg:text-3xl font-semibold tracking-tight text-[color:var(--color-ink)]">{{ brand.h1 || brand.name }}</h1>
-              <!-- Star row + review-count link. Stars use gap-0 with a bit
-                   of negative letter-spacing to sit tight — the SVG viewBox
-                   has whitespace baked in. -->
-              <div class="flex items-center mt-0.5">
-                <!-- Empty "0.0 (0)" stars read as a bad vendor, so the
-                     star row only shows once real reviews exist. -->
-                <template v-if="totalReviewCount > 0">
-                  <span class="inline-flex items-center gap-0">
-                    <svg v-for="n in 5" :key="n" class="w-3 lg:w-3.5 h-3 lg:h-3.5 -mr-px" :class="n <= Math.round(displayedRating) ? 'text-[color:var(--color-caution)]' : 'text-[color:var(--color-hairline)]'" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1.1 6.3L10 15.3 4.4 18.3l1.1-6.3L1 7.6l6.2-.9L10 1z"/></svg>
+              <!-- Trust line (vendor page spec, Dec 7 2026, section 2): who and
+                   where the vendor is, each review source that counts (the
+                   server's RatingSources check) and when prices were last
+                   checked. A part with no data is left out. Each part draws
+                   its own leading bar (.vendor-trust-part), so on a phone no
+                   bar is left dangling where the line wraps. -->
+              <div class="vendor-trust mt-1 text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">
+                <div>
+                  <span v-if="trust.facts && trust.facts.length" class="vendor-trust-part break-words">{{ trust.facts.join(' · ') }}</span>
+                  <span v-for="s in (trust.sources || [])" :key="s.key" class="vendor-trust-part">
+                    <a v-if="s.url && s.url.startsWith('#')" :href="s.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
+                    <a v-else-if="s.url" :href="s.url" target="_blank" rel="nofollow noopener noreferrer" class="text-[color:var(--color-accent-700)] hover:underline">{{ s.label }}</a>
+                    <span v-else class="text-[color:var(--color-ink)]">{{ s.label }}</span>
                   </span>
-                  <span class="ui-mono text-[12px] lg:text-[13px] font-semibold text-[color:var(--color-ink)] ml-1.5">{{ displayedRating ? displayedRating.toFixed(1) : '0.0' }}</span>
-                  <a
-                    href="#reviews"
-                    class="ml-1 text-[12px] lg:text-[13px] text-[color:var(--color-accent-600)] hover:text-[color:var(--color-accent-700)] hover:underline"
-                  >({{ totalReviewCount.toLocaleString() }})</a>
-                </template>
-                <span v-else class="text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">No reviews yet</span>
-                <span v-if="brand.location" class="hidden sm:flex items-center gap-1 ml-2 text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 00-8 8c0 5.5 8 12 8 12s8-6.5 8-12a8 8 0 00-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
-                  {{ brand.location }}
-                </span>
-                <span v-if="brand.contact_email" class="hidden sm:flex items-center gap-1 ml-2 text-[12px] lg:text-[13px] text-[color:var(--color-ink-muted)]">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 01-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
-                  {{ brand.contact_email }}
-                </span>
-              </div>
-              <!-- Per-platform rating breakdown — Colin PMAP Sep 16:
-                   the aggregate star should show WHICH platforms feed
-                   it. Renders a compact chip row below the main star. -->
-              <div v-if="externalPlatformsList.length" class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                <span class="text-[10px] uppercase tracking-[0.1em] font-semibold text-[color:var(--color-ink-subtle)] mr-0.5">Sources</span>
-                <span
-                  v-for="p in externalPlatformsList"
-                  :key="p.key"
-                  :class="['inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium', p.badgeClasses]"
-                  :title="p.platform"
-                >
-                  <span class="font-bold">{{ p.badgeText }}</span>
-                  <span v-if="p.hasNumbers" class="ui-mono">{{ Number(p.rating).toFixed(1) }}</span>
-                  <span v-if="p.hasNumbers" class="opacity-70">({{ p.count.toLocaleString() }})</span>
-                </span>
+                  <span v-if="trust.checked" class="vendor-trust-part">{{ trust.checked }}</span>
+                  <span v-if="brand.contact_email" class="vendor-trust-part hidden sm:inline-flex items-center gap-1 break-all">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 01-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+                    {{ brand.contact_email }}
+                  </span>
+                </div>
               </div>
               <!-- Verified badges — cGMP / independent testing, only when
                    the vendor has APPROVED claims. Managed via the
@@ -168,8 +147,10 @@
             >{{ chip.label }}</span>
           </div>
 
-          <!-- Description — inline-editable for the vendor owner. Non-owners
-               see the truncated read-only version they always did. -->
+          <!-- The vendor's own description, always here under the name
+               (Colin, Dec 9 2026); Peptidemap's summary (Brand SEO intro)
+               sits in the right-hand column below. Inline-editable for the
+               vendor owner; others see the truncated read-only version. -->
           <div v-if="brand.description || brand.is_owner" class="max-w-2xl mb-3 md:mb-0">
             <InlineEditField
               v-if="brand.is_owner"
@@ -252,14 +233,88 @@
 
       <!-- Product Listing Section -->
       <div class="max-w-[1280px] mx-auto px-5 lg:px-10 py-8 lg:py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
-          <!-- Left Main Content Area -->
-          <div class="lg:col-span-3 space-y-6">
-            <section>
+        <div :class="['grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8', brand.intro_html ? 'lg:grid-rows-[auto_1fr]' : '']">
+          <!-- Peptidemap's summary (Brand SEO intro; cleaned HTML, "chips"
+               lists render as pills). Top of the right-hand column from lg
+               up, and right after the buttons on phones; first in the page
+               so it is read early (Colin, Dec 9 2026: it used to replace
+               the vendor's description under the name). The rows are
+               "auto 1fr" so the tall main column never stretches this row. -->
+          <section v-if="brand.intro_html" class="min-w-0 lg:col-start-4 lg:row-start-1" aria-label="Peptidemap's take">
+            <div class="bg-white border border-gray-200 rounded-lg p-5">
+              <p class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)] mb-2">Peptidemap's take</p>
+              <div class="vendor-copy vendor-intro vendor-intro-card" v-html="brand.intro_html"></div>
+            </div>
+          </section>
+          <!-- Left Main Content Area: the vendor page spec's order (Dec 7
+               2026). Every section renders only with real data. -->
+          <div :class="['lg:col-span-3 min-w-0 space-y-10', brand.intro_html ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : '']">
+            <!-- Prices and the latest lab test (spec section 3). Rows past
+                 the first eight stay in the page, hidden until asked for. -->
+            <section v-if="priceTable" id="prices" class="scroll-mt-24" aria-labelledby="prices-heading">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
+                <h2 id="prices-heading" class="text-xl lg:text-2xl font-semibold tracking-tight text-[color:var(--color-ink)]">{{ priceTable.heading }}</h2>
+                <span v-if="priceTable.checked" class="text-[12px] text-[color:var(--color-ink-muted)]">{{ priceTable.checked }}</span>
+              </div>
+              <div class="overflow-x-auto border border-[color:var(--color-hairline)] bg-white">
+                <table class="w-full text-left text-[13px]">
+                  <thead class="bg-[color:var(--color-hairline-soft)] text-[11px] uppercase tracking-[0.06em] text-[color:var(--color-ink-subtle)]">
+                    <tr>
+                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Product</th>
+                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Price</th>
+                      <th v-if="priceTable.has_code" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">With {{ priceTable.code }}</th>
+                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Per mg</th>
+                      <th v-if="priceTable.has_coa" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Latest COA</th>
+                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Price rank</th>
+                    </tr>
+                  </thead>
+                  <tbody id="price-rows">
+                    <tr
+                      v-for="(row, i) in priceTable.rows"
+                      v-show="showAllPrices || i < priceTable.visible"
+                      :key="row.id"
+                      class="border-t border-[color:var(--color-hairline)] align-top"
+                    >
+                      <th scope="row" class="px-3 py-2 font-medium whitespace-nowrap">
+                        <a :href="row.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ row.label }}</a>
+                      </th>
+                      <td class="px-3 py-2 ui-mono whitespace-nowrap" :class="priceTable.has_code ? 'line-through text-[color:var(--color-ink-subtle)]' : 'text-[color:var(--color-ink)]'">{{ row.price }}</td>
+                      <td v-if="priceTable.has_code" class="px-3 py-2 ui-mono whitespace-nowrap font-semibold text-emerald-700">{{ row.final }}</td>
+                      <td class="px-3 py-2 ui-mono whitespace-nowrap text-[color:var(--color-ink-muted)]">{{ row.per_mg }}</td>
+                      <td v-if="priceTable.has_coa" class="px-3 py-2 min-w-[11rem]">
+                        <a v-if="row.coa" :href="row.coa.url" target="_blank" rel="noopener" class="text-[color:var(--color-accent-700)] hover:underline" :title="row.coa.lab ? `Lab: ${row.coa.lab}` : null">{{ coaLabel(row.coa) }}</a>
+                        <span v-else class="text-[color:var(--color-ink-subtle)]">No report on file</span>
+                      </td>
+                      <td class="px-3 py-2 whitespace-nowrap">
+                        <a v-if="row.rank" :href="row.rank.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ row.rank.label }}</a>
+                        <span v-else class="text-[color:var(--color-ink-subtle)]">-</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+                <button
+                  v-if="priceTable.rows.length > priceTable.visible"
+                  type="button"
+                  class="ui-focus h-8 px-3 font-medium text-[color:var(--color-ink)] border border-[color:var(--color-hairline)] bg-white hover:bg-[color:var(--color-hairline-soft)] transition-colors"
+                  aria-controls="price-rows"
+                  :aria-expanded="showAllPrices ? 'true' : 'false'"
+                  @click="showAllPrices = !showAllPrices"
+                >{{ showAllPrices ? 'Show fewer prices' : 'Show more prices' }}</button>
+                <a v-if="priceTable.all_label" href="#all-products" class="font-semibold text-[color:var(--color-accent-700)] hover:underline">{{ priceTable.all_label }}</a>
+              </div>
+              <p class="mt-2 text-[12px] leading-relaxed text-[color:var(--color-ink-muted)]">{{ priceTable.footnote }}</p>
+            </section>
+
+            <!-- Every listing: search, sort, grid and pages (spec section 5).
+                 "See all ... listings" above jumps here. -->
+            <section id="all-products" class="scroll-mt-24">
               <LocationFilterChip />
               <!-- Products header + search -->
               <div class="flex items-center justify-between mb-4">
-                <h2 class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Products <span class="ui-mono">({{ products.total }})</span></h2>
+                <!-- No "(0)" for a vendor with no listings (spec rule 2). -->
+                <h2 class="text-[11px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)]">Products <span v-if="products.total > 0" class="ui-mono">({{ products.total }})</span></h2>
               </div>
 
               <div class="relative mb-4">
@@ -312,26 +367,106 @@
                 />
               </div>
 
-              <!-- Pagination — appears once there's more than one page -->
+              <!-- Pagination — appears once there's more than one page.
+                   "wrap" keeps it inside the screen on phones. -->
               <Pagination
                 v-if="products && products.last_page > 1"
                 :pagination="products"
                 :get-page-url="getPageUrl"
                 :on-per-page-change="handlePerPageChange"
+                wrap
               />
             </section>
-            <!-- External-platform trust panel removed 2026-08-27: we don't
-                 link out to Reviews.io / Trustpilot / PepReviewPro since
-                 they're direct competitors. Imported reviews still render
-                 in the Customer Reviews section below via ExternalReview. -->
 
-            <section id="reviews">
-              <h2 class="text-2xl text-gray-900 mb-6">Customer Reviews</h2>
-              <!-- Customer Reviews Section -->
-              <div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+            <!-- Page copy from Brand SEO (cleaned HTML), spec section 6. -->
+            <section v-if="brand.body_html" id="about-vendor" class="scroll-mt-24">
+              <div class="edu-article vendor-copy" v-html="brand.body_html"></div>
+            </section>
+
+            <!-- Similar vendors in the same country (spec section 4), this
+                 vendor's row highlighted. Wide tables scroll in their box. -->
+            <section v-if="similar" id="similar-vendors" class="scroll-mt-24" aria-labelledby="similar-heading">
+              <h2 id="similar-heading" class="text-xl lg:text-2xl font-semibold tracking-tight text-[color:var(--color-ink)] mb-3">{{ similar.heading }}</h2>
+              <div class="overflow-x-auto border border-[color:var(--color-hairline)] bg-white">
+                <table class="w-full text-left text-[13px]">
+                  <thead class="bg-[color:var(--color-hairline-soft)] text-[11px] uppercase tracking-[0.06em] text-[color:var(--color-ink-subtle)]">
+                    <tr>
+                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Vendor</th>
+                      <th v-if="similar.columns.listings" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Listings</th>
+                      <th v-if="similar.columns.reference" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">{{ similar.reference_heading }}</th>
+                      <th v-if="similar.columns.code" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Code</th>
+                      <th v-if="similar.columns.since" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Selling since</th>
+                      <th v-if="similar.columns.returns" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Returns</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="row in similar.rows"
+                      :key="row.url"
+                      :class="['border-t border-[color:var(--color-hairline)] align-top', row.self ? 'bg-sky-50' : '']"
+                    >
+                      <th scope="row" class="px-3 py-2 whitespace-nowrap" :class="row.self ? 'font-semibold' : 'font-medium'">
+                        <a :href="row.url" class="text-[color:var(--color-accent-700)] hover:underline" :aria-current="row.self ? 'page' : null">{{ row.name }}</a>
+                      </th>
+                      <td v-if="similar.columns.listings" class="px-3 py-2 ui-mono whitespace-nowrap">{{ Number(row.listings).toLocaleString('en-US') }}</td>
+                      <td v-if="similar.columns.reference" class="px-3 py-2 ui-mono whitespace-nowrap">{{ row.reference || '-' }}</td>
+                      <td v-if="similar.columns.code" class="px-3 py-2 whitespace-nowrap">{{ row.code || '-' }}</td>
+                      <td v-if="similar.columns.since" class="px-3 py-2 ui-mono whitespace-nowrap">{{ row.since || '-' }}</td>
+                      <td v-if="similar.columns.returns" class="px-3 py-2 min-w-[12rem]">{{ row.returns || '-' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mt-2 text-[12px] leading-relaxed text-[color:var(--color-ink-muted)]">
+                Live from Peptidemap.
+                <a v-if="similar.compare" :href="similar.compare.url" class="font-semibold text-[color:var(--color-accent-700)] hover:underline">{{ similar.compare.label }}</a>
+              </p>
+            </section>
+
+            <!-- Reputation (spec section 5): one card per review source that
+                 counts on the server (RatingSources). No source, no section.
+                 Outside platforms are not linked unless that switch is on:
+                 Colin's rule since Aug 27 / Sep 1 2026 is no links out to
+                 review platforms. -->
+            <section v-if="reputation" id="reputation" class="scroll-mt-24" aria-labelledby="reputation-heading">
+              <h2 id="reputation-heading" class="text-xl lg:text-2xl font-semibold tracking-tight text-[color:var(--color-ink)] mb-3">Reputation</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                <div
+                  v-for="card in reputation.cards"
+                  :key="card.key"
+                  class="border border-[color:var(--color-hairline)] bg-white p-4"
+                >
+                  <div class="text-[13px] font-semibold text-[color:var(--color-ink)]">{{ card.name }}</div>
+                  <div class="mt-1 flex items-baseline gap-1">
+                    <span class="ui-mono text-2xl font-semibold text-[color:var(--color-ink)]">{{ card.rating }}</span>
+                    <span class="text-[13px] text-[color:var(--color-ink-muted)]">/ 5</span>
+                  </div>
+                  <div class="mt-0.5 text-[12px] text-[color:var(--color-ink-muted)]">
+                    {{ card.reviews }}
+                    <template v-if="card.url">
+                      ·
+                      <a v-if="card.url.startsWith('#')" :href="card.url" class="text-[color:var(--color-accent-700)] hover:underline">view</a>
+                      <a v-else :href="card.url" target="_blank" rel="nofollow noopener noreferrer" class="text-[color:var(--color-accent-700)] hover:underline">view</a>
+                    </template>
+                  </div>
+                </div>
+              </div>
+              <div v-if="reputation.summary" class="mt-4">
+                <h3 class="text-[15px] font-semibold text-[color:var(--color-ink)]">What reviewers mention</h3>
+                <p class="mt-1 text-[14px] leading-relaxed text-[color:var(--color-ink-muted)] break-words">{{ reputation.summary }}</p>
+              </div>
+              <p v-if="reputation.checked" class="mt-3 text-[12px] text-[color:var(--color-ink-muted)]">{{ reputation.checked }}</p>
+            </section>
+
+            <!-- Customer reviews: Peptidemap's own and the imported ones from
+                 sources that count. With none, there is no heading and no
+                 empty-state line, only the way to leave the first one. -->
+            <section v-if="hasReviews || canLeaveReview" id="reviews" class="scroll-mt-24">
+              <h2 v-if="hasReviews" class="text-2xl text-gray-900 mb-6">Customer Reviews</h2>
+              <div v-if="canLeaveReview || ownRating" class="bg-white border border-gray-200 rounded-lg p-4 sm:p-6" :class="hasReviews ? 'mb-6' : ''">
 
                 <!-- Signed-out CTA -->
-                <div v-if="!authUser" class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700">
+                <div v-if="!authUser" :class="ownRating ? 'mb-6' : ''" class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700">
                   <span>Have you bought from {{ brand.name }}?</span>
                   <a :href="signInHref" class="font-medium text-slate-900 underline hover:no-underline">Sign in</a>
                   <span>to leave a review ·</span>
@@ -340,13 +475,13 @@
                 </div>
 
                 <!-- Signed-in but unverified email -->
-                <div v-else-if="authUser && !authUser.email_verified_at" class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+                <div v-else-if="authUser && !authUser.email_verified_at" :class="ownRating ? 'mb-6' : ''" class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
                   <span>Verify your email before you can leave a review.</span>
                   <a href="/email/verify" class="font-medium underline hover:no-underline">Resend verification email</a>
                 </div>
 
                 <!-- Leave feedback CTA (customers only) -->
-                <div v-if="isCustomer" class="space-y-3 mb-6">
+                <div v-if="isCustomer" :class="ownRating ? 'mb-6' : ''" class="space-y-3">
                   <button
                     type="button"
                     @click="showLeaveFeedback = !showLeaveFeedback"
@@ -370,11 +505,11 @@
                   </div>
                 </div>
 
-                <!-- Overall Rating — combined native + external (Trustpilot / Reviews.io).
-                     Falls back to native-only when no external data is present. -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Overall rating: Peptidemap's own reviews only. Outside
+                     sources have their own cards under Reputation. -->
+                <div v-if="ownRating" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div class="text-center">
-                    <div class="text-5xl text-gray-900 mb-2">{{ displayedRating ? displayedRating.toFixed(1) : '0.0' }}</div>
+                    <div class="text-5xl text-gray-900 mb-2">{{ ownRating.rating }}</div>
                     <div class="flex items-center justify-center gap-1 mb-2">
                       <svg
                         v-for="i in 5"
@@ -388,19 +523,15 @@
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        :class="i <= Math.round(displayedRating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'"
+                        :class="i <= Math.round(Number(ownRating.rating)) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'"
                       >
                         <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                       </svg>
                     </div>
-                    <div class="text-gray-600">{{ totalReviewCount.toLocaleString() }} {{ totalReviewCount === 1 ? 'review' : 'reviews' }}</div>
+                    <div class="text-gray-600">{{ ownRating.reviews }} on Peptidemap</div>
                   </div>
 
-                  <!-- Star Breakdown — bars sized by percentage of the
-                       samples we have (native + imported external reviews).
-                       Shows % rather than raw counts because platforms like
-                       Reviews.io only serve 20 reviews per URL fetch, so
-                       displaying "17 / 1,492" would be misleading. -->
+                  <!-- Star breakdown of the same reviews. -->
                   <div class="space-y-2">
                     <div v-for="star in 5" :key="star" class="flex items-center gap-3">
                       <span class="text-sm text-gray-600 w-12">{{ 6 - star }} stars</span>
@@ -412,11 +543,8 @@
                       </div>
                       <span class="text-sm text-gray-600 w-10 text-right">{{ starPercent(6 - star) }}%</span>
                     </div>
-                    <div v-if="starSampleSize < totalReviewCount" class="text-[10px] text-gray-400 pt-1">
-                      Distribution from {{ starSampleSize }} sampled reviews
-                    </div>
                   </div>
-                </div>  
+                </div>
               </div>
 
               <div v-if="reviews && reviews.length > 0" class="mt-5 space-y-4">
@@ -457,14 +585,9 @@
                     <span class="text-sm text-gray-500">{{ review.created_at }}</span>
                   </div>
                   <p class="text-gray-700 mb-2">{{ review.review }}</p>
-                  <p class="text-sm text-gray-500">Product: BPC-157 5mg</p>
                 </div>
               </div>
 
-              <!-- No Reviews Message — only when we have neither native nor external reviews -->
-              <div v-else-if="!externalReviews.length" class="text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-                <p class="text-gray-500">No reviews yet</p>
-              </div>
 
               <!-- Imported reviews stay on this page. The source name is shown
                    so a Trustpilot or Reviews.io row is not presented as ours. -->
@@ -500,26 +623,35 @@
               </div>
             </section>
 
-            <!-- Main page copy written by the SEO agency (cleaned HTML). -->
-            <section v-if="brand.body_html" id="about-vendor" class="mt-10">
-              <div class="edu-article" v-html="brand.body_html"></div>
-            </section>
-
-            <!-- FAQs: the agency's, or the automatic ones. The same list is
-                 this page's FAQPage JSON-LD. -->
-            <section v-if="brand.faqs && brand.faqs.length" id="faq" class="mt-10">
-              <h2 class="text-2xl text-gray-900 mb-6">{{ brand.name }} FAQs</h2>
-              <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
-                <div v-for="(faq, i) in brand.faqs" :key="i" class="p-5 md:p-6">
-                  <h3 class="text-[15px] font-semibold text-gray-900">{{ faq.question }}</h3>
-                  <p class="mt-1.5 text-[14px] text-gray-600 leading-relaxed whitespace-pre-line">{{ faq.answer }}</p>
-                </div>
+            <!-- FAQs (spec section 1): the agency's, or the automatic ones.
+                 The same list is this page's only FAQPage JSON-LD. Answers
+                 are in the page while collapsed. -->
+            <section v-if="brand.faqs && brand.faqs.length" id="faq" class="scroll-mt-24" aria-labelledby="faq-heading">
+              <h2 id="faq-heading" class="text-xl lg:text-2xl font-semibold tracking-tight text-[color:var(--color-ink)] mb-3">{{ brand.name }} FAQs</h2>
+              <div class="bg-white border border-[color:var(--color-hairline)] divide-y divide-[color:var(--color-hairline)]">
+                <details v-for="(faq, i) in brand.faqs" :key="i" class="group px-4 md:px-5">
+                  <summary class="ui-focus flex cursor-pointer list-none items-start justify-between gap-3 py-4 text-[15px] font-semibold text-[color:var(--color-ink)] [&::-webkit-details-marker]:hidden">
+                    <span class="min-w-0 break-words">{{ faq.question }}</span>
+                    <svg class="mt-1 w-4 h-4 flex-shrink-0 text-[color:var(--color-ink-subtle)] transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </summary>
+                  <p class="pb-4 text-[14px] text-[color:var(--color-ink-muted)] leading-relaxed whitespace-pre-line break-words">{{ faq.answer }}</p>
+                </details>
               </div>
             </section>
+
+            <!-- "Is this your company?" (spec section 6). The same on every
+                 vendor page, so it says nothing about accounts. -->
+            <div v-if="company" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[color:var(--color-hairline)] bg-white p-4 sm:p-5">
+              <div class="min-w-0">
+                <p class="text-[15px] font-semibold text-[color:var(--color-ink)]">{{ company.heading }}</p>
+                <p class="mt-0.5 text-[13px] text-[color:var(--color-ink-muted)]">{{ company.text }}</p>
+              </div>
+              <a :href="company.url" class="ui-focus inline-flex items-center justify-center h-10 px-5 text-[13px] font-semibold text-white bg-[color:var(--color-ink)] hover:opacity-90 transition-opacity flex-shrink-0">{{ company.button }}</a>
+            </div>
           </div>
 
-          <!-- Right Sidebar (1/3) -->
-          <aside class="lg:col-span-1">
+          <!-- Right Sidebar (1/4), under Peptidemap's take when there is one -->
+          <aside :class="['lg:col-span-1', brand.intro_html ? 'lg:col-start-4 lg:row-start-2' : '']">
             <div class="space-y-6 sticky top-24">
               <!-- Business Details Panel — now includes hours + Open/Closed
                    pill computed from structured business_hours_json. -->
@@ -548,7 +680,7 @@
                   </div>
                 </div>
                 <div class="space-y-3">
-                  <div class="flex items-start gap-3">
+                  <div v-if="brand.is_owner || brand.founded_year" class="flex items-start gap-3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar w-4 h-4 text-gray-500 mt-0.5" aria-hidden="true">
                       <path d="M8 2v4"></path>
                       <rect width="18" height="18" x="3" y="4" rx="2"></rect>
@@ -571,19 +703,21 @@
                           <div class="text-sm text-gray-900">{{ value || 'Add year' }}</div>
                         </template>
                       </InlineEditField>
-                      <div v-else class="text-sm text-gray-900">{{ brand.founded_year || '—' }}</div>
+                      <div v-else class="text-sm text-gray-900">{{ brand.founded_year }}</div>
                     </div>
                   </div>
-                  <div class="flex items-start gap-3">
+                  <!-- Shown only when Peptidemap's own reviews count. -->
+                  <div v-if="ownRating" class="flex items-start gap-3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star w-4 h-4 text-gray-500 mt-0.5" aria-hidden="true">
                       <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
                     </svg>
                     <div>
                       <div class="text-xs text-gray-500">Rating</div>
-                      <div class="text-sm text-gray-900">{{ formattedOverallRating }} / 5.0 ({{ props.brand.reviews || totalReviews }} {{ (props.brand.reviews || totalReviews) === 1 ? 'review' : 'reviews' }})</div>
+                      <div class="text-sm text-gray-900">{{ ownRating.rating }} / 5.0 ({{ ownRating.reviews }})</div>
                     </div>
                   </div>
-                  <div class="flex items-start gap-3">
+                  <!-- Left out rather than "0 listed" (spec rule 2). -->
+                  <div v-if="products.total > 0" class="flex items-start gap-3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package w-4 h-4 text-gray-500 mt-0.5" aria-hidden="true">
                       <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path>
                       <polyline points="3.29 7 12 12 20.71 7"></polyline>
@@ -1117,6 +1251,12 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
+  // Vendor page sections built on the server (vendor page spec, Dec 7
+  // 2026). A section with no data is null and does not render.
+  vendorPage: {
+    type: Object,
+    default: () => ({})
+  },
   seo: {
     type: Object,
     default: () => ({
@@ -1323,35 +1463,24 @@ const sortOptions = [
   { key: 'name', label: 'A-Z', sort: 'name', dir: 'asc' },
 ]
 
-// Trust panel — external review platforms + aggregated score. Data comes
-// from vendor_settings.external_ratings_json (refreshed weekly). Each
-// platform renders even when we don't have numbers — vendor still gets
-// a badge + click-through, we just say "View reviews on this platform".
-const PLATFORM_BADGES = {
-  reviews_io:   { badgeText: 'Rio', badgeClasses: 'bg-blue-50 text-blue-700 border border-blue-200' },
-  trustpilot:   { badgeText: 'TP',  badgeClasses: 'bg-emerald-50 text-emerald-700 border border-emerald-200' },
-  google:       { badgeText: 'G',   badgeClasses: 'bg-red-50 text-red-700 border border-red-200' },
-  // PepReviewPro (PRP) removed Sep 30 per Colin — no longer surfaced
-  // anywhere on the storefront. Underlying data + admin commands stay
-  // so old imports aren't lost, but the badge and link go away.
+// Vendor page sections, built on the server. Every rating in them has
+// passed the server's one rating check (RatingSources); the page works out
+// none of its own.
+const vp = computed(() => props.vendorPage || {})
+const trust = computed(() => vp.value.trust || { facts: [], sources: [], checked: null })
+const priceTable = computed(() => (vp.value.price_table?.rows?.length ? vp.value.price_table : null))
+const similar = computed(() => (vp.value.similar?.rows?.length ? vp.value.similar : null))
+const reputation = computed(() => (vp.value.reputation?.cards?.length ? vp.value.reputation : null))
+const ownRating = computed(() => vp.value.own_rating || null)
+const company = computed(() => vp.value.company || null)
+const showAllPrices = ref(false)
+
+// "99.64% · batch GL-010178 · 30 Jun 2026", or "Lab report" when the
+// vendor gave none of those.
+function coaLabel(coa) {
+  const parts = [coa?.purity, coa?.batch ? `batch ${coa.batch}` : null, coa?.tested_label].filter(Boolean)
+  return parts.length ? parts.join(' · ') : 'Lab report'
 }
-const externalPlatformsList = computed(() => {
-  const raw = props.brand?.external_ratings || {}
-  const keys = ['reviews_io', 'trustpilot', 'google']
-  return keys
-    .filter(k => raw[k] && raw[k].url)
-    .map(k => ({
-      key: k,
-      platform: raw[k].platform,
-      url: raw[k].url,
-      rating: raw[k].rating,
-      count: raw[k].count || 0,
-      hasNumbers: !!(raw[k].rating && raw[k].count),
-      badgeText: PLATFORM_BADGES[k]?.badgeText || '?',
-      badgeClasses: PLATFORM_BADGES[k]?.badgeClasses || 'bg-gray-50 text-gray-700 border border-gray-200',
-    }))
-})
-const externalAggScore = computed(() => props.brand?.external_rating_avg || null)
 
 // Structured USPs — resolve preset keys to icon+label.
 const USP_MAP = Object.fromEntries(USP_OPTIONS.map(o => [o.key, o]))
@@ -1374,9 +1503,9 @@ const openPill = computed(() => openStatus(props.brand?.business_hours_json))
 const hoursTz = computed(() => hoursDays.value[0]?.tz || '')
 
 const EXTERNAL_SOURCE_META = {
-  trustpilot:   { label: 'Trustpilot',    urlKey: 'trustpilot_url' },
-  reviews_io:   { label: 'Reviews.io',    urlKey: 'reviews_io_url' },
-  google:       { label: 'Google Reviews', urlKey: 'google_reviews_url' },
+  trustpilot:   { label: 'Trustpilot' },
+  reviews_io:   { label: 'Reviews.io' },
+  google:       { label: 'Google Reviews' },
   // pepreviewpro entry removed Sep 30 (Colin).
 }
 // Flat, sorted merge of every imported review — no per-source grouping,
@@ -1389,84 +1518,28 @@ const externalReviewsFlat = computed(() => {
   const rows = Array.isArray(props.externalReviews) ? [...props.externalReviews] : []
   return rows.sort((a, b) => (String(b.published_at || '')).localeCompare(String(a.published_at || '')))
 })
-const externalReviewGroups = computed(() => {
-  const buckets = {}
-  for (const r of props.externalReviews || []) {
-    const src = r.source || 'trustpilot'
-    if (!buckets[src]) buckets[src] = []
-    buckets[src].push(r)
-  }
-  return Object.keys(buckets).map(src => ({
-    source: src,
-    label: EXTERNAL_SOURCE_META[src]?.label || src,
-    reviews: buckets[src],
-    hubUrl: props.brand?.[EXTERNAL_SOURCE_META[src]?.urlKey] || null,
-  }))
-})
+const hasReviews = computed(() => (props.reviews?.length || 0) > 0 || externalReviewsFlat.value.length > 0)
 
-// Total reviews across native + all external sources — powers the
-// "(N reviews)" pill next to the brand name across the site.
-const totalReviewCount = computed(() => {
-  const native = props.brand?.reviews || 0
-  const external = props.brand?.external_rating_count || 0
-  return native + external
-})
+// Who is offered a way to leave a review: signed-out visitors, anyone who
+// still has to verify their email, and signed-in customers.
+const canLeaveReview = computed(() => !authUser.value || !authUser.value.email_verified_at || isCustomer.value)
 
-// Sources where we CAN'T scrape individual reviews (Google needs
-// their paid Places API) but we still have a URL. Rendered as
-// click-through links below the review blocks so users can verify
-// externally. PepReviewPro removed Sep 30 (Colin).
-const linkOnlySources = computed(() => {
-  const list = []
-  if (props.brand?.google_reviews_url) {
-    list.push({ key: 'google', label: 'Google', url: props.brand.google_reviews_url })
-  }
-  return list
-})
-
-// Star-count histogram combining native review objects with imported
-// external ones (Reviews.io / Trustpilot each carry a per-review rating).
-const combinedStarBreakdown = computed(() => {
+// Star histogram of Peptidemap's own reviews, under their overall rating.
+const ownStarBreakdown = computed(() => {
   const buckets = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
   for (const r of props.reviews || []) {
-    const b = Math.round(Number(r.rating) || 0)
-    if (b >= 1 && b <= 5) buckets[b]++
-  }
-  for (const r of props.externalReviews || []) {
     const b = Math.round(Number(r.rating) || 0)
     if (b >= 1 && b <= 5) buckets[b]++
   }
   return buckets
 })
 
-// How many reviews contribute to the histogram. Compared against
-// totalReviewCount to show "distribution from N samples" when the
-// external source only lets us fetch a subset.
-const starSampleSize = computed(() =>
-  Object.values(combinedStarBreakdown.value).reduce((a, b) => a + b, 0)
-)
-
-// Percentage per star, rounded to an integer. Percentages sum to 100
-// across the 5 rows (barring rounding drift). Zero-sample vendors get 0s.
+// Percentage per star, rounded to an integer.
 function starPercent(n) {
-  const total = starSampleSize.value
+  const total = Object.values(ownStarBreakdown.value).reduce((a, b) => a + b, 0)
   if (!total) return 0
-  return Math.round((combinedStarBreakdown.value[n] / total) * 100)
+  return Math.round((ownStarBreakdown.value[n] / total) * 100)
 }
-
-// Displayed rating: native + external, count-weighted. Native rating
-// carries `brand.rating` (peptidemap.com internal reviews), external
-// aggregate carries `brand.external_rating_avg`. Blended so the header
-// star row + numeric matches the (N reviews) pill.
-const displayedRating = computed(() => {
-  const native = Number(props.brand?.rating) || 0
-  const nativeCount = props.brand?.reviews || 0
-  const ext = Number(props.brand?.external_rating_avg) || 0
-  const extCount = props.brand?.external_rating_count || 0
-  const total = nativeCount + extCount
-  if (total === 0) return 0
-  return (native * nativeCount + ext * extCount) / total
-})
 
 // Certifications — vendor-declared only. Backend passes brand.certifications
 // as an array of strings; empty/null hides the whole panel. Never populate
@@ -1489,38 +1562,6 @@ const certifications = computed(() => {
 // Payment Methods - use from database, fallback to empty array
 const paymentMethods = computed(() => {
   return props.brand?.payment_methods || []
-})
-
-// Formatted overall rating
-const formattedOverallRating = computed(() => {
-  if (!props.reviews || props.reviews.length === 0) {
-  return (props.brand.rating || 0).toFixed(1)
-  }
-
-  const avg =
-    props.reviews.reduce((sum, review) => sum + (Number(review.rating) || 0), 0) /
-    props.reviews.length
-
-  return avg.toFixed(1)
-})
-
-// Calculate total reviews count
-const totalReviews = computed(() => {
-  return props.reviews?.length || 0
-})
-
-// Calculate star breakdown
-const starBreakdown = computed(() => {
-  const breakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
-  if (props.reviews && props.reviews.length > 0) {
-    props.reviews.forEach(review => {
-      const rating = Math.round(review.rating)
-      if (rating >= 1 && rating <= 5) {
-        breakdown[rating] = (breakdown[rating] || 0) + 1
-      }
-    })
-  }
-  return breakdown
 })
 
 // Sort icon component
@@ -1988,6 +2029,133 @@ onMounted(() => {
   .pmap-coupon-shake {
     animation: none;
   }
+}
+
+/* Trust line under the H1. Every part draws a bar before itself; the row
+   sits 1.25rem to the left inside a box that clips sideways, so the bar of
+   a part that starts a line (the first part, or one a phone wraps) is out
+   of view. Only this box clips, never the page. */
+.vendor-trust {
+  overflow: hidden;
+}
+@supports (overflow-x: clip) {
+  .vendor-trust {
+    overflow: visible;
+    overflow-x: clip;
+  }
+}
+.vendor-trust > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.125rem;
+  margin-left: -1.25rem;
+}
+.vendor-trust-part {
+  position: relative;
+  min-width: 0;
+  padding-left: 1.25rem;
+}
+.vendor-trust-part::before {
+  content: "|";
+  position: absolute;
+  left: 0.5rem;
+  color: var(--color-hairline);
+}
+
+/* Agency copy on the vendor page (Brand SEO intro and page copy). The
+   server allows only the "chips" and "chip-warn" classes in it. */
+.vendor-copy {
+  overflow-wrap: break-word;
+}
+.vendor-copy ul:not(.chips) {
+  list-style: disc;
+}
+.vendor-copy ol {
+  list-style: decimal;
+}
+.vendor-copy ul.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0.75rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+.vendor-copy ul.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid #a7f3d0;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.vendor-copy ul.chips li::before {
+  content: "\2713";
+  font-weight: 700;
+}
+.vendor-copy ul.chips li.chip-warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+}
+.vendor-copy ul.chips li.chip-warn::before {
+  content: "!";
+}
+/* A wide table scrolls inside its own box, never the page. */
+.vendor-copy table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.vendor-copy details {
+  border-top: 1px solid var(--color-hairline);
+  padding: 0.75rem 0;
+}
+.vendor-copy summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.vendor-intro {
+  color: var(--color-ink-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.vendor-intro > * + * {
+  margin-top: 0.6rem;
+}
+/* In the narrow right-hand column. */
+.vendor-intro-card {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.vendor-intro-card ul.chips {
+  margin-bottom: 0;
+}
+.vendor-intro h2,
+.vendor-intro h3 {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.vendor-intro ul:not(.chips),
+.vendor-intro ol {
+  padding-left: 1.25rem;
+}
+.vendor-intro strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.vendor-intro a {
+  color: var(--color-accent-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>
 

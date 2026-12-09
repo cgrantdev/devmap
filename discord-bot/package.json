@@ -1,6 +1,6 @@
 {
   "name": "peptidemap-bot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Discord bot for peptidemap.com — slash commands, price-drop feed, evergreen content.",
   "private": true,
   "type": "module",

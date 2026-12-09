@@ -7,6 +7,7 @@ use App\Models\VendorCoa;
 use App\Models\VendorProfileChange;
 use App\Models\VendorPromotion;
 use App\Models\VendorSetting;
+use App\Support\VendorPage\VendorPageFields;
 use App\Support\VendorSubmissions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -15,7 +16,8 @@ use Inertia\Inertia;
 
 /**
  * Julia's queue for what vendors submit from /vendor/coupon-page: sales,
- * COAs, and city and region changes (Colin, Dec 4 2026: "Vendors submit,
+ * COAs, and changes to city and region or to the legal company name and
+ * returns line (Colin, Dec 4 2026: "Vendors submit,
  * Julia approves"). Nothing shows on a coupon page until it is approved
  * here. A rejection needs a note, which the vendor sees.
  */
@@ -107,10 +109,21 @@ class VendorSubmissionsController extends Controller
     {
         $vendor = $item->brand?->name ?? 'vendor';
 
+        if ($item instanceof VendorProfileChange) {
+            $location = $item->requested(VendorProfileChange::LOCATION) !== [];
+            $details = $item->requested(VendorProfileChange::DETAILS) !== [];
+
+            return match (true) {
+                $location && $details => "{$vendor} location and business details",
+                $details => "{$vendor} business details",
+                default => "{$vendor} location",
+            };
+        }
+
         return match (true) {
             $item instanceof VendorPromotion => "{$vendor} sale \"{$item->title}\"",
             $item instanceof VendorCoa => "{$vendor} COA for {$item->compound}",
-            default => "{$vendor} location",
+            default => "{$vendor} item",
         };
     }
 
@@ -141,12 +154,16 @@ class VendorSubmissionsController extends Controller
     private function coas(string $status): array
     {
         return VendorCoa::with(['brand:id,name,slug', 'submittedBy:id,name,email', 'reviewedBy:id,name'])
+            ->when(VendorPageFields::ready(), fn ($q) => $q->with('product:id,name'))
             ->whereNotNull('submitted_by_user_id')
             ->where('status', $status)
             ->orderBy($status === VendorSubmissions::PENDING ? 'created_at' : 'reviewed_at', $status === VendorSubmissions::PENDING ? 'asc' : 'desc')
             ->limit(100)
             ->get()
-            ->map(fn (VendorCoa $c) => $this->common($c) + $c->toCard())
+            ->map(fn (VendorCoa $c) => $this->common($c) + $c->toCard() + [
+                // The listing it will show against in the vendor page's price table.
+                'product_label' => $c->product_id ? ($c->product?->name ?? 'a listing that no longer exists') : null,
+            ])
             ->values()
             ->all();
     }
@@ -159,20 +176,32 @@ class VendorSubmissionsController extends Controller
             ->orderBy($status === VendorSubmissions::PENDING ? 'updated_at' : 'reviewed_at', $status === VendorSubmissions::PENDING ? 'asc' : 'desc')
             ->limit(100)
             ->get();
+        $detailsReady = VendorPageFields::ready();
         $current = VendorSetting::with('location:id,name')
             ->whereIn('brand_id', $rows->pluck('brand_id')->unique()->values())
-            ->get(['id', 'brand_id', 'location_id', 'city', 'region'])
+            ->get(array_merge(['id', 'brand_id', 'location_id', 'city', 'region'], $detailsReady ? VendorProfileChange::DETAILS : []))
             ->keyBy('brand_id');
 
-        return $rows->map(function (VendorProfileChange $c) use ($current) {
+        return $rows->map(function (VendorProfileChange $c) use ($current, $detailsReady) {
             $vs = $current->get($c->brand_id);
+            $details = [];
+            foreach ($c->requested(VendorProfileChange::DETAILS) as $field => $value) {
+                $details[] = [
+                    'field' => $field,
+                    'label' => VendorProfileChange::FIELDS[$field],
+                    'value' => $value,
+                    'current' => $detailsReady ? $vs?->{$field} : null,
+                ];
+            }
 
             return $this->common($c) + [
+                'has_location' => $c->requested(VendorProfileChange::LOCATION) !== [],
                 'city' => $c->changes['city'] ?? null,
                 'region' => $c->changes['region'] ?? null,
                 'current_city' => $vs?->city,
                 'current_region' => $vs?->region,
                 'country' => $vs?->location?->name,
+                'details' => $details,
             ];
         })->values()->all();
     }

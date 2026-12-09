@@ -246,11 +246,12 @@ class IngestionPipelineTest extends TestCase
             ])
             ->assertSessionHasNoErrors();
 
+        // Hourly is no longer offered: each vendor is synced at most once a day.
         $this->assertDatabaseHas('scraping_configs', [
             'vendor_id' => $brand->id,
             'type' => ScrapingConfig::TYPE_WOO_API,
             'store_url' => 'https://goodstore.example.com',
-            'frequency' => 'hourly',
+            'frequency' => 'daily',
         ]);
     }
 }

@@ -94,19 +94,33 @@ Route::get('/go/{product}', [\App\Http\Controllers\OutboundClickController::clas
     ->middleware('throttle:60,1')
     ->name('product.go');
 
-// WooCommerce auth callback (no CSRF — called by WooCommerce server)
+// WooCommerce auth callback (no CSRF — called by WooCommerce server).
+// Public on purpose: the one-time token WooCommerce sends back as user_id
+// is the only proof a post is real. See WooCommerceAuthController.
 Route::post('/api/woo-auth-callback', [\App\Http\Controllers\Admin\WooCommerceAuthController::class, 'handleCallback'])
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
 
-// Newsletter subscribe (no CSRF — used by static coming soon page)
-Route::post('/api/subscribe', function (\Illuminate\Http\Request $request) {
-    $validated = $request->validate(['email' => 'required|email|max:255']);
-    \App\Models\NewsletterSubscriber::firstOrCreate(
-        ['email' => strtolower(trim($validated['email']))],
-        ['source' => $request->input('source', 'coming_soon')]
-    );
-    return response()->json(['ok' => true, 'message' => 'You\'re on the list!']);
-})->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class]);
+// Email signups: footer, slide-in, coming-soon page and the price-drop
+// alert boxes (no CSRF — the static coming soon page posts here too).
+// Double opt-in; see NewsletterController.
+Route::post('/api/subscribe', [\App\Http\Controllers\Frontend\NewsletterController::class, 'subscribe'])
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->middleware('throttle:30,1')
+    ->name('newsletter.subscribe');
+Route::get('/subscribe/confirm/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('newsletter.confirm');
+Route::get('/subscribe/unsubscribe/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'unsubscribePage'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->middleware('throttle:30,1')
+    ->name('newsletter.unsubscribe');
+// Also the one-click target mail apps POST to (RFC 8058), so no CSRF.
+Route::post('/subscribe/unsubscribe/{token}', [\App\Http\Controllers\Frontend\NewsletterController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->middleware('throttle:30,1')
+    ->name('newsletter.unsubscribe.post');
 
 // WordPress plugin connect endpoint (no CSRF — called from external WP installs)
 Route::post('/api/vendor-plugin/connect', [\App\Http\Controllers\Api\VendorPluginController::class, 'connect'])
@@ -434,15 +448,22 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
     // documentation, Julia verifies in admin queue. See docs/vendor-certifications.md.
     Route::get('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'index'])->name('vendor.certifications');
     Route::post('/certifications', [\App\Http\Controllers\Vendor\CertificationsController::class, 'store'])->name('vendor.certifications.store');
-    // Sales, COAs and city/region for the vendor's coupon page. Each waits
-    // for Julia in /admin/vendor-submissions (Colin, Dec 4 2026).
+    // Sales, COAs, city/region and business details for the vendor's
+    // pages. Each waits for Julia in /admin/vendor-submissions (Colin,
+    // Dec 4 2026). Each has its own page in the vendor menu (Colin, Dec 9
+    // 2026); the forms still post to the /coupon-page/* routes below.
     Route::get('/coupon-page', [\App\Http\Controllers\Vendor\CouponPageController::class, 'show'])->name('vendor.coupon-page');
+    Route::get('/coas', [\App\Http\Controllers\Vendor\CouponPageController::class, 'coasPage'])->name('vendor.coas');
+    Route::get('/location', [\App\Http\Controllers\Vendor\CouponPageController::class, 'locationPage'])->name('vendor.location');
+    Route::get('/business-details', [\App\Http\Controllers\Vendor\CouponPageController::class, 'detailsPage'])->name('vendor.business-details');
     Route::middleware('throttle:30,1')->group(function () {
         Route::post('/coupon-page/sales', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeSale'])->name('vendor.coupon-page.sales.store');
         Route::delete('/coupon-page/sales/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroySale'])->whereNumber('id')->name('vendor.coupon-page.sales.destroy');
         Route::post('/coupon-page/coas', [\App\Http\Controllers\Vendor\CouponPageController::class, 'storeCoa'])->name('vendor.coupon-page.coas.store');
         Route::delete('/coupon-page/coas/{id}', [\App\Http\Controllers\Vendor\CouponPageController::class, 'destroyCoa'])->whereNumber('id')->name('vendor.coupon-page.coas.destroy');
         Route::post('/coupon-page/location', [\App\Http\Controllers\Vendor\CouponPageController::class, 'submitLocation'])->name('vendor.coupon-page.location');
+        // Legal company name and returns line for the vendor page.
+        Route::post('/coupon-page/details', [\App\Http\Controllers\Vendor\CouponPageController::class, 'submitDetails'])->name('vendor.coupon-page.details');
     });
     Route::get('/storefront-analytics', [VendorDashboardController::class, 'storefrontAnalytics'])->name('vendor.storefront-analytics');
     Route::get('/advertisement-analytics', [VendorDashboardController::class, 'advertisementAnalytics'])->name('vendor.advertisement-analytics');
@@ -660,6 +681,24 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
         ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.approve');
     Route::post('/vendor-submissions/{kind}/{id}/reject', [\App\Http\Controllers\Admin\VendorSubmissionsController::class, 'reject'])
         ->whereIn('kind', ['sale', 'coa', 'location'])->whereNumber('id')->name('admin.vendor-submissions.reject');
+
+    // Email list: signups, CSV export, weekly email preview and test,
+    // mailing address, and confirmation emails for pre-Dec 8 signups.
+    Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscribersController::class, 'index'])
+        ->name('admin.subscribers');
+    Route::get('/subscribers/export', [\App\Http\Controllers\Admin\SubscribersController::class, 'export'])
+        ->name('admin.subscribers.export');
+    Route::get('/subscribers/preview', [\App\Http\Controllers\Admin\SubscribersController::class, 'preview'])
+        ->name('admin.subscribers.preview');
+    Route::post('/subscribers/test', [\App\Http\Controllers\Admin\SubscribersController::class, 'sendTest'])
+        ->name('admin.subscribers.test');
+    Route::post('/subscribers/address', [\App\Http\Controllers\Admin\SubscribersController::class, 'saveAddress'])
+        ->name('admin.subscribers.address');
+    Route::post('/subscribers/confirm-legacy', [\App\Http\Controllers\Admin\SubscribersController::class, 'confirmLegacy'])
+        ->name('admin.subscribers.confirm-legacy');
+    Route::delete('/subscribers/{subscriber}', [\App\Http\Controllers\Admin\SubscribersController::class, 'destroy'])
+        ->whereNumber('subscriber')
+        ->name('admin.subscribers.destroy');
 
     // Affiliate management — unified dashboard for every vendor's affiliate
     // program stats. See docs/affiliate-management.md.
@@ -910,7 +949,8 @@ Route::post('/api/banner-events/click', [\App\Http\Controllers\Api\BannerEventCo
 
 // Discord bot JSON API — bearer-token protected via BotApiAuth middleware.
 // Consumed only by the Node bot running on the same droplet.
-Route::middleware('bot.api')->prefix('api/bot')->group(function () {
+// QuietOldDiscordBot answers an old, never-restarted bot's feed calls with nothing.
+Route::middleware(['bot.api', \App\Http\Middleware\QuietOldDiscordBot::class])->prefix('api/bot')->group(function () {
     Route::get('/health', [\App\Http\Controllers\Api\BotController::class, 'health']);
     Route::get('/products/search', [\App\Http\Controllers\Api\BotController::class, 'search']);
     Route::get('/vendors', [\App\Http\Controllers\Api\BotController::class, 'vendors']);

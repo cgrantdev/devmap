@@ -6,6 +6,7 @@ use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -53,6 +54,11 @@ class RunMedusaIngestJob implements ShouldBeUnique, ShouldQueue
         $storeUrl = rtrim((string) $this->config->store_url, '/');
         if (!$storeUrl) {
             $this->recordFailure('Missing Medusa store URL');
+            return;
+        }
+
+        // At most one fetch per vendor in 24 hours, whatever started this run.
+        if (! VendorSyncLimit::claimForConfig($this->config)) {
             return;
         }
 

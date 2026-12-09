@@ -1,12 +1,14 @@
 <template>
-  <div class="flex items-center justify-between mt-8">
+  <!-- wrap: rows that do not fit wrap, and the page numbers scroll inside
+       their own pill, so a phone never scrolls the whole page sideways. -->
+  <div :class="wrap ? 'flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mt-8' : 'flex items-center justify-between mt-8'">
     <!-- Items Count -->
     <div class="font-roboto font-normal text-sm leading-relaxed text-gray-800">
       Items {{ itemsFrom }} to {{ itemsTo }} of {{ pagination.total || 0 }}
     </div>
 
     <!-- Pagination Controls -->
-    <div class="flex items-center gap-2 bg-gray-200 rounded-[100px] px-4 py-2">
+    <div :class="['flex items-center gap-2 bg-gray-200 rounded-[100px] px-4 py-2', wrap ? 'max-w-full overflow-x-auto *:flex-shrink-0' : '']">
       <!-- Previous Button -->
       <Link
         v-if="pagination.prev_page_url"
@@ -123,6 +125,11 @@ const props = defineProps({
   onPerPageChange: {
     type: Function,
     default: null
+  },
+  // Off by default, so every other page keeps its layout.
+  wrap: {
+    type: Boolean,
+    default: false
   }
 })
 

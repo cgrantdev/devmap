@@ -47,6 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin/vendors/*/discover-products',
             'api/woo-auth-callback',
             'api/subscribe',
+            // One-click unsubscribe (RFC 8058): mail apps POST with no token.
+            'subscribe/unsubscribe/*',
             'api/banner-events/impressions',
             'api/banner-events/click',
             'api/bot/*',

@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * Sales, COAs and city/region a vendor sends from /vendor/coupon-page, and
+ * Sales, COAs and city/region a vendor sends from its dashboard (the
+ * Coupon page, COAs and Location pages; the forms post to
+ * /vendor/coupon-page/*), and
  * Julia's /admin/vendor-submissions queue (Colin, Dec 4 2026: "Vendors
  * submit, Julia approves"). Nothing reaches the coupon page unapproved.
  */
@@ -221,6 +223,41 @@ class VendorSubmissionsTest extends TestCase
         $agency->forceFill(['email_verified_at' => now()])->save();
 
         $this->actingAs($agency)->get('/admin/vendor-submissions')->assertForbidden();
+    }
+
+    /** Colin, Dec 9 2026: they used to share the coupon page. */
+    public function test_coas_location_and_business_details_each_have_their_own_page(): void
+    {
+        [$brand, $vendor] = $this->vendor();
+        VendorSetting::where('brand_id', $brand->id)->update(['city' => 'Austin', 'region' => 'Texas', 'legal_name' => 'Acme Labs LLC']);
+        $this->actingAs($vendor);
+
+        $this->get('/vendor/coupon-page')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Vendor/CouponPage')
+            ->has('sales', 0)
+            ->missing('coas')
+            ->missing('location')
+            ->missing('details'));
+        $this->get('/vendor/coas')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Vendor/Coas')
+            ->where('ready', true)
+            ->where('brand.page_url', '/coupon/acme')
+            ->has('coas', 0)
+            ->has('coaProducts'));
+        $this->get('/vendor/location')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Vendor/Location')
+            ->where('location.city', 'Austin')
+            ->where('location.region', 'Texas'));
+        $this->get('/vendor/business-details')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Vendor/BusinessDetails')
+            ->where('ready', true)
+            ->where('details.legal_name', 'Acme Labs LLC'));
+
+        // The forms on those pages post to the same routes as before.
+        $this->from('/vendor/location')
+            ->post('/vendor/coupon-page/location', ['city' => 'Dallas', 'region' => 'Texas'])
+            ->assertRedirect('/vendor/location');
+        $this->assertSame(['city' => 'Dallas', 'region' => 'Texas'], VendorProfileChange::where('brand_id', $brand->id)->sole()->changes);
     }
 
     /** @return array<string, mixed> */

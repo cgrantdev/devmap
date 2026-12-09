@@ -14,7 +14,9 @@ async function get(path, params = {}) {
     headers: {
       Authorization: `Bearer ${config.apiToken}`,
       Accept: 'application/json',
-      'User-Agent': 'peptidemap-bot/1.0',
+      // 1.1+: the site answers 1.0's scheduled feed calls with nothing,
+      // because 1.0 posted feeds by default (app/Http/Middleware/QuietOldDiscordBot.php).
+      'User-Agent': 'peptidemap-bot/1.1',
     },
     bodyTimeout: 15_000,
     headersTimeout: 15_000,
