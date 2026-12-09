@@ -33,7 +33,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
         self::LEGALITY => [9518, '42 Min Read'],
-        self::COMPOUNDED => [3701, '17 Min Read'],
+        self::COMPOUNDED => [4139, '18 Min Read'],
     ];
 
     private const FAQ_ANSWER = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].';
@@ -304,7 +304,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         // Sources run 1..22 with no gaps (21-22 added 30 Nov 2026), and 17-20 are each cited in the body.
         $sources = $this->section($markdown, '## Sources');
         preg_match_all('/^(\d+)\. /m', $sources, $m);
-        $this->assertSame(range(1, 22), array_map('intval', $m[1]));
+        $this->assertSame(range(1, 25), array_map('intval', $m[1]));
         $body = substr($markdown, 0, strpos($markdown, "\n## Sources"));
         foreach ([17, 18, 19, 20] as $n) {
             $this->assertStringContainsString('['.$n.']', $body, (string) $n);
@@ -315,7 +315,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         $this->assertStringNotContainsString('citizen.org', $stored);
         $this->assertStringContainsString('19 Nov 2026 (not linked). [advocacy report]', $stored);
         $this->assertStringContainsString('Kentucky Board of Pharmacy', $html);
-        $this->assertStringContainsString('17 Min Read', $html);
+        $this->assertStringContainsString('18 Min Read', $html);
     }
 
     public function test_rendered_pages_pass_the_content_gates(): void
