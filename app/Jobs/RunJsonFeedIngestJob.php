@@ -35,6 +35,12 @@ use Illuminate\Support\Str;
  *     Each variant becomes its own staged product, with name suffixed by
  *     the pack quantity ("BPC-157 500mcg Capsules — 3 pack").
  *
+ *   Own field names (ThePeptide.ca's catalogue.json, Dec 2026):
+ *     { "products": [ { title, url, variants: [ { title, mg, priceCad,
+ *                                                  inStock, sku } ] } ] }
+ *     selectors.fields names the feed's field for each of ours, and each
+ *     size is read as one canonical row (see rowsFromMappedFeed()).
+ *
  * A feed that pages ({ page, total_pages, products }) is read page by
  * page with ?page=N.
  *
@@ -135,6 +141,12 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
             if ($page === 1 && is_numeric($payload['total_pages'] ?? null)) {
                 $pages = max(1, min(self::MAX_PAGES, (int) $payload['total_pages']));
             }
+        }
+
+        // A feed with its own field names: one canonical row per size.
+        $fields = $this->fieldMap();
+        if ($fields !== null) {
+            $products = $this->rowsFromMappedFeed($products, $fields);
         }
 
         $stagedCount = 0;
@@ -351,6 +363,118 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
         }
 
         return null;
+    }
+
+    /**
+     * selectors.fields: the feed's own name for each of our fields. "name"
+     * is read from the product; "price", "size" (a size label), "amount"
+     * (mg), "in_stock" and "sku" from each of its variants. ThePeptide.ca:
+     * name "title", price "priceCad", size "title", amount "mg", in_stock
+     * "inStock", sku "sku". Null unless the config names at least the name
+     * and the price.
+     *
+     * @return array<string, string>|null
+     */
+    private function fieldMap(): ?array
+    {
+        $fields = $this->config->selectors['fields'] ?? null;
+        if (!is_array($fields)) {
+            return null;
+        }
+        $fields = array_filter($fields, fn ($field) => is_string($field) && trim($field) !== '');
+
+        return isset($fields['name'], $fields['price']) ? $fields : null;
+    }
+
+    /**
+     * One canonical row per size of each product: the product's name, url
+     * and photo with the size's price, stock, SKU and size, so the rest of
+     * the run reads it like any flat feed (the size is added to a name
+     * that lacks it, the SKU keys the listing). Sizes that share the
+     * product's page each get their own link (#5mg-5mg), so promote()
+     * keeps them apart. A product without variants is one size.
+     *
+     * @param  list<mixed>  $products
+     * @param  array<string, string>  $fields
+     * @return list<array<string, mixed>>
+     */
+    private function rowsFromMappedFeed(array $products, array $fields): array
+    {
+        $rows = [];
+        foreach ($products as $p) {
+            if (!is_array($p)) continue;
+            $name = is_scalar($p[$fields['name']] ?? null) ? trim((string) $p[$fields['name']]) : '';
+            if ($name === '') continue;
+
+            $variants = is_array($p['variants'] ?? null) && $p['variants'] !== [] ? array_values($p['variants']) : [$p];
+            $url = is_string($p['url'] ?? null) && $p['url'] !== '' ? $p['url'] : null;
+            foreach ($variants as $v) {
+                if (!is_array($v)) continue;
+                $size = $this->mappedSize($v, $fields);
+                $sku = isset($fields['sku']) && is_scalar($v[$fields['sku']] ?? null) ? (string) $v[$fields['sku']] : null;
+
+                $variantUrl = $url;
+                $fragment = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) ($size ?? $sku))), '-');
+                if ($url !== null && count($variants) > 1 && $fragment !== '') {
+                    $variantUrl .= (str_contains($url, '#') ? '-' : '#') . $fragment;
+                }
+
+                $rows[] = array_filter([
+                    'name' => $name,
+                    'url' => $variantUrl,
+                    'price' => $v[$fields['price']] ?? null,
+                    'sku' => $sku,
+                    'size' => $size,
+                    'in_stock' => isset($fields['in_stock']) ? ($v[$fields['in_stock']] ?? null) : null,
+                    // Whichever photo field the feed has; photo() picks one.
+                    'image_url' => $p['image_url'] ?? null,
+                    'image' => $p['image'] ?? null,
+                    'thumbnail' => $p['thumbnail'] ?? null,
+                    'images' => $p['images'] ?? null,
+                    'description' => $p['description'] ?? null,
+                ], fn ($value) => $value !== null);
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * A variant's size: its size label ("10mg", "3mL"; a blend's parts,
+     * "10mg (5mg+5mg)" or "5mg + 5mg", as "5mg/5mg"), else its amount in
+     * mg, else the end of its SKU ("GLOW-70MG"). Shopify's "Default Title"
+     * names no size.
+     *
+     * @param  array<string, mixed>  $variant
+     * @param  array<string, string>  $fields
+     */
+    private function mappedSize(array $variant, array $fields): ?string
+    {
+        $label = isset($fields['size']) && is_scalar($variant[$fields['size']] ?? null)
+            ? trim((string) $variant[$fields['size']])
+            : '';
+        if ($label !== '') {
+            // "10mg (5mg+5mg)": the blend's parts, in brackets after its total.
+            if (preg_match('~\(([^()]*\d[^()]*)\)\s*$~', $label, $m) === 1) {
+                $parts = RunJsonLdIngestJob::sizeFromName($m[1]);
+                if ($parts !== null && str_contains($parts, '/')) {
+                    return $parts;
+                }
+            }
+            $size = RunJsonLdIngestJob::sizeFromName($label);
+            if ($size !== null) {
+                return $size;
+            }
+        }
+
+        $amount = isset($fields['amount']) ? ($variant[$fields['amount']] ?? null) : null;
+        if (is_numeric($amount) && (float) $amount > 0) {
+            return rtrim(rtrim(number_format((float) $amount, 3, '.', ''), '0'), '.') . 'mg';
+        }
+
+        $sku = isset($fields['sku']) && is_string($variant[$fields['sku']] ?? null) ? $variant[$fields['sku']] : null;
+
+        return $sku !== null ? RunJsonLdIngestJob::sizeFromUrl('/' . $sku) : null;
     }
 
     /**
