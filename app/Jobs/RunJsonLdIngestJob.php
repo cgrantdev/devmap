@@ -180,6 +180,20 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         // "10 mg/vial", "10 mg per vial", "1 mg vial": the size is per vial.
         // "GLOW · 70 mg total": a blend's size is its total.
         $name = (string) preg_replace('~\s*(?:/\s*vial|per\s+vial|vials?|total)\s*$~i', '', self::withoutThousands(trim($name)));
+
+        // "BPC-157 / TB-500 5/5 5mg" (Bench Grade, Dec 2026): a blend's
+        // ratio without units, then the first compound's size. The vial
+        // holds 5 mg of each, so the size is "5mg/5mg".
+        $number = '\d+(?:\.\d+)?';
+        if (preg_match('~(?<![\w.])(' . $number . '(?:\s*/\s*' . $number . ')+)\s+(' . $number . ')\s*(mcg|mg)\s*$~i', $name, $r) === 1) {
+            $parts = preg_split('~\s*/\s*~', $r[1]) ?: [];
+            if ((float) $parts[0] === (float) $r[2]) {
+                $unit = strtolower($r[3]);
+
+                return implode('/', array_map(fn (string $part) => $part . $unit, $parts));
+            }
+        }
+
         $amount = '\d+(?:\.\d+)?\s*(?:mcg|mg|iu|ml|g)';
         if (!preg_match('~(?<![\w.])(' . $amount . '(?:\s*[+/]\s*' . $amount . ')*)\s*$~i', $name, $m)) {
             return null;
@@ -225,6 +239,28 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     private static function withoutThousands(string $text): string
     {
         return (string) preg_replace('/(?<=\d),(?=\d{3}(?!\d))/', '', $text);
+    }
+
+    /**
+     * The listing name for one sized offer of a product. An offer named by
+     * its size ("10 mg", V8 Peptides) follows the product name: "BPC-157
+     * 10 mg". An offer that repeats the product name ("BPC-157 10mg" on
+     * "BPC-157", Bench Grade) is the listing name as it stands, so the name
+     * is not doubled; when the product name already gives the size ("KLOW
+     * Blend 80mg (…)", offer "… 80mg"), the product name.
+     */
+    private static function offerListingName(string $name, string $label, ?string $size): string
+    {
+        if (stripos($name, $label) !== false) {
+            return $name;
+        }
+        if (stripos($label, $name) === false) {
+            return $name . ' ' . $label;
+        }
+        $nameGivesSize = $size !== null
+            && str_contains(strtolower((string) preg_replace('/\s+/', '', self::withoutThousands($name))), $size);
+
+        return $nameGivesSize ? $name : $label;
     }
 
     /**
@@ -295,8 +331,8 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             foreach ($sized as $offer) {
                 $label = trim((string) $offer['name']);
                 $offerUrl = $this->offerUrl($offer, $url, $label, count($sized) > 1);
-                $listingName = (stripos($name, $label) === false ? $name . ' ' . $label : $name) . $pack;
                 $size = self::sizeFromName($label);
+                $listingName = self::offerListingName($name, $label, $size) . $pack;
                 $rows[] = $common + [
                     'external_id' => (string) ($offer['sku'] ?? $offerUrl),
                     'source_url' => $offerUrl,

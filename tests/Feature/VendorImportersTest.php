@@ -64,6 +64,61 @@ class VendorImportersTest extends TestCase
         $this->assertSame('https://shop.example.com/products/bpc-157#10-mg', $ten->product_url);
     }
 
+    public function test_offers_that_repeat_the_product_name_are_not_doubled(): void
+    {
+        // Bench Grade Peptides (11 Dec 2026): each offer is the product name
+        // and its size, on its own ?sku= link; product pages sit at
+        // /catalogue/{category}/{product}.
+        $config = $this->config('bench-test', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD',
+            ['url_pattern' => '~^/catalogue/(?!stacks/)[^/]+/[^/]+/?$~i']);
+        $offer = fn (string $page, string $name, string $sku, string $price) => [
+            '@type' => 'Offer',
+            'name' => $name,
+            'sku' => $sku,
+            'price' => $price,
+            'priceCurrency' => 'USD',
+            'availability' => 'https://schema.org/InStock',
+            'url' => $page.'?sku='.$sku,
+        ];
+        $glp = 'https://shop.example.com/catalogue/incretin-receptor-agonists/glp2t';
+        $bpc = 'https://shop.example.com/catalogue/tissue-repair/bpc-157';
+        $klow = 'https://shop.example.com/catalogue/specialty-blends/klow-blend-80mg';
+        $blend = 'https://shop.example.com/catalogue/specialty-blends/bpc-tb-5-5mg';
+        $stack = 'https://shop.example.com/catalogue/stacks/vitality-stack';
+        $klowName = 'KLOW Blend 80mg (GHK-Cu / BPC-157 / TB-500 / KPV)';
+        $this->fakeSite([
+            $glp => [['@type' => 'Product', 'name' => 'GLP-2 T', 'sku' => 'BG-GLP2T-10', 'offers' => [
+                $offer($glp, 'GLP-2 T 10mg', 'BG-GLP2T-10', '73.00'),
+                $offer($glp, 'GLP-2 T 20mg', 'BG-GLP2T-20', '114.00'),
+            ]]],
+            $bpc => [['@type' => 'Product', 'name' => 'BPC-157', 'sku' => 'BG-BPC-10', 'offers' => [
+                $offer($bpc, 'BPC-157 10mg', 'BG-BPC-10', '83.00'),
+            ]]],
+            $klow => [['@type' => 'Product', 'name' => $klowName, 'sku' => 'BG-KLOW-80', 'offers' => [
+                $offer($klow, $klowName.' 80mg', 'BG-KLOW-80', '151.00'),
+            ]]],
+            $blend => [['@type' => 'Product', 'name' => 'BPC-157 / TB-500 5/5', 'sku' => 'BG-BPCTB-55', 'offers' => [
+                $offer($blend, 'BPC-157 / TB-500 5/5 5mg', 'BG-BPCTB-55', '104.00'),
+            ]]],
+            $stack => [],
+        ]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $listed = Product::where('brand_id', $config->vendor_id)->get()->keyBy('name');
+        $this->assertEqualsCanonicalizing(
+            ['GLP-2 T 10mg', 'GLP-2 T 20mg', 'BPC-157 10mg', $klowName, 'BPC-157 / TB-500 5/5 5mg'],
+            $listed->keys()->all()
+        );
+        $this->assertSame('20mg', $listed['GLP-2 T 20mg']->size_mg);
+        $this->assertEquals(114, (float) $listed['GLP-2 T 20mg']->price);
+        $this->assertSame($glp.'?sku=BG-GLP2T-20', $listed['GLP-2 T 20mg']->product_url);
+        $this->assertSame('10mg', $listed['BPC-157 10mg']->size_mg);
+        $this->assertSame('80mg', $listed[$klowName]->size_mg);
+        $this->assertSame('5mg/5mg', $listed['BPC-157 / TB-500 5/5 5mg']->size_mg);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), '/stacks/'));
+    }
+
     public function test_a_page_listed_by_size_hides_its_old_page_listing(): void
     {
         $config = $this->config('v8-retire', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD');
