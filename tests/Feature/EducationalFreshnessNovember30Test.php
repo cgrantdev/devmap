@@ -31,8 +31,8 @@ class EducationalFreshnessNovember30Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [9518, '42 Min Read'],
-        self::COMPOUNDED => [4139, '18 Min Read'],
+        self::LEGALITY => [9639, '42 Min Read'],
+        self::COMPOUNDED => [4253, '19 Min Read'],
     ];
 
     private const FAQ_ANSWER = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].';
@@ -320,10 +320,10 @@ class EducationalFreshnessNovember30Test extends TestCase
 
         $sources = $this->section($markdown, '## Sources');
         preg_match_all('/^(\d+)\. /m', $sources, $m);
-        $this->assertSame(range(1, 25), array_map('intval', $m[1]));
+        $this->assertSame(range(1, 26), array_map('intval', $m[1]));
         $stored = (string) $this->row(self::COMPOUNDED)->content;
         $this->assertStringContainsString('(not linked; the title names the pharmacy and the announcement links the pharmacy&apos;s own site)', $stored);
-        $this->assertStringContainsString('18 Min Read', html_entity_decode((string) $this->get('/guides/'.self::COMPOUNDED)->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $this->assertStringContainsString('19 Min Read', html_entity_decode((string) $this->get('/guides/'.self::COMPOUNDED)->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     public function test_rendered_pages_pass_the_content_gates(): void

@@ -20,6 +20,35 @@
       </div>
     </section>
 
+    <section class="border-b border-[color:var(--color-hairline)]">
+      <div class="max-w-[1000px] mx-auto px-6 lg:px-10 py-8">
+        <aside
+          id="abc-news-peptide-testing"
+          class="border border-[color:var(--color-hairline)] rounded-[12px] bg-[color:var(--color-bg)] p-6"
+          aria-labelledby="abc-news-peptide-testing-heading"
+        >
+          <h2 id="abc-news-peptide-testing-heading" class="text-[15px] font-semibold text-[color:var(--color-ink)] mb-2">
+            Outside lab testing of unapproved peptides: ABC News, 9 December 2026
+          </h2>
+          <p class="text-[13px] text-[color:var(--color-ink-muted)] leading-relaxed">
+            As of 10 December 2026: ABC News reported that its Investigative and Medical units purchased 22 vials of unapproved peptides online and that, according to results from an independent testing laboratory, 14 of the 22 failed at least one major safety, purity or dosing standard. ABC listed three vials that did not contain the substance named on the label, four with sterility concerns, five that did not match FDA dosage thresholds, and three with potentially dangerous endotoxin contamination. Those category counts are ABC's and may overlap.
+          </p>
+          <p class="text-[13px] text-[color:var(--color-ink-muted)] leading-relaxed mt-2">
+            This is one outlet's test of a small sample, not a rate for any group of sellers. ABC does not name the laboratory. Peptidemap does not test products, and the labs listed below are the ones vendors name on their own storefronts.
+          </p>
+          <p class="text-[12px] text-[color:var(--color-ink-subtle)] mt-3">
+            Source:
+            <a
+              href="https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline"
+            >ABC News, “‘Something entirely unknown’: ABC News investigation shows potential dangers of wellness peptides,” 9 December 2026</a>.
+          </p>
+        </aside>
+      </div>
+    </section>
+
     <section>
       <div class="max-w-[1000px] mx-auto px-6 lg:px-10 py-10 space-y-8">
         <div

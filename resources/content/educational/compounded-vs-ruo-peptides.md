@@ -78,6 +78,8 @@ RUO ("research use only") products are sold with a label saying they are not for
 
 HHS's stated rationale refers to RUO directly. The Secretary "has determined that this limited enforcement-discretion policy will discourage the continued, widespread use of certain research-use-only peptides supplied by foreign manufacturers that pose a safety risk to US patients" [1] [primary]. That is HHS's framing. The draft does not cover, authorise or legitimise RUO sales.
 
+One outside example of quality questions for unapproved peptide vials sold online: on 9 December 2026 ABC News reported that its Investigative and Medical units purchased 22 vials online and that, according to an independent testing laboratory, 14 of the 22 failed at least one major safety, purity or dosing standard [26] [press]. ABC does not say how each vial was labelled. This is one outlet's test of a small sample, not a rate for the market.
+
 ## Compounded does not mean sterile: a November 2026 recall
 
 On 20 Nov 2026 FDA posted a company announcement in which a 503A compounding pharmacy in Texas said it is voluntarily recalling specific lots of compounded sterile products, including some it compounded for another pharmacy, "due to a potential lack of sterility assurance" [21] [primary, company announcement posted by FDA]. The announcement says the concerns "arose following an inspection of the pharmacy by the FDA" and the pharmacy's own evaluation, and that the products "were dispensed nationwide between August 10, 2026 and September 21, 2026" [21]. That window ends before HHS announced the draft on 28 Oct 2026, so these products predate it.
@@ -175,3 +177,4 @@ Appendix B records that CDER recommended against listing each of the six and tha
 23. U.S. FDA, Center for Drug Evaluation and Research, warning letter dated 24 Nov 2026 to a business whose website offered compounded drug products, including retatrutide, read 9 Dec 2026 (not linked; the page address contains the recipient's name). [primary]
 24. U.S. FDA, "FDA's Concerns with Unapproved GLP-1 Drugs Used for Weight Loss," Drug Alerts and Statements, content current as of 2 Dec 2026, read 9 Dec 2026. https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss [primary]
 25. U.S. FDA, Warning Letters index, full-text search for "retatrutide," run 9 Dec 2026 (not linked; lists recipients). [primary]
+26. ABC News (Laura Romero, Lilia Geho, Youri Benadjaoud, Megan Christie, Eric M. Strauss and Kayna Whitworth), "'Something entirely unknown': ABC News investigation shows potential dangers of wellness peptides," 9 Dec 2026, read 10 Dec 2026. [abcnews.com](https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762) [press]
