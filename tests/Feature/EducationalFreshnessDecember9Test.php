@@ -34,9 +34,9 @@ class EducationalFreshnessDecember9Test extends TestCase
 
     private const HEADING = '## FDA on retatrutide in compounding and research-labelled products: as of 9 December 2026';
 
-    private const WORDS = 4139;
+    private const WORDS = 4253;
 
-    private const READ_TIME = '18 Min Read';
+    private const READ_TIME = '19 Min Read';
 
     /** @var list<array{level: string, message: string}> */
     private array $logged = [];
@@ -286,8 +286,8 @@ class EducationalFreshnessDecember9Test extends TestCase
         preg_match('/^25\. .+$/m', $markdown, $s25);
         $this->assertStringContainsString('(not linked; lists recipients). [primary]', $s25[0]);
         $this->assertStringNotContainsString('http', $s25[0]);
-        // Sources 1 to 22 are unchanged and 23 to 25 are new, 25 in all.
-        $this->assertSame(25, preg_match_all('/^\d+\. /m', substr($markdown, (int) strpos($markdown, "\n## Sources"))));
+        // Sources 1 to 22 are unchanged, 23 to 25 are the 9 Dec additions and 26 is the 10 Dec ABC News source, 26 in all.
+        $this->assertSame(26, preg_match_all('/^\d+\. /m', substr($markdown, (int) strpos($markdown, "\n## Sources"))));
         // The only link into the warning-letters area is the index page itself.
         preg_match_all('~fda\.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/\S*~', $markdown, $deep);
         $this->assertSame([], $deep[0]);
