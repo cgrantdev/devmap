@@ -93,7 +93,9 @@
             </table>
           </div>
           <p class="text-[11px] text-slate-500 mt-1">
-            {{ result.preview.length < result.count ? `The first ${result.preview.length} we found.` : 'Everything we found.' }}
+            {{ result.pages != null
+              ? 'A sample from the pages we read. The import reads every product page.'
+              : (result.preview.length < result.count ? `The first ${result.preview.length} we found.` : 'Everything we found.') }}
             Prices in {{ result.currency || 'the store\'s currency' }}.
           </p>
         </div>
