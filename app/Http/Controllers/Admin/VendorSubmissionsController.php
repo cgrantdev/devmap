@@ -161,7 +161,7 @@ class VendorSubmissionsController extends Controller
             ->limit(100)
             ->get()
             ->map(fn (VendorCoa $c) => $this->common($c) + $c->toCard() + [
-                // The listing it will show against in the vendor page's price table.
+                // The listing the report is for.
                 'product_label' => $c->product_id ? ($c->product?->name ?? 'a listing that no longer exists') : null,
             ])
             ->values()

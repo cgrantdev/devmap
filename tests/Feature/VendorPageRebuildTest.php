@@ -8,11 +8,9 @@ use App\Models\Location;
 use App\Models\PageContent;
 use App\Models\Product;
 use App\Models\ProductCategory;
-use App\Models\VendorCoa;
 use App\Models\VendorReview;
 use App\Models\VendorSetting;
 use App\Support\VendorPage\PriceRanks;
-use App\Support\VendorPage\PriceTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -64,22 +62,8 @@ class VendorPageRebuildTest extends TestCase
         ], $page['trust']['sources']);
         $this->assertSame('Prices checked '.now()->subDays(2)->format('j M Y'), $page['trust']['checked']);
 
-        // Price table: single vials only, the most-listed compound and size
-        // first; ranks among the USD listings the compare page counts.
-        $table = $page['price_table'];
-        $this->assertSame('Glow Labs prices with code GLOW10', $table['heading']);
-        $this->assertSame(['BPC-157 10mg', 'TB-500 5mg'], array_column($table['rows'], 'label'));
-        $first = $table['rows'][0];
-        $this->assertSame('$50.00', $first['price']);
-        $this->assertSame('$45.00', $first['final']);
-        $this->assertSame('$4.50/mg', $first['per_mg']);
-        $this->assertSame('#1 of 3 listings', $first['rank']['label']);
-        $this->assertSame('/compare/bpc-157', $first['rank']['url']);
-        $this->assertSame("/product/glow-labs/{$glowBpc->slug}/{$glowBpc->id}", $first['url']);
-        $this->assertNull($first['coa']);
-        $this->assertSame('#1 of 2 listings', $table['rows'][1]['rank']['label']);
-        $this->assertSame('See all 3 Glow Labs listings', $table['all_label']);
-        $this->assertSame(PriceTable::FOOTNOTE, $table['footnote']);
+        // No price table since Dec 15 2026 (the agency: the grid shows the prices).
+        $this->assertArrayNotHasKey('price_table', $page);
         $this->assertSame(3, $page['listing_count']);
 
         // Similar vendors: same country, closest listing count first.
@@ -135,35 +119,6 @@ class VendorPageRebuildTest extends TestCase
         ], $page['company']);
     }
 
-    public function test_an_approved_lab_report_for_a_listing_fills_its_price_row(): void
-    {
-        [$glow, $glowBpc, $glowTb] = $this->glowLabs();
-        $approved = VendorCoa::create([
-            'brand_id' => $glow->id,
-            'compound' => 'BPC-157 10mg',
-            'lab' => 'Janoshik',
-            'purity' => '99.1%',
-            'tested_on' => now()->subDays(5)->toDateString(),
-            'image_path' => 'vendor-coas/'.$glow->id.'/bpc.png',
-        ]);
-        $approved->forceFill(['product_id' => $glowBpc->id, 'batch' => 'B-77'])->save();
-        // Still waiting for review: not shown.
-        $waiting = VendorCoa::create([
-            'brand_id' => $glow->id,
-            'compound' => 'TB-500 5mg',
-            'image_path' => 'vendor-coas/'.$glow->id.'/tb.png',
-        ]);
-        $waiting->forceFill(['product_id' => $glowTb->id, 'status' => 'pending'])->save();
-
-        $table = $this->props('glow-labs')['vendorPage']['price_table'];
-
-        $this->assertSame('Glow Labs prices with code GLOW10, and the latest lab test', $table['heading']);
-        $this->assertSame('B-77', $table['rows'][0]['coa']['batch']);
-        $this->assertSame('99.1%', $table['rows'][0]['coa']['purity']);
-        $this->assertSame('Janoshik', $table['rows'][0]['coa']['lab']);
-        $this->assertNull($table['rows'][1]['coa']);
-    }
-
     public function test_missing_or_broken_data_leaves_sections_out(): void
     {
         $brand = Brand::create(['name' => 'Gap Labs', 'slug' => 'gap-labs', 'is_active' => true]);
@@ -203,7 +158,6 @@ class VendorPageRebuildTest extends TestCase
         $this->assertNull($page['trust']['checked']);
         $this->assertNull($page['reputation']);
         $this->assertNull($page['own_rating']);
-        $this->assertNull($page['price_table']);
         $this->assertNull($page['similar']);
         $this->assertSame([], $props['externalReviews']);
         $this->assertSame([], $props['brand']['usps']);
@@ -226,7 +180,6 @@ class VendorPageRebuildTest extends TestCase
         $this->assertSame(['Empty Co'], $page['trust']['facts']);
         $this->assertSame([], $page['trust']['sources']);
         $this->assertNull($page['trust']['checked']);
-        $this->assertNull($page['price_table']);
         $this->assertNull($page['similar']);
         $this->assertNull($page['reputation']);
         $this->assertNull($page['own_rating']);
@@ -273,8 +226,9 @@ class VendorPageRebuildTest extends TestCase
         }
         // Exactly one H1 element in the page component.
         $this->assertSame(1, substr_count($template, '<h1'));
-        // The grid keeps the anchor the price table links to.
+        // The grid keeps its #all-products anchor; the price table is gone (Dec 15 2026).
         $this->assertStringContainsString('id="all-products"', $template);
+        $this->assertStringNotContainsString('id="prices"', $template);
         // A vendor with no listings shows no "Products (0)" and no "0 listed".
         $this->assertStringContainsString('<span v-if="products.total > 0" class="ui-mono">({{ products.total }})</span>', $template);
         $this->assertSame(2, substr_count($template, 'v-if="products.total > 0"'));

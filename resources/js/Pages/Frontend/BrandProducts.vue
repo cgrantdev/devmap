@@ -249,66 +249,7 @@
           <!-- Left Main Content Area: the vendor page spec's order (Dec 7
                2026). Every section renders only with real data. -->
           <div :class="['lg:col-span-3 min-w-0 space-y-10', brand.intro_html ? 'lg:col-start-1 lg:row-start-1 lg:row-span-2' : '']">
-            <!-- Prices and the latest lab test (spec section 3). Rows past
-                 the first eight stay in the page, hidden until asked for. -->
-            <section v-if="priceTable" id="prices" class="scroll-mt-24" aria-labelledby="prices-heading">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
-                <h2 id="prices-heading" class="text-xl lg:text-2xl font-semibold tracking-tight text-[color:var(--color-ink)]">{{ priceTable.heading }}</h2>
-                <span v-if="priceTable.checked" class="text-[12px] text-[color:var(--color-ink-muted)]">{{ priceTable.checked }}</span>
-              </div>
-              <div class="overflow-x-auto border border-[color:var(--color-hairline)] bg-white">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-[color:var(--color-hairline-soft)] text-[11px] uppercase tracking-[0.06em] text-[color:var(--color-ink-subtle)]">
-                    <tr>
-                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Product</th>
-                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Price</th>
-                      <th v-if="priceTable.has_code" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">With {{ priceTable.code }}</th>
-                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Per mg</th>
-                      <th v-if="priceTable.has_coa" scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Latest COA</th>
-                      <th scope="col" class="px-3 py-2 font-semibold whitespace-nowrap">Price rank</th>
-                    </tr>
-                  </thead>
-                  <tbody id="price-rows">
-                    <tr
-                      v-for="(row, i) in priceTable.rows"
-                      v-show="showAllPrices || i < priceTable.visible"
-                      :key="row.id"
-                      class="border-t border-[color:var(--color-hairline)] align-top"
-                    >
-                      <th scope="row" class="px-3 py-2 font-medium whitespace-nowrap">
-                        <a :href="row.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ row.label }}</a>
-                      </th>
-                      <td class="px-3 py-2 ui-mono whitespace-nowrap" :class="priceTable.has_code ? 'line-through text-[color:var(--color-ink-subtle)]' : 'text-[color:var(--color-ink)]'">{{ row.price }}</td>
-                      <td v-if="priceTable.has_code" class="px-3 py-2 ui-mono whitespace-nowrap font-semibold text-emerald-700">{{ row.final }}</td>
-                      <td class="px-3 py-2 ui-mono whitespace-nowrap text-[color:var(--color-ink-muted)]">{{ row.per_mg }}</td>
-                      <td v-if="priceTable.has_coa" class="px-3 py-2 min-w-[11rem]">
-                        <a v-if="row.coa" :href="row.coa.url" target="_blank" rel="noopener" class="text-[color:var(--color-accent-700)] hover:underline" :title="row.coa.lab ? `Lab: ${row.coa.lab}` : null">{{ coaLabel(row.coa) }}</a>
-                        <span v-else class="text-[color:var(--color-ink-subtle)]">No report on file</span>
-                      </td>
-                      <td class="px-3 py-2 whitespace-nowrap">
-                        <a v-if="row.rank" :href="row.rank.url" class="text-[color:var(--color-accent-700)] hover:underline">{{ row.rank.label }}</a>
-                        <span v-else class="text-[color:var(--color-ink-subtle)]">-</span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
-                <button
-                  v-if="priceTable.rows.length > priceTable.visible"
-                  type="button"
-                  class="ui-focus h-8 px-3 font-medium text-[color:var(--color-ink)] border border-[color:var(--color-hairline)] bg-white hover:bg-[color:var(--color-hairline-soft)] transition-colors"
-                  aria-controls="price-rows"
-                  :aria-expanded="showAllPrices ? 'true' : 'false'"
-                  @click="showAllPrices = !showAllPrices"
-                >{{ showAllPrices ? 'Show fewer prices' : 'Show more prices' }}</button>
-                <a v-if="priceTable.all_label" href="#all-products" class="font-semibold text-[color:var(--color-accent-700)] hover:underline">{{ priceTable.all_label }}</a>
-              </div>
-              <p class="mt-2 text-[12px] leading-relaxed text-[color:var(--color-ink-muted)]">{{ priceTable.footnote }}</p>
-            </section>
-
-            <!-- Every listing: search, sort, grid and pages (spec section 5).
-                 "See all ... listings" above jumps here. -->
+            <!-- Every listing: search, sort, grid and pages (spec section 5). -->
             <section id="all-products" class="scroll-mt-24">
               <LocationFilterChip />
               <!-- Products header + search -->
@@ -1468,19 +1409,10 @@ const sortOptions = [
 // none of its own.
 const vp = computed(() => props.vendorPage || {})
 const trust = computed(() => vp.value.trust || { facts: [], sources: [], checked: null })
-const priceTable = computed(() => (vp.value.price_table?.rows?.length ? vp.value.price_table : null))
 const similar = computed(() => (vp.value.similar?.rows?.length ? vp.value.similar : null))
 const reputation = computed(() => (vp.value.reputation?.cards?.length ? vp.value.reputation : null))
 const ownRating = computed(() => vp.value.own_rating || null)
 const company = computed(() => vp.value.company || null)
-const showAllPrices = ref(false)
-
-// "99.64% · batch GL-010178 · 30 Jun 2026", or "Lab report" when the
-// vendor gave none of those.
-function coaLabel(coa) {
-  const parts = [coa?.purity, coa?.batch ? `batch ${coa.batch}` : null, coa?.tested_label].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'Lab report'
-}
 
 // Structured USPs — resolve preset keys to icon+label.
 const USP_MAP = Object.fromEntries(USP_OPTIONS.map(o => [o.key, o]))
