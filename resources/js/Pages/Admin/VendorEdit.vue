@@ -220,7 +220,7 @@
                 <p class="mt-1 text-[11px] text-[color:var(--color-ink-muted)]">The PDF and this picture can be up to {{ coaMaxMb }} MB together.</p>
               </div>
               <div v-if="coaProducts.length" class="sm:col-span-2">
-                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Listing <span class="font-normal">(optional; shows this COA in the vendor page's price table)</span></label>
+                <label class="block text-[11px] font-semibold text-[color:var(--color-ink-muted)] mb-1">Listing <span class="font-normal">(optional; the listing this report is for)</span></label>
                 <select v-model="coaForm.product_id" @change="onCoaProduct" class="w-full h-9 px-3 text-sm bg-white border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none">
                   <option value="">Not one listing</option>
                   <option v-for="p in coaProducts" :key="p.id" :value="String(p.id)">{{ p.label }}</option>
