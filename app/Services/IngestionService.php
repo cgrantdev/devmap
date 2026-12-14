@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Catalog\ProductListReader;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ScrapedProduct;
@@ -303,7 +304,7 @@ class IngestionService
                         'product_url' => $staged->source_url,
                         'auto_scraped' => true,
                         'last_scraped_at' => $staged->last_scraped_at ?? now(),
-                    ], $this->placeholderRepairs($product, $staged)));
+                    ], $this->availabilityFrom($staged), $this->placeholderRepairs($product, $staged)));
                 }
                 // Backfill the link so subsequent promotes hit tier (1)
                 // directly and skip the URL/name lookups.
@@ -312,7 +313,7 @@ class IngestionService
                 }
             } else {
                 // Truly new product — nothing matched.
-                $product = Product::create([
+                $product = Product::create(array_merge([
                     'name' => $staged->name,
                     'slug' => $this->uniqueSlug($staged->name),
                     'description' => $staged->description,
@@ -326,7 +327,7 @@ class IngestionService
                     'product_url' => $staged->source_url,
                     'auto_scraped' => true,
                     'last_scraped_at' => $staged->last_scraped_at ?? now(),
-                ]);
+                ], $this->availabilityFrom($staged)));
                 $staged->product_id = $product->id;
             }
 
@@ -335,6 +336,24 @@ class IngestionService
 
             return $product;
         });
+    }
+
+    /**
+     * In stock or sold out, as the vendor's list, store or product page
+     * says (Index Peptides, Dec 2026: sold-out sizes showed "In stock",
+     * because no import set it). Empty, leaving the stock as it is, when
+     * the source does not say or is an HTML scrape, which only guesses.
+     *
+     * @return array{availability?: string}
+     */
+    private function availabilityFrom(ScrapedProduct $staged): array
+    {
+        if (in_array($staged->source_type, [ScrapedProduct::SOURCE_CSS_SCRAPE, ScrapedProduct::SOURCE_PAGE_SCRAPE, null], true)) {
+            return [];
+        }
+        $stock = ProductListReader::stockStatus($staged->stock_status);
+
+        return $stock !== null ? ['availability' => $stock] : [];
     }
 
     /**
@@ -460,6 +479,16 @@ class IngestionService
             }
         }
         return $slug;
+    }
+
+    /**
+     * The compound (product category id) a new product with this name is
+     * filed under, as promote() files it; null when no alias matches. The
+     * store check shows it next to each listing it previews.
+     */
+    public function categoryFor(?string $name): ?int
+    {
+        return $this->matchCategoryByName($name);
     }
 
     /**

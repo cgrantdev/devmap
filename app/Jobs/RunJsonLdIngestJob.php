@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\PublicUrl;
+use App\Support\PublicUrlRefused;
 use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -14,7 +16,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 
@@ -100,9 +101,6 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         $selectors = $this->config->selectors ?? [];
         $maxProducts = (int) ($selectors['max_products'] ?? 200);
 
-        $creds = $this->config->auth_credentials ?? [];
-        $currency = strtolower($creds['currency_code'] ?? 'usd');
-
         try {
             $urls = $this->discoverProductUrls($listing, $selectors);
             if ($this->wasRefused) {
@@ -133,13 +131,10 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
                 // Every Product on the page (Vancouver Island Peptides puts
                 // one per variant on a page), each as one or more listings.
                 $listedUrls = [];
-                foreach ($this->extractProducts($html) as $product) {
-                    $product = $this->withPagePhoto($product, $html, $absUrl, $selectors);
-                    foreach ($this->listingsFor($product, $absUrl, $currency) as $listing) {
-                        $listedUrls[] = $listing['source_url'];
-                        if ($ingestion->upsertStaged($this->config, $listing)) {
-                            $stagedCount++;
-                        }
+                foreach ($this->listingsOnPage($html, $absUrl) as $row) {
+                    $listedUrls[] = $row['source_url'];
+                    if ($ingestion->upsertStaged($this->config, $row)) {
+                        $stagedCount++;
                     }
                 }
                 if ($listedUrls === []) { $skippedCount++; }
@@ -167,6 +162,44 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     }
 
     /**
+     * The listings a product page gives, without saving anything: every
+     * Product in its JSON-LD, each size its own listing. handle() stages
+     * these rows, and the store check (CatalogCheck) previews them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listingsOnPage(string $html, string $pageUrl): array
+    {
+        $selectors = $this->config->selectors ?? [];
+        $currency = strtolower((string) (($this->config->auth_credentials ?? [])['currency_code'] ?? 'usd'));
+
+        $rows = [];
+        foreach ($this->extractProducts($html) as $product) {
+            $product = $this->withPagePhoto($product, $html, $pageUrl, $selectors);
+            array_push($rows, ...$this->listingsFor($product, $pageUrl, $currency));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The page addresses in a sitemap (<loc>), and whether it is a sitemap
+     * index (its addresses are more sitemaps).
+     *
+     * @return array{0: list<string>, 1: bool}
+     */
+    public static function sitemapLocs(string $xml): array
+    {
+        preg_match_all('~<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>~si', $xml, $matches);
+        $locs = array_map(
+            fn (string $loc) => html_entity_decode(trim($loc), ENT_QUOTES | ENT_XML1, 'UTF-8'),
+            $matches[1] ?? []
+        );
+
+        return [$locs, stripos($xml, '<sitemapindex') !== false];
+    }
+
+    /**
      * The size at the end of a product name: "BPC-157 10mg" → "10mg",
      * "IGF-1 LR3 0.1mg" → "0.1mg", "BPC-157 + TB-500 Blend 5mg + 5mg" →
      * "5mg/5mg", "Glutathione · 1,500 mg" → "1500mg". Null when the name
@@ -180,6 +213,20 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
         // "10 mg/vial", "10 mg per vial", "1 mg vial": the size is per vial.
         // "GLOW · 70 mg total": a blend's size is its total.
         $name = (string) preg_replace('~\s*(?:/\s*vial|per\s+vial|vials?|total)\s*$~i', '', self::withoutThousands(trim($name)));
+
+        // "BPC-157 / TB-500 5/5 5mg" (Bench Grade, Dec 2026): a blend's
+        // ratio without units, then the first compound's size. The vial
+        // holds 5 mg of each, so the size is "5mg/5mg".
+        $number = '\d+(?:\.\d+)?';
+        if (preg_match('~(?<![\w.])(' . $number . '(?:\s*/\s*' . $number . ')+)\s+(' . $number . ')\s*(mcg|mg)\s*$~i', $name, $r) === 1) {
+            $parts = preg_split('~\s*/\s*~', $r[1]) ?: [];
+            if ((float) $parts[0] === (float) $r[2]) {
+                $unit = strtolower($r[3]);
+
+                return implode('/', array_map(fn (string $part) => $part . $unit, $parts));
+            }
+        }
+
         $amount = '\d+(?:\.\d+)?\s*(?:mcg|mg|iu|ml|g)';
         if (!preg_match('~(?<![\w.])(' . $amount . '(?:\s*[+/]\s*' . $amount . ')*)\s*$~i', $name, $m)) {
             return null;
@@ -225,6 +272,28 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
     private static function withoutThousands(string $text): string
     {
         return (string) preg_replace('/(?<=\d),(?=\d{3}(?!\d))/', '', $text);
+    }
+
+    /**
+     * The listing name for one sized offer of a product. An offer named by
+     * its size ("10 mg", V8 Peptides) follows the product name: "BPC-157
+     * 10 mg". An offer that repeats the product name ("BPC-157 10mg" on
+     * "BPC-157", Bench Grade) is the listing name as it stands, so the name
+     * is not doubled; when the product name already gives the size ("KLOW
+     * Blend 80mg (…)", offer "… 80mg"), the product name.
+     */
+    private static function offerListingName(string $name, string $label, ?string $size): string
+    {
+        if (stripos($name, $label) !== false) {
+            return $name;
+        }
+        if (stripos($label, $name) === false) {
+            return $name . ' ' . $label;
+        }
+        $nameGivesSize = $size !== null
+            && str_contains(strtolower((string) preg_replace('/\s+/', '', self::withoutThousands($name))), $size);
+
+        return $nameGivesSize ? $name : $label;
     }
 
     /**
@@ -295,8 +364,8 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             foreach ($sized as $offer) {
                 $label = trim((string) $offer['name']);
                 $offerUrl = $this->offerUrl($offer, $url, $label, count($sized) > 1);
-                $listingName = (stripos($name, $label) === false ? $name . ' ' . $label : $name) . $pack;
                 $size = self::sizeFromName($label);
+                $listingName = self::offerListingName($name, $label, $size) . $pack;
                 $rows[] = $common + [
                     'external_id' => (string) ($offer['sku'] ?? $offerUrl),
                     'source_url' => $offerUrl,
@@ -542,13 +611,9 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             return [];
         }
 
-        preg_match_all('~<loc>\s*(?:<!\[CDATA\[)?\s*(.*?)\s*(?:\]\]>)?\s*</loc>~si', $xml, $matches);
-        $locs = array_map(
-            fn (string $loc) => html_entity_decode(trim($loc), ENT_QUOTES | ENT_XML1, 'UTF-8'),
-            $matches[1] ?? []
-        );
+        [$locs, $isIndex] = self::sitemapLocs($xml);
 
-        if (stripos($xml, '<sitemapindex') !== false) {
+        if ($isIndex) {
             if ($depth > 0) {
                 return [];
             }
@@ -579,13 +644,14 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
      */
     private function fetch(string $url, string $accept): ?string
     {
+        // Only public addresses: the pages come from the store's own
+        // sitemap and links, and the store may be one a vendor connected.
         try {
-            $resp = Http::timeout(30)
-                ->withHeaders([
-                    'User-Agent' => self::USER_AGENT,
-                    'Accept' => $accept,
-                ])
-                ->get($url);
+            $resp = PublicUrl::get($url, ['User-Agent' => self::USER_AGENT, 'Accept' => $accept], 30);
+        } catch (PublicUrlRefused $e) {
+            Log::warning('JSON-LD ingest: address refused', ['config_id' => $this->config->id, 'url' => $url, 'reason' => $e->getMessage()]);
+
+            return null;
         } catch (\Throwable) {
             return null;
         }

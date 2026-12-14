@@ -426,10 +426,13 @@ class VendorsController extends Controller
         $locations = Location::orderBy('name')->get();
 
         // Scraping status
-        $scrapingConfig = ScrapingConfig::where('vendor_id', $brand->id)->first();
+        $scrapingConfig = ScrapingConfig::where('vendor_id', $brand->id)->orderBy('id')->first();
         $scrapingStatus = $scrapingConfig ? [
             'id' => $scrapingConfig->id,
             'type' => $scrapingConfig->type,
+            // Never holds a key: private lists keep theirs encrypted apart.
+            'products_url' => $scrapingConfig->products_url,
+            'next_run_at' => $scrapingConfig->next_run_at?->toIso8601String(),
             'enabled' => $scrapingConfig->enabled,
             'last_run_at' => $scrapingConfig->last_run_at?->toIso8601String(),
             'last_error' => $scrapingConfig->last_error,
@@ -1723,7 +1726,7 @@ class VendorsController extends Controller
     public function triggerScrape($id)
     {
         $brand = Brand::with('vendorSetting')->findOrFail($id);
-        $config = ScrapingConfig::where('vendor_id', $brand->id)->first();
+        $config = ScrapingConfig::where('vendor_id', $brand->id)->orderBy('id')->first();
 
         if (!$config) {
             // Auto-create config
@@ -1779,7 +1782,9 @@ class VendorsController extends Controller
         // scraper, so every save of the vendor form turned those configs
         // back into a page scrape of the homepage (Capital Precision Labs,
         // 24 Nov 2026). Choosing WooCommerce switches to its REST API only
-        // when an API key is saved; without one that importer cannot run.
+        // when a key or secret is typed in this save: a key saved long ago
+        // turned a feed or store connected since back into the REST API,
+        // which then failed with the old key (Forge Performance, Dec 2026).
         $dedicated = [
             ScrapingConfig::TYPE_JSON_LD,
             ScrapingConfig::TYPE_WOO_STORE,
@@ -1787,7 +1792,7 @@ class VendorsController extends Controller
             ScrapingConfig::TYPE_MEDUSA_STORE,
             ScrapingConfig::TYPE_BIGCOMMERCE,
         ];
-        $switchesToWooApi = $type === 'woo_api' && !empty($settings->api_key);
+        $switchesToWooApi = $type === 'woo_api' && !empty($settings->api_key) && ($keyEntered || $secret !== null);
         if (!$switchesToWooApi
             && ScrapingConfig::where('vendor_id', $brand->id)->whereIn('type', $dedicated)->exists()) {
             return;
