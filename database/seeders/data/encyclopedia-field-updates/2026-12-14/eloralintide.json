@@ -1,0 +1,445 @@
+{
+  "_comment": "Proposed 2026_12_14_110000 payload (DRAFT, not in repo). Eloralintide expansion only. old_values and drift.expected = live peptidemap.com /encyclopedia/Eloralintide Inertia props read 14 Dec 2026 about 09:00 ICT. human_use_* not written and not guarded (not rendered; not exposed in props). Guard old_values against raw DB columns at PR time.",
+  "posts": {
+    "Eloralintide": {
+      "category_slug": "Eloralintide",
+      "columns": {
+        "overview": {
+          "old_values": [
+            "Eloralintide (LY3841136) is an investigational selective amylin receptor agonist from Eli Lilly, described in the company literature as a peptide amylin mimetic. It is not a GLP-1 receptor agonist. It is not an approved drug. Research-chemical material that uses the name is not the investigational clinical product. No CAS is stated. No weight-change percentages from trials are repeated here."
+          ],
+          "target_value": "Eloralintide (LY3841136) is an investigational selective amylin receptor agonist from Eli Lilly and Company. It is a long-acting analogue of amylin, a hormone that pancreatic beta cells release with insulin. It is not a GLP-1 receptor agonist, and it is not an approved drug. Research-chemical material that uses the name is not the investigational clinical product.\n\nLilly describes eloralintide as a once-weekly selective amylin receptor agonist and is also studying it together with tirzepatide, a dual GIP and GLP-1 receptor agonist. Lilly calls that investigational combination EloraTZP; the phase 3 registry records name it by the code LY900043 and describe it as a coformulation. EloraTZP combines two separate molecules and is not a form of eloralintide.\n\nAs of 14 December 2026, ClinicalTrials.gov lists completed phase 1 and phase 2 studies of eloralintide with tirzepatide, and two phase 3 EloraTZP studies: AMPLIFY-2 (recruiting) and AMPLIFY-1 (not yet recruiting). Results of the phase 2 combination study have been reported by Lilly only. No weight-change figures are repeated on this page. No CAS is stated."
+        },
+        "background": {
+          "old_values": [
+            "Amylin receptor agonism is a different class from GLP-1 receptor agonism. Lilly has reported phase 2 work and has described the molecule as investigational. Approval has not been granted on the basis of those reports."
+          ],
+          "target_value": "Amylin is a peptide hormone that acts on amylin receptors, which are formed by the calcitonin receptor together with a receptor activity-modifying protein. Amylin receptor agonism is a different class from GLP-1 receptor agonism. Eloralintide, previously known by the code LY3841136, is described in Lilly's discovery paper as a novel amylin analog (Briere et al., Molecular Metabolism, 2025; developer-affiliated). A 48-week phase 2 trial of eloralintide alone in adults with obesity or overweight without type 2 diabetes was published in The Lancet in 2025 (Billings et al.; developer-affiliated). Lilly has described the molecule as investigational, and approval has not been granted on the basis of those reports.\n\nEloralintide is also studied in combination with tirzepatide. Lilly describes EloraTZP as developed to activate GIP, GLP-1 and amylin pathways together, with minimal activity at the calcitonin receptor (Lilly release, 30 September 2026; company-reported). In the phase 2 combination study (NCT06603571), Lilly states that eloralintide and tirzepatide were given as separate injections. The phase 3 AMPLIFY records describe an eloralintide and tirzepatide coformulation."
+        },
+        "mechanism_of_action_intro": {
+          "old_values": [
+            "Eloralintide is reported as a selective agonist at amylin receptors. That is not GLP-1 receptor agonism."
+          ],
+          "target_value": "Eloralintide is a selective amylin receptor agonist. Amylin receptors (such as AMY1R and AMY3R) are complexes of the calcitonin receptor (CTR) with a receptor activity-modifying protein, so selectivity is described relative to the calcitonin receptor. Amylin receptor agonism is not GLP-1 receptor agonism."
+        },
+        "mechanism_subsections": {
+          "old_values": [
+            [
+              {
+                "intro": "Eloralintide is reported as a selective agonist at amylin receptors. That is not GLP-1 receptor agonism.",
+                "items": [
+                  "Eloralintide is LY3841136, an investigational amylin receptor agonist.",
+                  "It is not a GLP-1 receptor agonist.",
+                  "It is not approved."
+                ],
+                "title": "Chemical class"
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Receptor selectivity",
+              "intro": "The selectivity data below come from Lilly's discovery paper (Briere et al., Molecular Metabolism, 2025; developer-affiliated).",
+              "items": [
+                {
+                  "item": "Human receptors",
+                  "description": "In cell lines expressing a single receptor type, eloralintide preferentially activated human AMY1R over the calcitonin receptor and AMY3R. The authors describe it as an AMY1R-selective agonist."
+                },
+                {
+                  "item": "Rat receptors",
+                  "description": "In rat receptor assays, both AMY1R and AMY3R were activated more potently than the calcitonin receptor."
+                },
+                {
+                  "item": "Sponsor description",
+                  "description": "Lilly describes eloralintide as a selective amylin receptor agonist and describes EloraTZP as having minimal activity at the calcitonin receptor (Lilly release, 30 September 2026; company-reported)."
+                }
+              ]
+            },
+            {
+              "title": "Chemical class",
+              "intro": "Eloralintide is reported as a selective agonist at amylin receptors. That is not GLP-1 receptor agonism.",
+              "items": [
+                "Eloralintide is LY3841136, an investigational amylin receptor agonist.",
+                "It is not a GLP-1 receptor agonist.",
+                "It is not approved."
+              ]
+            },
+            {
+              "title": "Combination with tirzepatide",
+              "intro": "",
+              "items": [
+                {
+                  "item": "Two separate molecules",
+                  "description": "EloraTZP pairs eloralintide with tirzepatide, a dual GIP and GLP-1 receptor agonist. It is a combination, not a single molecule that acts on both pathways."
+                },
+                {
+                  "item": "Separate injections and coformulation",
+                  "description": "Lilly states that the phase 2 combination study gave the two drugs as separate injections, while the phase 3 AMPLIFY records describe a coformulation."
+                }
+              ]
+            }
+          ]
+        },
+        "preclinical_intro": {
+          "old_values": [
+            "The notes below keep the identity of the substance clear."
+          ],
+          "target_value": "Published preclinical work on eloralintide comes from Lilly's discovery program (Briere et al., Molecular Metabolism, 2025; developer-affiliated). Animal and cell findings do not establish effects in people."
+        },
+        "preclinical_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Scope of this entry",
+                "findings": [
+                  {
+                    "title": "Class",
+                    "description": "Eloralintide is an investigational amylin receptor agonist, not a GLP-1 agonist, and not an approved drug."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Scope of this entry",
+              "findings": [
+                {
+                  "title": "Class",
+                  "content": "Eloralintide is an investigational amylin receptor agonist, not a GLP-1 agonist, and not an approved drug."
+                }
+              ]
+            },
+            {
+              "title": "Discovery pharmacology (Molecular Metabolism, 2025; PMID 41109426)",
+              "findings": [
+                {
+                  "title": "Models",
+                  "content": "Cell lines expressing a single rat or human amylin or calcitonin receptor, and rats and monkeys for in vivo pharmacology and pharmacokinetics."
+                },
+                {
+                  "title": "Reported findings in rats",
+                  "content": "The developer-affiliated authors report that eloralintide reduced food intake and lowered body weight, mainly through loss of fat mass, in diet-induced obese rats. In lean rats they report less conditioned taste avoidance, a laboratory marker, than with cagrilintide, which they describe as a non-selective amylin receptor agonist. These are animal findings and do not rank the two compounds."
+                }
+              ]
+            }
+          ]
+        },
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Identity and status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Eloralintide is investigational. It is not an approved GLP-1 medicine."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Identity and status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Eloralintide is investigational. It is not an approved GLP-1 medicine."
+                }
+              ]
+            },
+            {
+              "title": "Registered studies of eloralintide and EloraTZP (ClinicalTrials.gov, as of 14 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "The records below are Lilly-sponsored studies of eloralintide, alone or given with tirzepatide, and of the EloraTZP combination. A registry listing describes a study's design and status. It is not a result and not an approval."
+                },
+                {
+                  "type": "item",
+                  "value": "NCT06345066, phase 1. A multiple-administration combination study of the safety and tolerability of tirzepatide and LY3841136 (eloralintide) in overweight and obese participants. Randomized and double-blind. Completed; started 3 April 2024 and completed 29 September 2025 (actual). Participants were overweight or obese and without type 1 or type 2 diabetes. The primary outcome counts participants with treatment-emergent and serious adverse events considered related to study drug. No results are posted. Record last updated 15 October 2025."
+                },
+                {
+                  "type": "item",
+                  "value": "NCT06916065, phase 1. An open-label, non-randomized study of the safety, tolerability and relative bioavailability of eloralintide alone and eloralintide with tirzepatide in participants with overweight or obesity. Completed; started 9 April 2025 and completed 19 January 2026 (actual). Primary outcomes are pharmacokinetic measures (exposure and peak concentration) and related treatment-emergent and serious adverse events. No results are posted. Record last updated 30 January 2026."
+                },
+                {
+                  "type": "item",
+                  "value": "NCT06603571, phase 2. A parallel-group, double-blind, placebo-controlled study of LY3841136 (eloralintide) and tirzepatide, alone or in combination, in adults with obesity or overweight with type 2 diabetes. Lilly's 30 September 2026 release calls it a phase 2b trial. Completed; started 20 September 2024, primary completion 1 July 2026, study completion 14 September 2026 (actual). The primary outcome is percent change from baseline in body weight at week 48. No results are posted on the registry. Record last updated 29 September 2026."
+                },
+                {
+                  "type": "item",
+                  "value": "AMPLIFY-2, NCT07881458, phase 3. \"A Phase 3 Study to Investigate the Efficacy and Safety of LY900043 in Adult Participants With Obesity or Overweight and Type 2 Diabetes.\" Compares the eloralintide and tirzepatide coformulation (EloraTZP) with tirzepatide. Recruiting; started 16 October 2026 (actual). Primary completion is estimated for October 2029. The primary outcome is percent change from baseline in body weight at week 100. Record last updated 4 December 2026."
+                },
+                {
+                  "type": "item",
+                  "value": "AMPLIFY-1, NCT07881432, phase 3. \"A Phase 3 Study to Investigate the Efficacy and Safety of LY900043 in Adult Participants With Obesity Without Type 2 Diabetes.\" Compares EloraTZP with tirzepatide, eloralintide and placebo. Not yet recruiting; start estimated for December 2026. Primary completion is estimated for October 2029. The primary outcome is percent change from baseline in body weight at week 100. Record last updated 3 December 2026."
+                }
+              ]
+            },
+            {
+              "title": "Phase 2 combination results (Lilly release, 30 September 2026; company-reported, not peer-reviewed)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 30 September 2026, Lilly announced results from the phase 2b trial NCT06603571 in adults with obesity or overweight and type 2 diabetes, presented at the 2026 meeting of the European Association for the Study of Diabetes (EASD). Lilly reported that at 48 weeks all EloraTZP combinations met the primary and secondary endpoints, and that gastrointestinal adverse events, mostly mild or moderate, were seen more frequently in the combination arms than with eloralintide or tirzepatide alone [company-reported]. Lilly also reported that stopping treatment because of an adverse event was more common in the EloraTZP arms than with tirzepatide alone [company-reported]."
+                },
+                {
+                  "type": "content",
+                  "value": "These results are company-reported. As of 14 December 2026, no peer-reviewed paper reporting the combination results was found in PubMed, and the ClinicalTrials.gov record has no posted results. Company-reported results can change when full data are published. The figures in the release are not repeated here, and results from separate trials are not ranked against each other."
+                }
+              ]
+            },
+            {
+              "title": "Company-reported phase 3 starts (Lilly filings, 29 October 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Eli Lilly's Form 10-Q for the quarter ended 30 September 2026 lists these among developments since its 2025 annual report: \"A Phase 3 trial was initiated for eloralintide incretin add-on for obesity.\" \"A Phase 3 trial was initiated for eloralintide for obstructive sleep apnea (OSA).\" \"A Phase 3 trial was initiated for eloralintide for osteoarthritis (OA) pain.\" [company-reported]"
+                },
+                {
+                  "type": "content",
+                  "value": "Lilly's third-quarter 2026 earnings release (Form 8-K, Exhibit 99.1, 29 October 2026) stated that phase 3 trials of EloraTZP were \"to start in Q4 2026\" [company-reported]. As of 14 December 2026, ClinicalTrials.gov lists AMPLIFY-2 as recruiting, with an actual start of 16 October 2026, and AMPLIFY-1 as not yet recruiting."
+                },
+                {
+                  "type": "content",
+                  "value": "A trial start or registration is not a trial result. These filings make no safety or efficacy finding, and eloralintide and EloraTZP remain investigational."
+                }
+              ]
+            }
+          ]
+        },
+        "conclusion": {
+          "old_values": [
+            "Eloralintide is an investigational amylin receptor agonist, not a GLP-1 agonist, and not an approved drug."
+          ],
+          "target_value": "Eloralintide is an investigational selective amylin receptor agonist, not a GLP-1 agonist, and not an approved drug. It is studied alone and with tirzepatide as EloraTZP. As of 14 December 2026, the phase 2 combination results are company-reported only, and the phase 3 AMPLIFY studies have no results. Research-chemical material that uses the name is not the investigational clinical product."
+        },
+        "key_points": {
+          "old_values": [
+            [
+              "Eloralintide is LY3841136, an investigational amylin receptor agonist.",
+              "It is not a GLP-1 receptor agonist.",
+              "It is not approved."
+            ]
+          ],
+          "target_value": [
+            "Eloralintide is LY3841136, an investigational selective amylin receptor agonist and amylin analogue.",
+            "It is not a GLP-1 receptor agonist.",
+            "It is not approved.",
+            "EloraTZP is Lilly's investigational combination of eloralintide and tirzepatide.",
+            "As of 14 December 2026, ClinicalTrials.gov lists AMPLIFY-2 (NCT07881458) as recruiting and AMPLIFY-1 (NCT07881432) as not yet recruiting.",
+            "As of 14 December 2026, phase 2 combination results are company-reported only; no peer-reviewed combination paper was found."
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "links": [
+                  {
+                    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+                    "label": "SEC"
+                  }
+                ],
+                "title": "Eli Lilly and Company, Form 10-Q for the quarterly period ended September 30, 2026",
+                "authors": "Eli Lilly and Company",
+                "citation": "SEC Form 10-Q, filed October 29, 2026 (accession no. 0000059478-26-000108).",
+                "description": "Company-reported. The pipeline update lists Phase 3 trial initiations for eloralintide as an incretin add-on for obesity, for obstructive sleep apnea (OSA) and for osteoarthritis (OA) pain."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000104/q326lillysalesandearningsp.htm",
+                    "label": "SEC"
+                  }
+                ],
+                "title": "Eli Lilly and Company, Form 8-K, Exhibit 99.1 (third-quarter 2026 earnings release)",
+                "authors": "Eli Lilly and Company",
+                "citation": "SEC Form 8-K, Exhibit 99.1, filed October 29, 2026 (accession no. 0000059478-26-000104).",
+                "description": "Company-reported. The earnings release states that Phase 3 trials of EloraTZP, a combination of eloralintide and tirzepatide, are to start in Q4 2026."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "links": [
+                {
+                  "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+                  "label": "SEC"
+                }
+              ],
+              "title": "Eli Lilly and Company, Form 10-Q for the quarterly period ended September 30, 2026",
+              "authors": "Eli Lilly and Company",
+              "citation": "SEC Form 10-Q, filed October 29, 2026 (accession no. 0000059478-26-000108).",
+              "description": "Company-reported. The pipeline update lists Phase 3 trial initiations for eloralintide as an incretin add-on for obesity, for obstructive sleep apnea (OSA) and for osteoarthritis (OA) pain."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000104/q326lillysalesandearningsp.htm",
+                  "label": "SEC"
+                }
+              ],
+              "title": "Eli Lilly and Company, Form 8-K, Exhibit 99.1 (third-quarter 2026 earnings release)",
+              "authors": "Eli Lilly and Company",
+              "citation": "SEC Form 8-K, Exhibit 99.1, filed October 29, 2026 (accession no. 0000059478-26-000104).",
+              "description": "Company-reported. The earnings release states that Phase 3 trials of EloraTZP, a combination of eloralintide and tirzepatide, are to start in Q4 2026."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/41109426/",
+                  "label": "PubMed"
+                }
+              ],
+              "title": "Eloralintide (LY3841136), a novel amylin receptor agonist for the treatment of obesity: From discovery to clinical proof of concept",
+              "authors": "Briere DA et al.",
+              "citation": "Mol Metab. 2025;102:102271. doi:10.1016/j.molmet.2025.102271. PMID 41109426.",
+              "description": "Developer-affiliated (all authors Eli Lilly). Receptor selectivity in cell assays, rat pharmacology and phase 1 single-administration data."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/41207310/",
+                  "label": "PubMed"
+                }
+              ],
+              "title": "Eloralintide, a selective amylin receptor agonist for the treatment of obesity: a 48-week phase 2, multicentre, double-blind, randomised, placebo-controlled trial",
+              "authors": "Billings LK et al.",
+              "citation": "Lancet. 2025;406(10520):2631-2643. doi:10.1016/S0140-6736(25)02155-5. PMID 41207310.",
+              "description": "Peer-reviewed phase 2 trial of eloralintide alone (NCT06230523) in adults without type 2 diabetes. Funded by Eli Lilly (developer-affiliated)."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/41559929/",
+                  "label": "PubMed"
+                }
+              ],
+              "title": "Eloralintide, a selective, long-acting amylin receptor agonist for treatment of obesity: Phase 1 proof of concept",
+              "authors": "Bhattachar S et al.",
+              "citation": "Diabetes Obes Metab. 2026;28(4):2651-2660. doi:10.1111/dom.70439. PMID 41559929.",
+              "description": "Developer-affiliated (all authors Eli Lilly). Phase 1 multiple-ascending-administration study of eloralintide alone."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://investor.lilly.com/news-releases/news-release-details/lillys-eloratzp-combination-eloralintide-and-tirzepatide",
+                  "label": "Lilly"
+                }
+              ],
+              "title": "Lilly release on phase 2b results for EloraTZP, the investigational combination of eloralintide and tirzepatide (30 September 2026)",
+              "authors": "Eli Lilly and Company",
+              "citation": "Company news release, 30 September 2026.",
+              "description": "Company-reported, not peer-reviewed. Reports phase 2b results (NCT06603571) in adults with obesity or overweight and type 2 diabetes, presented at EASD 2026."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://clinicaltrials.gov/study/NCT06345066",
+                  "label": "ClinicalTrials.gov"
+                }
+              ],
+              "title": "ClinicalTrials.gov NCT06345066: Phase 1 multiple-administration combination study of tirzepatide and LY3841136",
+              "authors": "Eli Lilly and Company (sponsor)",
+              "citation": "ClinicalTrials.gov record NCT06345066, retrieved 14 December 2026.",
+              "description": "Completed phase 1 safety and tolerability study in overweight and obese participants."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://clinicaltrials.gov/study/NCT06916065",
+                  "label": "ClinicalTrials.gov"
+                }
+              ],
+              "title": "ClinicalTrials.gov NCT06916065: Phase 1 study of eloralintide and eloralintide with tirzepatide",
+              "authors": "Eli Lilly and Company (sponsor)",
+              "citation": "ClinicalTrials.gov record NCT06916065, retrieved 14 December 2026.",
+              "description": "Completed open-label phase 1 study in participants with overweight or obesity."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://clinicaltrials.gov/study/NCT06603571",
+                  "label": "ClinicalTrials.gov"
+                }
+              ],
+              "title": "ClinicalTrials.gov NCT06603571: Phase 2 study of LY3841136 and tirzepatide, alone or in combination, with type 2 diabetes",
+              "authors": "Eli Lilly and Company (sponsor)",
+              "citation": "ClinicalTrials.gov record NCT06603571, retrieved 14 December 2026.",
+              "description": "Completed phase 2 study (Lilly: phase 2b). No results posted on the registry."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://clinicaltrials.gov/study/NCT07881458",
+                  "label": "ClinicalTrials.gov"
+                }
+              ],
+              "title": "ClinicalTrials.gov NCT07881458: AMPLIFY-2: phase 3 study of LY900043 with type 2 diabetes",
+              "authors": "Eli Lilly and Company (sponsor)",
+              "citation": "ClinicalTrials.gov record NCT07881458, retrieved 14 December 2026.",
+              "description": "Recruiting phase 3 EloraTZP study."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://clinicaltrials.gov/study/NCT07881432",
+                  "label": "ClinicalTrials.gov"
+                }
+              ],
+              "title": "ClinicalTrials.gov NCT07881432: AMPLIFY-1: phase 3 study of LY900043 without type 2 diabetes",
+              "authors": "Eli Lilly and Company (sponsor)",
+              "citation": "ClinicalTrials.gov record NCT07881432, retrieved 14 December 2026.",
+              "description": "Phase 3 EloraTZP study, not yet recruiting."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "preclinical_disclaimer": {
+          "expected": [
+            "This page does not provide prices or preparation instructions."
+          ]
+        },
+        "regulatory_important_note": {
+          "expected": [
+            "Informational only. Not medical advice."
+          ]
+        },
+        "potential_applications_intro": {
+          "expected": [
+            "The points below name the research class only."
+          ]
+        },
+        "potential_applications": {
+          "expected": [
+            [
+              {
+                "title": "Investigational",
+                "description": "Investigational selective amylin receptor agonist"
+              }
+            ]
+          ]
+        },
+        "areas_of_research": {
+          "expected": [
+            [
+              {
+                "name": "Investigational",
+                "description": "Investigational selective amylin receptor agonist"
+              }
+            ]
+          ]
+        },
+        "faqs": {
+          "expected": [
+            []
+          ]
+        }
+      }
+    }
+  }
+}
