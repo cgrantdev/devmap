@@ -496,15 +496,16 @@ class ImageHelper
         // Honest UA. Vendors blocking on IP will still 403; the
         // diagnostic surfaces the status so Colin knows whether to ask
         // them to whitelist peptidemap.com's server IP.
+        // Only public addresses: photo links come from vendors' lists.
         try {
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                    'User-Agent'      => 'PeptidemapBot/1.0 (+https://peptidemap.com/robots)',
-                    'Accept'          => 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-                    'Referer'         => 'https://peptidemap.com/',
-                ])
-                ->withOptions(['allow_redirects' => true, 'verify' => true])
-                ->timeout($timeoutSeconds)
-                ->get($url);
+            $response = \App\Support\PublicUrl::get($url, [
+                'User-Agent' => 'PeptidemapBot/1.0 (+https://peptidemap.com/robots)',
+                'Accept' => 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+                'Referer' => 'https://peptidemap.com/',
+            ], $timeoutSeconds);
+        } catch (\App\Support\PublicUrlRefused $e) {
+            $diagnostic['reason'] = 'refused-address';
+            return null;
         } catch (\Throwable $e) {
             $diagnostic['reason'] = 'http-exception';
             return null;

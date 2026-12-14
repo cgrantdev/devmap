@@ -564,6 +564,23 @@
           <div v-if="vendor?.settings?.api_access_refused_at" class="mb-6 px-4 py-3 bg-rose-50 border border-rose-200 text-rose-800 text-[13px]">
             <span class="font-semibold">Refused API access</span> at signup ({{ new Date(vendor.settings.api_access_refused_at).toLocaleDateString() }}): manual updates only. Only staff see this.
           </div>
+
+          <!-- Find products automatically (Dec 2026): checks a store or a
+               product list link and, when it finds products, points the
+               daily import at them. Replaces custom setups per vendor. -->
+          <FormSection v-if="vendor" title="Find products automatically" description="Paste the vendor's store address, or the link to a product list they sent (JSON, CSV, XML or a Google Sheet). We show what we can read; Import switches this vendor's daily import to it.">
+            <CatalogCheck
+              :check-url="`/admin/vendors/${vendor.id}/catalog-check`"
+              :connect-url="`/admin/vendors/${vendor.id}/catalog-connect`"
+              :initial-url="editForm.shop_url || ''"
+              label="Store address or product list link"
+              placeholder="store.com, or https://store.com/products.json"
+              button-label="Check"
+              connect-label="Import from here every day"
+              :you="false"
+              @connected="onCatalogConnected"
+            />
+          </FormSection>
           <FormSection title="Platform" :columns="2">
             <FormField label="E-Commerce Platform" hint="Select the vendor's store platform for automatic product sync">
               <select v-model="editForm.api_platform" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15">
@@ -676,6 +693,12 @@
                   <div class="text-[10px] uppercase tracking-[0.08em] font-semibold text-[color:var(--color-ink-subtle)] mb-1">Staged Products</div>
                   <div class="text-[14px] font-semibold text-[color:var(--color-ink)]">{{ scrapingStatus.staged_count }}</div>
                 </div>
+              </div>
+
+              <div class="text-[13px] text-[color:var(--color-ink-muted)]">
+                Importing with <span class="font-semibold text-[color:var(--color-ink)]">{{ importerLabel(scrapingStatus.type) }}</span>
+                <span v-if="scrapingStatus.products_url"> from <span class="ui-mono break-all">{{ scrapingStatus.products_url }}</span></span>.
+                <span v-if="scrapingStatus.next_run_at"> Next run {{ new Date(scrapingStatus.next_run_at).toLocaleString() }}.</span>
               </div>
 
               <div v-if="scrapingStatus.last_error" class="px-4 py-3 bg-[color:var(--color-danger-bg)] border border-red-200 text-[#991B1B] text-[13px]">
@@ -797,6 +820,7 @@ import FormPage from '@/components/admin/FormPage.vue'
 import FormSection from '@/components/admin/FormSection.vue'
 import FormField from '@/components/admin/FormField.vue'
 import UspPicker from '@/components/UspPicker.vue'
+import CatalogCheck from '@/components/CatalogCheck.vue'
 import { groupLocationsByRegion } from '@/data/locationRegions'
 import { useAdminLoading } from '../../composables/useAdminLoading'
 import { coaSizeErrors, kbToMb } from '@/utils/coaUpload'
@@ -1073,6 +1097,26 @@ const activeTab = ref('general')
 const justSaved = ref(false)
 const scrapeLoading = ref(false)
 const discoverLoading = ref(false)
+
+// "Find products automatically": refresh the import status after connecting.
+function onCatalogConnected() {
+  router.reload({ only: ['scrapingStatus', 'vendor'], preserveScroll: true })
+}
+
+const IMPORTERS = {
+  woo_api: 'the WooCommerce API (key)',
+  woo_store: 'the WooCommerce store (no key)',
+  json_feed: 'a product list',
+  json_ld: 'product pages',
+  xml_feed: 'an XML feed',
+  medusa_store: 'the Medusa store',
+  bigcommerce: 'the BigCommerce store',
+  page_scrape: 'the page scraper',
+  css_scrape: 'the page scraper',
+}
+function importerLabel(type) {
+  return IMPORTERS[type] || type || 'nothing yet'
+}
 
 function triggerScrape() {
   if (!props.vendor) return

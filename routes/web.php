@@ -388,6 +388,10 @@ Route::get('/research/{id}', [KnowledgeCenterController::class, 'showResearch'])
 Route::get('/deals', [DealsController::class, 'index'])->name('deals');
 Route::get('/become-a-vendor', [BecomeVendorController::class, 'index'])->name('become-a-vendor');
 Route::post('/become-a-vendor', [BecomeVendorController::class, 'store'])->name('become-a-vendor.store');
+// Step 4 of the signup: can we read this store's products? (Dec 2026)
+Route::post('/become-a-vendor/check-store', [BecomeVendorController::class, 'checkStore'])
+    ->middleware('throttle:6,1')
+    ->name('become-a-vendor.check-store');
 Route::get('/registration-complete', [BecomeVendorController::class, 'complete'])->name('registration.complete');
 
 // /join works on any host — used for testing on dev.peptidemap.com.
@@ -491,6 +495,8 @@ Route::middleware(['auth', 'role:vendor', 'email.verified'])->prefix('vendor')->
     Route::post('/integrations/woo', [\App\Http\Controllers\Vendor\IntegrationsController::class, 'store'])->name('vendor.integrations.woo.store');
     Route::post('/integrations/woo/sync', [\App\Http\Controllers\Vendor\IntegrationsController::class, 'sync'])->name('vendor.integrations.woo.sync');
     Route::delete('/integrations/woo', [\App\Http\Controllers\Vendor\IntegrationsController::class, 'destroy'])->name('vendor.integrations.woo.destroy');
+    Route::post('/integrations/catalog-check', [\App\Http\Controllers\Vendor\IntegrationsController::class, 'check'])->name('vendor.integrations.catalog-check');
+    Route::post('/integrations/catalog-connect', [\App\Http\Controllers\Vendor\IntegrationsController::class, 'connect'])->name('vendor.integrations.catalog-connect');
 });
 
 // Dev-console runner with bearer-token auth — Claude's out-of-session
@@ -732,6 +738,10 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
 
     Route::post('/vendors/{id}/scrape', [VendorsController::class, 'triggerScrape'])->name('admin.vendors.scrape');
     Route::post('/vendors/{id}/discover-products', [VendorsController::class, 'discoverProducts'])->name('admin.vendors.discover-products');
+    // "Find products automatically": check a store or product list, then
+    // point the vendor's daily import at it (Dec 2026).
+    Route::post('/vendors/{id}/catalog-check', [\App\Http\Controllers\Admin\VendorCatalogController::class, 'check'])->name('admin.vendors.catalog-check');
+    Route::post('/vendors/{id}/catalog-connect', [\App\Http\Controllers\Admin\VendorCatalogController::class, 'connect'])->name('admin.vendors.catalog-connect');
     Route::get('/vendors/{id}/woo-connect', [\App\Http\Controllers\Admin\WooCommerceAuthController::class, 'generateAuthUrl'])->name('admin.vendors.woo-connect');
     Route::get('/vendors/{id}/products', [VendorsController::class, 'products'])->name('admin.vendors.products');
     Route::post('/vendors/{id}/products/import', [VendorsController::class, 'importProductsFromFile'])->name('admin.vendors.products.import');

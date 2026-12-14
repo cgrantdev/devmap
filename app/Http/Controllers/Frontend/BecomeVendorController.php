@@ -8,6 +8,11 @@ use App\Models\Brand;
 use App\Models\User;
 use App\Models\VendorSetting;
 use App\Helpers\ImageHelper;
+use App\Services\Catalog\CatalogCheck;
+use App\Services\Catalog\CatalogConnect;
+use App\Support\PublicUrl;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
@@ -49,6 +54,42 @@ class BecomeVendorController extends Controller
     /**
      * Store vendor registration data
      */
+    /**
+     * Step 4: "Can we read your products?" Checks the store address or
+     * product list link the applicant gives (CatalogCheck) and shows what
+     * we found, or why not and what they can do. A found result is kept on
+     * the server; the form sends its token with the signup.
+     *
+     * Public, so limited: 6 a minute (route), 20 an hour per visitor, and
+     * 30 an hour per website checked.
+     */
+    public function checkStore(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'url' => 'required|string|max:1000',
+            'key' => 'nullable|string|max:500',
+        ]);
+
+        $visitor = 'catalog-check:ip:'.$request->ip();
+        $site = 'catalog-check:host:'.strtolower((string) parse_url((string) PublicUrl::normalize($validated['url']), PHP_URL_HOST));
+        if (RateLimiter::tooManyAttempts($visitor, 20) || RateLimiter::tooManyAttempts($site, 30)) {
+            return response()->json(['message' => 'Too many checks in the last hour. Try again later, or continue without the check.'], 429);
+        }
+        RateLimiter::hit($visitor, 3600);
+        RateLimiter::hit($site, 3600);
+
+        $result = (new CatalogCheck())->run($validated['url'], $validated['key'] ?? null);
+        $token = CatalogCheck::remember($result, $this->checkScope($request));
+
+        return response()->json(CatalogCheck::forBrowser($result, $token));
+    }
+
+    /** A check made on this signup is used by this signup only. */
+    private function checkScope(Request $request): string
+    {
+        return 'signup:'.$request->session()->getId();
+    }
+
     public function store(Request $request)
     {
         // Every Business Info section is required on the full signup form
@@ -96,8 +137,11 @@ class BecomeVendorController extends Controller
             // refuseApiAccess=true (in which case manual mode is used).
             'connectionMethod' => 'nullable|string|in:woocommerce,api_key,auto_scrape,manual',
             'refuseApiAccess' => 'nullable|boolean',
-            'apiConsumerKey' => ['nullable', 'required_without:refuseApiAccess', 'string', 'min:10', 'max:255', 'starts_with:ck_'],
-            'apiConsumerSecret' => ['nullable', 'required_without:refuseApiAccess', 'string', 'min:10', 'max:255', 'starts_with:cs_'],
+            // A store check that found the products (step 4, Dec 2026)
+            // stands in for the keys.
+            'apiConsumerKey' => ['nullable', 'required_without_all:refuseApiAccess,catalogCheckToken', 'string', 'min:10', 'max:255', 'starts_with:ck_'],
+            'apiConsumerSecret' => ['nullable', 'required_without_all:refuseApiAccess,catalogCheckToken', 'string', 'min:10', 'max:255', 'starts_with:cs_'],
+            'catalogCheckToken' => 'nullable|string|max:64',
             'productCount' => [$full ? 'required' : 'nullable', 'string', 'max:50'],
             'companyDescription' => $text(50, 2000),
             'paymentMethods' => $full ? ['required', 'array', 'min:1'] : ['nullable', 'array'],
@@ -172,6 +216,16 @@ class BecomeVendorController extends Controller
             'usps.min' => 'Pick at least one selling point.',
             'logoFile.required' => 'Upload your logo.',
         ]);
+
+        // What the store check on step 4 found, kept on the server under
+        // its token. Keys typed on the step win over it.
+        $foundCatalog = null;
+        if (!empty($validated['catalogCheckToken']) && empty($validated['apiConsumerKey'])) {
+            $foundCatalog = CatalogCheck::recall($validated['catalogCheckToken'], $this->checkScope($request));
+            if ($foundCatalog === null) {
+                return back()->withErrors(['catalogCheckToken' => 'Your store check has expired. Check your store again on this step, then submit.'])->withInput();
+            }
+        }
 
         try {
             DB::beginTransaction();
@@ -315,6 +369,9 @@ class BecomeVendorController extends Controller
                     'frequency' => 'daily',
                     'auto_promote' => true,
                 ]);
+            } elseif ($foundCatalog !== null) {
+                // Import from what the store check found.
+                CatalogConnect::apply($brand, $foundCatalog);
             }
 
             DB::commit();

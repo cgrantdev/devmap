@@ -140,6 +140,11 @@ class VendorCatalogImportTest extends TestCase
         $this->assertSame('500mg', RunJsonLdIngestJob::sizeFromName('NAD+ 500mg'));
         $this->assertSame('5mg/5mg', RunJsonLdIngestJob::sizeFromName('BPC-157 + TB-500 Blend 5mg + 5mg'));
         $this->assertSame('6mg/3mg/3mg', RunJsonLdIngestJob::sizeFromName('Tesa + Ipa + CJC Blend 6mg + 3mg + 3mg'));
+        // Bench Grade: a blend's ratio, then the first compound's size.
+        $this->assertSame('5mg/5mg', RunJsonLdIngestJob::sizeFromName('BPC-157 / TB-500 5/5 5mg'));
+        $this->assertSame('10mg/10mg', RunJsonLdIngestJob::sizeFromName('BPC-157 / TB-500 10/10 10mg'));
+        $this->assertSame('10mg', RunJsonLdIngestJob::sizeFromName('GLP-2 T 10mg'));
+        $this->assertNull(RunJsonLdIngestJob::sizeFromName('BPC-157 / TB-500 5/5'));
         $this->assertNull(RunJsonLdIngestJob::sizeFromName('GHK-Cu Face Serum 1.5%'));
         $this->assertNull(RunJsonLdIngestJob::sizeFromName('BPC-157 10mg x 10'));
         $this->assertNull(RunJsonLdIngestJob::sizeFromName(null));
