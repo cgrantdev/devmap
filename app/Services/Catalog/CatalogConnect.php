@@ -8,6 +8,7 @@ use App\Models\VendorSetting;
 use App\Support\VendorSyncLimit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Points a vendor's daily import at what the store check found
@@ -46,15 +47,18 @@ final class CatalogConnect
                 'store_url' => $found['store_url'] ?? $settings->shop_url ?? null,
                 'selectors' => $selectors === [] ? null : $selectors,
                 'auth_credentials' => $auth === [] ? null : $auth,
-                // A whole catalog is filed by product name, never under
-                // one pinned compound.
-                'product_category_id' => null,
                 'enabled' => true,
                 'frequency' => 'daily',
                 'auto_promote' => true,
                 'last_error' => null,
                 'next_run_at' => VendorSyncLimit::nextAllowedAt(VendorSyncLimit::keyForBrand($brand->id)) ?? now(),
             ]);
+            // A whole catalog is filed by product name, never under one
+            // pinned compound. No migration adds this column; clear it
+            // only where a database has one.
+            if (Schema::hasColumn('scraping_configs', 'product_category_id')) {
+                $config->setAttribute('product_category_id', null);
+            }
             $config->save();
 
             ScrapingConfig::where('vendor_id', $brand->id)
