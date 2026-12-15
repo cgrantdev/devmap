@@ -371,10 +371,10 @@
       </div>
     </footer>
 
-    <!-- The site popup (SITE_POPUP): the Discord invite since Dec 16 2026,
-         or the weekly-deals email card. Never both. -->
-    <DiscordPopup v-if="SITE_POPUP === 'discord' && sitePopupAllowed" @joined="dismissNotice" />
-    <EmailCapture v-else-if="SITE_POPUP === 'email' && sitePopupAllowed && !isLoggedIn" :raised="emailCaptureRaised" />
+    <!-- The site popup (SITE_POPUP): the Discord invite and its corner
+         teaser since Dec 16 2026, or the weekly-deals email card. Never both. -->
+    <DiscordPopup v-if="SITE_POPUP === 'discord' && sitePopupAllowed" :raised="cornerRaised" @joined="dismissNotice" />
+    <EmailCapture v-else-if="SITE_POPUP === 'email' && sitePopupAllowed && !isLoggedIn" :raised="cornerRaised" />
   </div>
 </template>
 
@@ -449,17 +449,18 @@ function dismissNotice() {
 const currentYear = new Date().getFullYear()
 
 // The site popup (Dec 16 2026). Colin asked for "a JOIN THE DISCORD popup"
-// in place of the email card that ran from Dec 9, in the middle of the
-// screen with a teaser. 'email' brings the email card back (bottom-right);
-// the footer form and the price-alert boxes keep collecting emails either
-// way. Not on the demo host, account and vendor-signup pages, the vendor
-// dashboard or the email preferences page; the email card also skips
-// signed-in users, and sits above the phone sticky bar where there is one.
+// in place of the email card that ran from Dec 9: in the middle of the
+// screen, closeable, with a teaser tab in the bottom-right corner. 'email'
+// brings the email card back (bottom-right); the footer form and the
+// price-alert boxes keep collecting emails either way. Not on the demo
+// host, account and vendor-signup pages, the vendor dashboard or the
+// email preferences page; the email card also skips signed-in users.
+// Corner pieces sit above the phone sticky bar where a page has one.
 const SITE_POPUP = 'discord'
 const SITE_POPUP_EXCLUDED = /^(Frontend\/(Account\/|BecomeVendor|VendorBadge|VendorIntegration|EmailSubscription)|Vendor\/)/
 const sitePopupAllowed = computed(() => !isDemoHost.value
   && !SITE_POPUP_EXCLUDED.test(page.component || ''))
-const emailCaptureRaised = computed(() => ['Frontend/ProductDetail', 'Frontend/Calculator'].includes(page.component))
+const cornerRaised = computed(() => ['Frontend/ProductDetail', 'Frontend/Calculator'].includes(page.component))
 
 // Joining from the top bar or the footer: no more Discord asks, and the
 // bar (the Discord invite today) closes.

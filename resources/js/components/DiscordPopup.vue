@@ -1,4 +1,45 @@
 <template>
+  <!-- The teaser: a corner tab that opens the popup. It comes a few
+       seconds after a page loads and again after the popup is closed;
+       its own × hides it. -->
+  <Transition
+    enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
+    enter-from-class="opacity-0 translate-y-3"
+    leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
+    leave-to-class="opacity-0 translate-y-3"
+  >
+    <div
+      v-if="teaserVisible"
+      :class="[
+        'fixed z-[55] right-3 sm:right-5',
+        raised ? 'bottom-[88px] lg:bottom-5' : 'bottom-3 sm:bottom-5',
+      ]"
+    >
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        class="ui-focus flex items-center gap-2.5 h-12 sm:h-14 pl-1.5 sm:pl-2 pr-4 sm:pr-5 rounded-full bg-[#5865F2] hover:bg-[#4752C4] text-white shadow-[0_14px_32px_-12px_rgba(71,82,196,0.85)] transition-colors"
+        @click="openFromTeaser"
+      >
+        <span class="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center" aria-hidden="true">
+          <svg class="w-5 h-5 sm:w-[22px] sm:h-[22px] text-[#5865F2]" fill="currentColor" viewBox="0 0 24 24"><path :d="DISCORD_LOGO" /></svg>
+        </span>
+        <span class="text-left leading-tight">
+          <span class="block text-[13.5px] sm:text-[14.5px] font-semibold">Join our Discord</span>
+          <span class="hidden sm:block mt-0.5 text-[12px] font-medium text-white/75">Ask before you order</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label="Hide the Discord invite"
+        class="ui-focus absolute -top-2 -left-2 w-6 h-6 rounded-full bg-white text-[color:var(--color-ink-muted)] hover:text-[color:var(--color-ink)] ring-1 ring-black/10 shadow-[0_2px_6px_rgba(11,16,32,0.18)] flex items-center justify-center before:absolute before:-inset-2.5 before:content-['']"
+        @click="hideTeaser"
+      >
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+  </Transition>
+
   <Teleport to="body">
     <div v-if="mounted" class="fixed inset-0 z-[80]">
       <Transition
@@ -125,12 +166,15 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import {
   DISCORD_INVITE_URL,
+  discordJoinedNow,
   discordPopupEligible,
+  discordTeaserEligible,
   markDiscordPopupShown,
   markDiscordDismissed,
+  markDiscordTeaserDismissed,
   markDiscordJoined,
 } from '@/composables/useDiscordInvite'
 
@@ -141,8 +185,13 @@ import {
 // window (never in the first 8 seconds). Each of those waits for a real
 // mouse, touch or key action first, so a crawler rendering the page never
 // gets a popup over the content. It also waits while another overlay (the
-// buy window, search, the phone menu) is open. The layout decides which
-// pages get it; useDiscordInvite decides which visitors.
+// buy window, search, the phone menu) is open. The corner teaser opens it
+// at any time. The layout decides which pages get them; useDiscordInvite
+// decides which visitors.
+defineProps({
+  // Pages with a phone sticky bar: the teaser sits above the bar.
+  raised: { type: Boolean, default: false },
+})
 const emit = defineEmits(['joined'])
 
 const DISCORD_LOGO = 'M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z'
@@ -154,6 +203,7 @@ const BLURRED = [
 const SHOW_AFTER_MS = 30000
 const ARM_MS = 8000
 const RETRY_MS = 10000
+const TEASER_AFTER_MS = 3000
 const ENGAGE_EVENTS = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel']
 
 const mounted = ref(false) // the overlay is on the page
@@ -164,9 +214,13 @@ let armTimer = null
 let retryTimer = null
 let armed = false
 let engaged = false
-let due = false
+let due = '' // a trigger fired before the visitor did anything
 let lastFocus = null
 let savedOverflow = ''
+let teaserTimer = null
+
+const teaserOn = ref(false) // the corner teaser is wanted on this page
+const teaserVisible = computed(() => teaserOn.value && !mounted.value && !discordJoinedNow.value)
 
 // The buy window, search and the phone menu cover the middle of the
 // screen or lock scrolling; never open on top of them.
@@ -181,29 +235,44 @@ function anotherOverlayOpen() {
   return false
 }
 
-function tryShow() {
-  if (mounted.value) return
-  if (!discordPopupEligible()) {
-    stopWatching()
-    return
-  }
-  if (!engaged) {
-    due = true
-    return
-  }
-  if (anotherOverlayOpen()) {
-    clearTimeout(retryTimer)
-    retryTimer = setTimeout(tryShow, RETRY_MS)
-    return
-  }
+function openPopup(via) {
   stopWatching()
   lastFocus = document.activeElement
   savedOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
   mounted.value = true
   open.value = true
-  markDiscordPopupShown()
+  markDiscordPopupShown(via)
   nextTick(() => panel.value?.focus({ preventScroll: true }))
+}
+
+// via: timer | scroll | exit
+function tryShow(via) {
+  if (mounted.value) return
+  if (!discordPopupEligible()) {
+    stopWatching()
+    return
+  }
+  if (!engaged) {
+    due = via
+    return
+  }
+  if (anotherOverlayOpen()) {
+    clearTimeout(retryTimer)
+    retryTimer = setTimeout(() => tryShow(via), RETRY_MS)
+    return
+  }
+  openPopup(via)
+}
+
+// A click on the teaser opens the popup whatever the timers say.
+function openFromTeaser() {
+  if (!mounted.value) openPopup('teaser')
+}
+
+function hideTeaser() {
+  teaserOn.value = false
+  markDiscordTeaserDismissed()
 }
 
 function onClosed() {
@@ -216,10 +285,12 @@ function dismiss(how) {
   if (!open.value) return
   open.value = false
   markDiscordDismissed(how)
+  if (discordTeaserEligible()) teaserOn.value = true
 }
 
 function join() {
   open.value = false
+  teaserOn.value = false
   markDiscordJoined('popup')
   emit('joined')
 }
@@ -228,19 +299,19 @@ function onScroll() {
   if (!armed) return
   const doc = document.documentElement
   const room = doc.scrollHeight - window.innerHeight
-  if (room > 0 && window.scrollY / room >= 0.5) tryShow()
+  if (room > 0 && window.scrollY / room >= 0.5) tryShow('scroll')
 }
 
 // Leaving through the top of the window: off to the tabs or the address bar.
 function onMouseOut(e) {
-  if (armed && !e.relatedTarget && e.clientY <= 0) tryShow()
+  if (armed && !e.relatedTarget && e.clientY <= 0) tryShow('exit')
 }
 
 function onEngage() {
   if (engaged) return
   engaged = true
   ENGAGE_EVENTS.forEach((t) => window.removeEventListener(t, onEngage))
-  if (due) tryShow()
+  if (due) tryShow(due)
 }
 
 function onKeydown(e) {
@@ -278,15 +349,17 @@ function stopWatching() {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  if (discordTeaserEligible()) teaserTimer = setTimeout(() => { teaserOn.value = true }, TEASER_AFTER_MS)
   if (!discordPopupEligible()) return
   ENGAGE_EVENTS.forEach((t) => window.addEventListener(t, onEngage, { passive: true }))
-  showTimer = setTimeout(tryShow, SHOW_AFTER_MS)
+  showTimer = setTimeout(() => tryShow('timer'), SHOW_AFTER_MS)
   armTimer = setTimeout(() => { armed = true; onScroll() }, ARM_MS)
   window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('mouseout', onMouseOut)
 })
 
 onUnmounted(() => {
+  clearTimeout(teaserTimer)
   stopWatching()
   window.removeEventListener('keydown', onKeydown)
   if (mounted.value) document.body.style.overflow = savedOverflow
