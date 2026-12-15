@@ -19,7 +19,7 @@
             <svg class="w-3.5 h-3.5 inline align-[-2px]" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
           </span>
           <span class="text-white/70 truncate min-w-0"><span class="hidden sm:inline">Talk vendors, prices and codes with the community in our </span><span class="sm:hidden">Join our </span><strong class="text-white font-semibold">Discord</strong></span>
-          <a href="https://discord.gg/uYj2M9XKa5" target="_blank" rel="noopener" class="font-semibold text-[color:var(--color-accent-400)] hover:text-white transition-colors flex-shrink-0">Join →</a>
+          <a href="https://discord.gg/uYj2M9XKa5" target="_blank" rel="noopener" @click="onDiscordJoin('bar')" class="font-semibold text-[color:var(--color-accent-400)] hover:text-white transition-colors flex-shrink-0">Join →</a>
         </template>
         <button
           type="button"
@@ -358,7 +358,7 @@
             <div class="flex items-center gap-3">
               <a href="https://www.instagram.com/peptide.map/" target="_blank" rel="noopener" class="text-white/30 hover:text-white/70 transition-colors" aria-label="Instagram"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
               <a href="https://www.facebook.com/peptidemap/" target="_blank" rel="noopener" class="text-white/30 hover:text-white/70 transition-colors" aria-label="Facebook"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
-              <a href="https://discord.gg/uYj2M9XKa5" target="_blank" rel="noopener" class="text-white/30 hover:text-white/70 transition-colors" aria-label="Discord"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg></a>
+              <a href="https://discord.gg/uYj2M9XKa5" target="_blank" rel="noopener" @click="onDiscordJoin('footer')" class="text-white/30 hover:text-white/70 transition-colors" aria-label="Discord"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg></a>
             </div>
             <span class="w-px h-3 bg-white/[0.06]" />
             <div class="flex items-center gap-4 text-[12px] text-white/20">
@@ -371,52 +371,10 @@
       </div>
     </footer>
 
-    <!-- Discord join toast — bottom-right after 25s of dwell, dismissible.
-         Doesn't render on demo host or if the user dismissed within 30 days. -->
-    <transition
-      enter-active-class="transition-all duration-300 ease-out"
-      enter-from-class="opacity-0 translate-y-4"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition-all duration-200 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 translate-y-4"
-    >
-      <div v-if="showDiscordToast" class="fixed bottom-4 right-4 z-[70] w-[calc(100vw-2rem)] sm:w-[340px] max-w-sm">
-        <div class="bg-[#0A0B0E] border border-white/[0.08] rounded-[14px] shadow-[0_20px_50px_rgba(0,0,0,0.35)] p-4 relative">
-          <button
-            type="button"
-            @click="dismissDiscordToast"
-            aria-label="Dismiss Discord invite"
-            class="absolute top-1.5 right-1.5 inline-flex items-center justify-center w-8 h-8 rounded-[8px] text-white/40 hover:text-white/80 hover:bg-white/10 transition-colors"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-          <div class="flex items-start gap-3 pr-6">
-            <div class="flex-shrink-0 w-10 h-10 rounded-[10px] bg-[#5865F2]/15 border border-[#5865F2]/30 flex items-center justify-center">
-              <svg class="w-5 h-5 text-[#5865F2]" fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 00-.041-.106 13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.03z"/></svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="text-[14px] font-semibold text-white">Join the Peptidemap Discord</div>
-              <div class="text-[12px] text-white/60 mt-0.5 leading-snug">Ask questions and compare notes on vendors, prices and codes. Free to join.</div>
-              <a
-                href="https://discord.gg/uYj2M9XKa5"
-                target="_blank"
-                rel="noopener"
-                @click="dismissDiscordToast"
-                class="inline-flex items-center gap-1.5 mt-3 h-8 px-3 bg-[#5865F2] hover:bg-[#4752c4] text-white text-[12px] font-semibold rounded-[8px] transition-colors"
-              >
-                Join server
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </transition>
-
-    <!-- Email signup slide-in: once per visitor, never for signed-in
-         users, and it takes the Discord toast's place in a page view. -->
-    <EmailCapture v-if="emailCaptureAllowed" :raised="emailCaptureRaised" />
+    <!-- The site popup (SITE_POPUP): the Discord invite since Dec 16 2026,
+         or the weekly-deals email card. Never both. -->
+    <DiscordPopup v-if="SITE_POPUP === 'discord' && sitePopupAllowed" @joined="dismissNotice" />
+    <EmailCapture v-else-if="SITE_POPUP === 'email' && sitePopupAllowed && !isLoggedIn" :raised="emailCaptureRaised" />
   </div>
 </template>
 
@@ -429,7 +387,9 @@ import { homeSearchInView } from '@/composables/useHomeSearchInView'
 import CountrySelector from '@/components/ui/CountrySelector.vue'
 import AdminBar from '@/components/AdminBar.vue'
 import EmailCapture from '@/components/EmailCapture.vue'
-import { useEmailSignup, emailCaptureEligible } from '@/composables/useEmailSignup'
+import DiscordPopup from '@/components/DiscordPopup.vue'
+import { discordJoined, markDiscordJoined } from '@/composables/useDiscordInvite'
+import { useEmailSignup } from '@/composables/useEmailSignup'
 
 const page = usePage()
 const onHomepage = computed(() => page.component === 'Frontend/WelcomeV2')
@@ -479,46 +439,33 @@ function noticeDismissedRecently() {
     return false
   }
 }
-const showNotice = ref(typeof window === 'undefined' ? true : !noticeDismissedRecently())
+// The bar is the Discord invite today, so it stays away once the visitor
+// has joined.
+const showNotice = ref(typeof window === 'undefined' ? true : !(noticeDismissedRecently() || discordJoined()))
 function dismissNotice() {
   showNotice.value = false
   try { localStorage.setItem(NOTICE_KEY, String(Date.now())) } catch {}
 }
 const currentYear = new Date().getFullYear()
 
-// Email signup slide-in (Dec 8 2026). Not for signed-in users, the demo
-// host, account and vendor-signup pages, or the email preferences page.
-// Pages with a phone sticky bar raise it above the bar.
-const EMAIL_CAPTURE_EXCLUDED = /^(Frontend\/(Account\/|BecomeVendor|VendorBadge|VendorIntegration|EmailSubscription)|Vendor\/)/
-const emailCaptureAllowed = computed(() => !isLoggedIn.value
-  && !isDemoHost.value
-  && !EMAIL_CAPTURE_EXCLUDED.test(page.component || ''))
+// The site popup (Dec 16 2026). Colin asked for "a JOIN THE DISCORD popup"
+// in place of the email card that ran from Dec 9, in the middle of the
+// screen with a teaser. 'email' brings the email card back (bottom-right);
+// the footer form and the price-alert boxes keep collecting emails either
+// way. Not on the demo host, account and vendor-signup pages, the vendor
+// dashboard or the email preferences page; the email card also skips
+// signed-in users, and sits above the phone sticky bar where there is one.
+const SITE_POPUP = 'discord'
+const SITE_POPUP_EXCLUDED = /^(Frontend\/(Account\/|BecomeVendor|VendorBadge|VendorIntegration|EmailSubscription)|Vendor\/)/
+const sitePopupAllowed = computed(() => !isDemoHost.value
+  && !SITE_POPUP_EXCLUDED.test(page.component || ''))
 const emailCaptureRaised = computed(() => ['Frontend/ProductDetail', 'Frontend/Calculator'].includes(page.component))
-// The slide-in and the Discord toast never share a page view; the email
-// ask goes first, and the toast waits until it is done or dismissed.
-const emailCaptureWanted = emailCaptureAllowed.value && emailCaptureEligible()
 
-// Discord join toast: bottom-right after 25s of dwell, shown at most once
-// per visitor (and never after a dismissal). If storage is unavailable we
-// skip it rather than nag on every page.
-const showDiscordToast = ref(false)
-let discordToastTimer = null
-if (typeof window !== 'undefined' && !isDemoHost.value && !emailCaptureWanted) {
-  let alreadySeen = true
-  try {
-    alreadySeen = !!localStorage.getItem('pmap.discord-toast.shown')
-      || !!localStorage.getItem('pmap.discord-toast.dismissed')
-  } catch {}
-  if (!alreadySeen) {
-    discordToastTimer = setTimeout(() => {
-      showDiscordToast.value = true
-      try { localStorage.setItem('pmap.discord-toast.shown', String(Date.now())) } catch {}
-    }, 25000)
-  }
-}
-function dismissDiscordToast() {
-  showDiscordToast.value = false
-  try { localStorage.setItem('pmap.discord-toast.dismissed', String(Date.now())) } catch {}
+// Joining from the top bar or the footer: no more Discord asks, and the
+// bar (the Discord invite today) closes.
+function onDiscordJoin(from) {
+  markDiscordJoined(from)
+  dismissNotice()
 }
 
 // Footer signup: the weekly email. Confirms by email first.
@@ -641,7 +588,6 @@ onMounted(() => {
   document.addEventListener('click', handleOutboundClick, { capture: true })
 })
 onUnmounted(() => {
-  clearTimeout(discordToastTimer)
   window.removeEventListener('scroll', handleScroll)
   document.removeEventListener('click', handleOutboundClick, { capture: true })
   document.body.style.overflow = ''
