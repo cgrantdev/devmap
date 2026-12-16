@@ -40,7 +40,7 @@ class EducationalFreshnessDecember10Test extends TestCase
     /** Rendered words and read time after this update. */
     private const NEW = [
         self::COMPOUNDED => [4253, '19 Min Read'],
-        self::LEGALITY => [9639, '42 Min Read'],
+        self::LEGALITY => [9940, '44 Min Read'],
     ];
 
     private const ABC_A = 'https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762';
@@ -242,7 +242,7 @@ class EducationalFreshnessDecember10Test extends TestCase
         $this->assertSame('Compounded vs RUO Peptides: The Draft HHS 503A Policy', $catalog->firstWhere('slug', self::COMPOUNDED)['seo_title']);
         $this->assertSame('Are Research Peptides Legal? FDA, RUO & Compounding Explained', $catalog->firstWhere('slug', self::LEGALITY)['h1']);
         $this->assertSame('Are Research Peptides Legal? FDA & RUO Basics', $catalog->firstWhere('slug', self::LEGALITY)['seo_title']);
-        $this->assertSame('42 Min Read', $catalog->firstWhere('slug', self::LEGALITY)['read_time']);
+        $this->assertSame('44 Min Read', $catalog->firstWhere('slug', self::LEGALITY)['read_time']);
         $this->assertSame('19 Min Read', $catalog->firstWhere('slug', self::COMPOUNDED)['read_time']);
     }
 
@@ -255,8 +255,8 @@ class EducationalFreshnessDecember10Test extends TestCase
             $this->assertSame($readTime, ((int) ceil($count / 230)).' Min Read', $slug);
             $this->assertSame($readTime, collect($this->catalog())->firstWhere('slug', $slug)['read_time'], $slug);
         }
-        // The legality guide is 21 words under the 43 Min Read line (9660 words); a longer edit must re-pin the catalog.
-        $this->assertLessThanOrEqual(9660, self::NEW[self::LEGALITY][0]);
+        // After the QA fixes to the 14 Dec update the legality guide is 180 words under the 45 Min Read line (10120 words); a longer edit must re-pin the catalog.
+        $this->assertLessThanOrEqual(10120, self::NEW[self::LEGALITY][0]);
     }
 
     public function test_faqs_are_unchanged_and_match_the_publisher_and_json_ld(): void

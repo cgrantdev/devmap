@@ -35,7 +35,7 @@ class EducationalFreshnessDecember7Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [9639, '42 Min Read'],
+        self::LEGALITY => [9940, '44 Min Read'],
     ];
 
     /** @var list<array{level: string, message: string}> */
@@ -88,7 +88,7 @@ class EducationalFreshnessDecember7Test extends TestCase
         $row = $this->row(self::LEGALITY);
         $this->assertSame($ids[self::LEGALITY], $row->id);
         $this->assertSame((new Dec7)->render(self::LEGALITY), $row->content);
-        $this->assertSame('42 Min Read', $row->reading_time);
+        $this->assertSame('44 Min Read', $row->reading_time);
         $this->assertSame(collect($catalog)->firstWhere('slug', self::LEGALITY)['faq'], $row->seo_schema[0] ?? null);
 
         $after = $this->snapshot();
@@ -114,7 +114,7 @@ class EducationalFreshnessDecember7Test extends TestCase
 
         $this->assertSame($before, $this->snapshot());
         $this->assertSame(GuardedFieldWriter::ALREADY, $seeder->results[$this->key(self::LEGALITY)]);
-        $this->assertSame('42 Min Read', $this->row(self::LEGALITY)->reading_time);
+        $this->assertSame('44 Min Read', $this->row(self::LEGALITY)->reading_time);
         $this->assertSame([], $this->warnings());
     }
 
@@ -327,7 +327,7 @@ class EducationalFreshnessDecember7Test extends TestCase
         ];
         $this->plant('dec07-legality-main-render.json');
         (new Dec7)->run();
-        $this->get('/guides/'.self::LEGALITY)->assertOk()->assertSee('42 Min Read');
+        $this->get('/guides/'.self::LEGALITY)->assertOk()->assertSee('44 Min Read');
         $html = html_entity_decode((string) $this->row(self::LEGALITY)->content, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $this->assertStringContainsString('As of 7 December 2026', $html);
         foreach ($forbidden as $needle) {

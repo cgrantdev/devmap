@@ -31,7 +31,7 @@ class EducationalFreshnessNovember30Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [9639, '42 Min Read'],
+        self::LEGALITY => [9940, '44 Min Read'],
         self::COMPOUNDED => [4253, '19 Min Read'],
     ];
 
@@ -248,7 +248,7 @@ class EducationalFreshnessNovember30Test extends TestCase
         $markdown = (string) file_get_contents(resource_path('content/educational/'.self::LEGALITY.'.md'));
         $html = html_entity_decode((string) $this->get('/guides/'.self::LEGALITY)->assertOk()->getContent(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
-        $military = "\n## Military service members: the DoD list, WADA and two pending bills (as of 30 November 2026)\n";
+        $military = "\n## Military service members: the DoD list, WADA and three pending bills (as of 16 December 2026)\n";
         $brazil = "\n## Outside the U.S.: Brazil (as of 30 November 2026)\n";
         $this->assertSame(1, substr_count($markdown, $military));
         $this->assertSame(1, substr_count($markdown, $brazil));
@@ -279,7 +279,7 @@ class EducationalFreshnessNovember30Test extends TestCase
             'S. 4784 (reported text), has no peptide provision',
             'showed no conference report or enrolled text',
             'on 8 September 2026, to its Subcommittee on Health',
-            'Neither bill is law, and nothing below changes what applies to any service member today.',
+            'None is law, and nothing below changes what applies to any service member today.',
             '- DoD OPSS: see the dated military section below.',
             '“não têm registro na Anvisa”',
             'points to Resolução 4.622/2026 in Brazil’s Diário Oficial da União',
@@ -305,7 +305,7 @@ class EducationalFreshnessNovember30Test extends TestCase
         ] as $url) {
             $this->assertStringContainsString(htmlspecialchars($url, ENT_QUOTES), $stored, $url);
         }
-        $this->assertStringContainsString('42 Min Read', $html);
+        $this->assertStringContainsString('44 Min Read', $html);
     }
 
     public function test_compounded_guide_recall_section(): void
