@@ -32,7 +32,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [9940, '44 Min Read'],
+        self::LEGALITY => [10636, '47 Min Read'],
         self::COMPOUNDED => [4253, '19 Min Read'],
     ];
 
@@ -257,7 +257,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
             'Disclaimers that a product is for ‘research use only’ or ‘not for human use’ do not change whether a product is regulated as a therapeutic good.',
             '“1,180 presentations to NSW emergency departments associated with peptide use between 1 July 2025 and 30 September 2026,”',
             'As of **30 November 2026**, no final or revised version had been published',
-            '### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026)',
+            '### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026; FDA proposed-rule row added 16 December 2026)',
             'Not finalized as of 30 November 2026.',
             '8. **State boards answer separately.**',
         ] as $needle) {
@@ -280,7 +280,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
             $this->assertStringContainsString(htmlspecialchars($url, ENT_QUOTES), (string) $this->row(self::LEGALITY)->content, $url);
         }
         $this->assertStringContainsString('State actions on the draft HHS policy (as of 30 November 2026)', $html);
-        $this->assertStringContainsString('44 Min Read', $html);
+        $this->assertStringContainsString('47 Min Read', $html);
     }
 
     public function test_compounded_guide_kentucky_and_stakeholder_lines(): void
