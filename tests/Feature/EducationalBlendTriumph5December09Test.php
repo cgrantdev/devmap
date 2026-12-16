@@ -30,9 +30,9 @@ class EducationalBlendTriumph5December09Test extends TestCase
 
     private const OLD_SHA = '95bc357b5840a21fe7cbd8370cdded7a0145d87b6256c958f52738b818a4bbf2';
 
-    private const WORDS = 1314;
+    private const WORDS = 1533; // 14 Dec 2026 rat-study section (2026_12_14_210000)
 
-    private const READ_TIME = '6 Min Read';
+    private const READ_TIME = '7 Min Read'; // 14 Dec 2026 (2026_12_14_210000)
 
     private const KEY = 'blog:retatrutide-cagrilintide-blend.content';
 
@@ -110,6 +110,7 @@ class EducationalBlendTriumph5December09Test extends TestCase
             '2026_11_13_160000_clean_route_unsafe_category_slugs.php',
             '2026_11_24_120000_capital_precision_labs_compounds.php',
             'EducationalBlendTriumph5December09Seeder.php',
+            'EducationalGapHunterDecember14Seeder.php',
         ], $hits, 'the two November files name the product-category slug, not the blog row; only the 6 Oct publish migration and this batch\'s own seeder touch the blog');
         foreach (['2026_11_13_160000_clean_route_unsafe_category_slugs.php', '2026_11_24_120000_capital_precision_labs_compounds.php'] as $category) {
             $source = (string) file_get_contents(database_path('migrations/'.$category));
@@ -341,8 +342,8 @@ class EducationalBlendTriumph5December09Test extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\d\s*%|\blbs?\b|\bkg\b|\b863\b|\b800\b/i', $answers[2]);
 
         $keyPoints = $entry['key_points'];
-        $this->assertCount(5, $keyPoints);
-        $this->assertSame(self::KEY_POINT, end($keyPoints));
+        $this->assertCount(6, $keyPoints); // 14 Dec 2026 rat-study key point (2026_12_14_210000)
+        $this->assertSame(self::KEY_POINT, $keyPoints[4]); // 14 Dec 2026 added a sixth key point
         $this->assertStringNotContainsString('the checked record had no results', implode(' ', $keyPoints));
         $this->assertDoesNotMatchRegularExpression('/\d\s*%|superior|beat|better|winner|\bmg\b/i', end($keyPoints));
 
@@ -367,7 +368,7 @@ class EducationalBlendTriumph5December09Test extends TestCase
             'When checked on 9 December 2026, the ClinicalTrials.gov record had posted no results.',
             'TRIUMPH-5 compares retatrutide with tirzepatide and does not test cagrilintide or any blend.',
             'Lilly’s released figures, with their limits, are in [the retatrutide vs tirzepatide evidence note](/blog/retatrutide-vs-tirzepatide).',
-            'returned no registered study of that pairing on 5 October 2026.',
+            'returned no registered study of that pairing on 5 October 2026, and again on 14 December 2026.',
         ] as $needle) {
             $this->assertStringContainsString($needle, $section, $needle);
         }

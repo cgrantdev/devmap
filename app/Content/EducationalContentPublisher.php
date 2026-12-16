@@ -323,7 +323,7 @@ class EducationalContentPublisher
                 'og_title' => 'BPC-157 vs TB-500: What the Evidence Shows',
                 'og_description' => 'BPC-157 vs TB-500: what animal studies show, where human evidence stops, and why combination claims outrun the data.',
                 'blog_type' => 'Research',
-                'read_time' => '19 Min Read',
+                'read_time' => '20 Min Read',
                 'published_at' => '2026-09-29',
                 'author_name' => 'Peptidemap',
                 'tags' => ['BPC-157', 'TB-500', 'Thymosin beta-4', 'Evidence', 'WADA', 'FDA compounding'],
@@ -424,7 +424,7 @@ class EducationalContentPublisher
                     ['Where should I check status before believing a clinic ad?', 'FDA compounding / bulks / safety-risk pages first; then dated educational trackers; then counsel. On-site Peptidemap posts are context only—cross-check against primary FDA sources when making decisions.'],
                 ]),
             ],
-        ], self::evidenceNotes($host), self::octoberQaPieces($host), self::coaLiteracyAndIdentityNotes($host), self::bpc157VsGhkCu($host), self::aod9604VsTesamorelin($host), self::cagrisemaVsTirzepatide($host), self::orforglipronVsOralSemaglutide($host), self::compoundedGlp1Status($host), self::retatrutideSideEffectsTrialData($host), self::motsCVsNad($host), self::ipamorelinVsSermorelin($host), self::retatrutideVsSemaglutide($host), self::selankVsSemax($host), self::eloralintideVsPetrelintide($host), self::orforglipronVsOralSemaglutideCompare($host), self::compoundedVsRuoPeptides($host), self::sixPeptide503aExplainer($host));
+        ], self::evidenceNotes($host), self::octoberQaPieces($host), self::coaLiteracyAndIdentityNotes($host), self::bpc157VsGhkCu($host), self::aod9604VsTesamorelin($host), self::cagrisemaVsTirzepatide($host), self::orforglipronVsOralSemaglutide($host), self::compoundedGlp1Status($host), self::retatrutideSideEffectsTrialData($host), self::motsCVsNad($host), self::ipamorelinVsSermorelin($host), self::retatrutideVsSemaglutide($host), self::selankVsSemax($host), self::eloralintideVsPetrelintide($host), self::orforglipronVsOralSemaglutideCompare($host), self::compoundedVsRuoPeptides($host), self::sixPeptide503aExplainer($host), self::eloratzpExplainer($host));
     }
 
     /**
@@ -543,7 +543,7 @@ class EducationalContentPublisher
                 'og_title' => 'Retatrutide–Cagrilintide Blend: Catalog Name, Not a Published Trial',
                 'og_description' => 'A research blend named retatrutide plus cagrilintide is not a published trial. This note separates TRIUMPH, REDEFINE/CagriSema evidence from that label.',
                 'blog_type' => 'Research',
-                'read_time' => '6 Min Read',
+                'read_time' => '7 Min Read',
                 'published_at' => $published,
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -554,6 +554,7 @@ class EducationalContentPublisher
                     'REDEFINE-1’s −20.4% (treatment-policy) and −22.7% (trial-product) are cagrilintide with semaglutide.',
                     'Cagrilintide alone in REDEFINE-1 was −11.5% (treatment-policy) and −11.8% (trial-product).',
                     'TRIUMPH-5 compares retatrutide with tirzepatide and does not test cagrilintide or any blend. Lilly reported topline results on 7 December 2026 [company-reported]; they are not peer-reviewed.',
+                    'The only combined data found is one rat study (Nature Metabolism, 2026). No human trial of retatrutide with cagrilintide was registered on 14 December 2026.',
                 ],
                 'faq' => self::faq($host.'/blog/retatrutide-cagrilintide-blend#faq', [
                     ['Is a retatrutide–cagrilintide vial a published trial?', 'No. The product name is a catalog label. TRIUMPH studies retatrutide alone. REDEFINE’s combination, CagriSema, is cagrilintide with semaglutide, not retatrutide.'],
@@ -605,7 +606,7 @@ class EducationalContentPublisher
                 'og_title' => 'Eloralintide + Tirzepatide vs Retatrutide: What the Published Data Actually Show',
                 'og_description' => 'Eloralintide plus tirzepatide vs retatrutide: published trial figures, why TRIUMPH-1\'s 25.0% and 28.3% both fit, and why combo data are not head-to-heads.',
                 'blog_type' => 'Research',
-                'read_time' => '7 Min Read',
+                'read_time' => '8 Min Read',
                 'published_at' => $published,
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -622,6 +623,7 @@ class EducationalContentPublisher
                     ['What did EloraTZP report for eloralintide plus tirzepatide?', 'Lilly’s 30 September 2026 release (company-reported, not peer reviewed) reports an efficacy estimand of −23.3% for the highest listed combination of eloralintide plus tirzepatide at 48 weeks, versus −14.8% for tirzepatide alone and −3.0% for placebo, in 367 adults with obesity or overweight and type 2 diabetes.'],
                     ['Is that combination result a head-to-head with TRIUMPH-1?', 'No. EloraTZP phase 2b included type 2 diabetes, ran 48 weeks, and its table is an efficacy estimand. TRIUMPH-1 excluded diabetes, ran 80 weeks, and its lead figure is a treatment-regimen estimand. No published head-to-head of the combination versus retatrutide was identified.'],
                     ['What did TRIUMPH-2 report?', 'TRIUMPH-2 enrolled adults with type 2 diabetes, a closer population match for EloraTZP and still a different study. At 80 weeks the highest dose arm treatment-regimen change was −18.8% (placebo −5.1%). The efficacy estimand in the highest dose arm was −20.8% (placebo −4.0% on Lilly Medical).'],
+                    ['Has retatrutide been studied together with eloralintide?', 'No. ClinicalTrials.gov searches on 14 December 2026 for retatrutide AND eloralintide, and for the Lilly codes LY3437943 AND LY3841136, returned no registered study, and PubMed returned no study of the two given together. Lilly’s registered eloralintide combination trials pair it with tirzepatide or macupatide, not retatrutide.'],
                 ]),
             ],
         ];
@@ -1262,7 +1264,7 @@ class EducationalContentPublisher
                 'og_title' => 'Selank vs Semax: Two Russian Heptapeptides Compared',
                 'og_description' => 'Same Pro-Gly-Pro tail, different parents: small Russian studies, the one head-to-head imaging study, and FDA\'s 2023-2026 actions on Semax and Selank.',
                 'blog_type' => 'Research',
-                'read_time' => '20 Min Read',
+                'read_time' => '21 Min Read',
                 'published_at' => '2026-10-19',
                 'is_featured' => false,
                 'author_name' => 'Peptidemap',
@@ -1271,7 +1273,7 @@ class EducationalContentPublisher
                     'Selank (Thr-Lys-Pro-Arg-Pro-Gly-Pro) is a tuftsin analogue; Semax (Met-Glu-His-Phe-Pro-Gly-Pro) is an ACTH(4-10) analogue that keeps ACTH(4-7). Both end in Pro-Gly-Pro, added for stability, and both were developed at the Institute of Molecular Genetics, Russian Academy of Sciences.',
                     'Identifiers: Selank PubChem CID 11765600, CAS 129954-34-3; Semax PubChem CID 9811102, CAS 80714-61-0 (free base), per FDA\'s substance registry.',
                     'Proposed mechanisms come mostly from rodent and cell work, much of it developer-affiliated: GABA-A modulation and enkephalinase inhibition for Selank; BDNF and trkB signalling for Semax. FDA calls Semax\'s mechanisms poorly understood.',
-                    'Human evidence is small and mostly in Russian: two benzodiazepine-comparator studies for Selank and stroke studies without described randomization for Semax. One 52-person imaging study compared both with placebo; no study gave them together (PubMed and ClinicalTrials.gov, 19 October 2026).',
+                    'Human evidence is small and mostly in Russian: two benzodiazepine-comparator studies for Selank and stroke studies without described randomization for Semax. One 52-person imaging study compared both with placebo; no study gave them together (PubMed and ClinicalTrials.gov, 19 October 2026; rechecked 14 December 2026).',
                     'Semax was in 503A Category 2 from 29 September 2023. FDA staff proposed against 503A listing (memo dated 11 May 2026); the PCAC recommended it by a narrow majority on 24 July 2026. No final FDA action as of 19 October 2026.',
                     'FDA lists Selank acetate (TP-7) among substances that may present significant safety risks. Neither peptide is FDA- or EMA-approved, and research-use-only vials are not Russian-registered or compounded medicines.',
                 ],
@@ -1281,7 +1283,7 @@ class EducationalContentPublisher
                     ['Is Selank or Semax approved anywhere?', 'Russia only, as far as we found. FDA\'s July 2026 briefing says Semax is a registered drug in Russia. Peer-reviewed reviews describe Selank as approved in Russia; we could not open the Russian register to confirm that entry on 19 October 2026. Neither appears in Drugs@FDA or in EMA\'s centralised medicines table.'],
                     ['Where does Semax stand for compounding in the US?', 'Semax is not on the 503A bulks list as of 19 October 2026, and FDA says it has no USP or NF monograph and is not a component of an FDA-approved drug. FDA placed Semax in 503A Category 2 on 29 September 2023, and the nominations were later withdrawn. FDA staff proposed against listing it. On 24 July 2026 the Pharmacy Compounding Advisory Committee recommended adding it by a narrow majority, but the vote is advisory and no final FDA action was found.'],
                     ['Where does Selank stand with FDA?', 'FDA lists Selank acetate (TP-7) among substances that may present significant safety risks, citing possible immunogenicity and a lack of human safety information. It is not on the 503A bulks list or in FDA\'s 503A or 503B category lists, and it was not on the July 2026 advisory committee agenda.'],
-                    ['Has any study compared or combined Selank and Semax?', 'One small study compared them. In 52 healthy participants, it measured brain connectivity on MRI minutes after Semax, Selank or placebo, with no clinical outcome. Some animal and test-tube studies tested both in parallel. We found no study of the two given together, and no registered trial of either, in PubMed and ClinicalTrials.gov searches on 19 October 2026.'],
+                    ['Has any study compared or combined Selank and Semax?', 'One small study compared them. In 52 healthy participants, it measured brain connectivity on MRI minutes after Semax, Selank or placebo, with no clinical outcome. Some animal and test-tube studies tested both in parallel. We found no study of the two given together, and no registered trial of either, in PubMed and ClinicalTrials.gov searches on 19 October 2026, and a recheck on 14 December 2026 found the same.'],
                     ['Which one is better?', 'This page does not rank them. They come from different parent molecules, were studied in different patient groups, mostly in small Russian-language studies, and have no head-to-head clinical trial. Neither has controlled human evidence for the memory, focus or mood claims common in marketing.'],
                     ['Is a research-use-only vial the same as the Russian medicine?', 'No. The Russian products are registered medicines made under that country\'s rules. A research-use-only vial is neither a Russian-registered medicine nor a compounded or FDA-approved drug, and FDA found that none of the websites it searched said whether their Semax was the free base or a salt. None of the studies on this page describe the identity, purity or sterility of a research-labelled product.'],
                 ]),
@@ -1463,6 +1465,51 @@ class EducationalContentPublisher
                     ['Is it final?', 'No. It is a draft, interim, non-binding policy with a two-week comment window [2] [primary].'],
                     ['Are blends covered?', 'No. The draft requires a single listed active ingredient [1] [primary].'],
                     ['Does it cover RUO-labelled products?', 'No. Its terms require 503A compounding, a patient-specific prescription and registered CGMP sourcing [1] [primary].'],
+                ]),
+            ],
+        ];
+    }
+
+    /**
+     * EloraTZP (eloralintide plus tirzepatide) explainer, Gap Hunter brief A
+     * of 14 Dec 2026. Registry records read 14 December 2026. Body lives in
+     * resources/content/educational. read_time is ceil(rendered words/230),
+     * body text plus sources. Company-only figures carry [company-reported].
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function eloratzpExplainer(string $host): array
+    {
+        return [
+            [
+                'kind' => 'blog',
+                'file' => 'eloratzp-eloralintide-plus-tirzepatide-what-is-published.md',
+                'image_file' => 'eloratzp-eloralintide-plus-tirzepatide-what-is-published.png',
+                'slug' => 'eloratzp-eloralintide-plus-tirzepatide-what-is-published',
+                'h1' => 'EloraTZP: Eloralintide Plus Tirzepatide, What Is Published',
+                'lede' => 'EloraTZP is Lilly\'s investigational combination of eloralintide and tirzepatide. This note lists its registered trials, separates company-reported results from published ones, and names what has not been studied together.',
+                'seo_title' => 'EloraTZP: Eloralintide Plus Tirzepatide, What Is Published',
+                'seo_description' => 'Registered trials of eloralintide with tirzepatide (EloraTZP), what is company-reported versus published, and what has not been studied together.',
+                'og_title' => 'EloraTZP: Eloralintide Plus Tirzepatide, What Is Published',
+                'og_description' => 'EloraTZP trials from the registry: two phase 1, one phase 2, two phase 3. What Lilly reported, what is peer-reviewed, and what is not studied.',
+                'blog_type' => 'Research',
+                'read_time' => '6 Min Read',
+                'published_at' => '2026-12-14',
+                'is_featured' => false,
+                'author_name' => 'Peptidemap',
+                'tags' => ['EloraTZP', 'Eloralintide', 'Tirzepatide', 'AMPLIFY', 'Amylin', 'Registry'],
+                'key_points' => [
+                    'EloraTZP is Lilly\'s investigational combination of eloralintide and tirzepatide. It is not approved and is not a catalog product.',
+                    'ClinicalTrials.gov lists two completed phase 1 studies, a completed phase 2 trial in type 2 diabetes, and two phase 3 trials, AMPLIFY-2 (recruiting) and AMPLIFY-1 (not yet recruiting), as of 14 December 2026. None has posted results.',
+                    'The phase 2 results are company-reported: an efficacy estimand of −23.3% in the highest listed combination arm versus −14.8% for tirzepatide alone at 48 weeks [company-reported]. No peer-reviewed paper was found.',
+                    'Retatrutide with eloralintide, cagrilintide with eloralintide, and any research-vial blend have no registered trial.',
+                    'A within-trial contrast is not a ranking against other programmes. This note is not medical advice.',
+                ],
+                'faq' => self::faq($host.'/blog/eloratzp-eloralintide-plus-tirzepatide-what-is-published#faq', [
+                    ['What is EloraTZP?', 'EloraTZP is Eli Lilly\'s investigational combination of eloralintide, a selective amylin receptor agonist, and tirzepatide, a dual GIP and GLP-1 receptor agonist. Its phase 3 trials list the intervention code LY900043. It is not approved and is not a catalog product.'],
+                    ['Has eloralintide been studied together with tirzepatide?', 'Yes. ClinicalTrials.gov lists two completed phase 1 studies (NCT06345066 and NCT06916065), a completed phase 2 trial in adults with type 2 diabetes (NCT06603571), and two phase 3 trials, AMPLIFY-2 (NCT07881458, recruiting) and AMPLIFY-1 (NCT07881432, not yet recruiting), as of 14 December 2026. None has posted results.'],
+                    ['Are the phase 2 results peer-reviewed?', 'No peer-reviewed paper was found as of 14 December 2026. The figures come from Lilly\'s 30 September 2026 release and EASD presentation [company-reported]: an efficacy estimand of −23.3% for the highest listed combination arm versus −14.8% for tirzepatide alone and −3.0% for placebo at 48 weeks, in adults with type 2 diabetes.'],
+                    ['Has retatrutide been studied with eloralintide?', 'No. ClinicalTrials.gov returned no registered study of retatrutide with eloralintide on 14 December 2026, and PubMed returned no study of the two given together. Lilly\'s eloralintide combination trials pair it with tirzepatide or macupatide.'],
                 ]),
             ],
         ];

@@ -280,7 +280,7 @@ class EducationalContentTest extends TestCase
         $this->assertFileExists(public_path(ltrim($beginner->cover, '/')));
         $this->assertFileExists(public_path(ltrim($legality->cover, '/')));
 
-        $newestSlug = 'hhs-503a-peptide-enforcement-discretion-2026';
+        $newestSlug = 'eloratzp-eloralintide-plus-tirzepatide-what-is-published';
         $newestImage = '/images/educational/'.$newestSlug.'.png';
 
         $this->get('/blogs')->assertOk()->assertInertia(fn ($page) => $page
@@ -288,45 +288,49 @@ class EducationalContentTest extends TestCase
             ->missing('featured')
             ->where('blogs.data.0.slug', $newestSlug)
             ->where('blogs.data.0.image', $newestImage)
-            ->where('blogs.data.1.slug', 'orforglipron-vs-oral-semaglutide-compare')
-            ->where('blogs.data.1.image', '/images/educational/orforglipron-vs-oral-semaglutide-compare.png')
-            ->where('blogs.data.2.slug', 'eloralintide-vs-petrelintide')
-            ->where('blogs.data.2.image', '/images/educational/eloralintide-vs-petrelintide.png')
-            ->where('blogs.data.3.slug', 'selank-vs-semax')
-            ->where('blogs.data.3.image', '/images/educational/selank-vs-semax.png')
-            ->where('blogs.data.4.slug', 'retatrutide-vs-semaglutide')
-            ->where('blogs.data.4.image', '/images/educational/retatrutide-vs-semaglutide.png')
-            ->where('blogs.data.5.slug', 'ipamorelin-vs-sermorelin')
-            ->where('blogs.data.5.image', '/images/educational/ipamorelin-vs-sermorelin.png')
-            ->where('blogs.data.6.slug', 'mots-c-vs-nad')
-            ->where('blogs.data.6.image', '/images/educational/mots-c-vs-nad.png')
-            ->where('blogs.data.7.slug', 'retatrutide-side-effects-trial-data')
-            ->where('blogs.data.7.image', '/images/educational/retatrutide-side-effects-trial-data.png')
-            ->where('blogs.data.8.slug', 'compounded-glp-1-status')
-            ->where('blogs.data.8.image', '/images/educational/compounded-glp-1-status.png')
-            ->where('blogs.data.9.slug', 'orforglipron-vs-oral-semaglutide')
-            ->where('blogs.data.9.image', '/images/educational/orforglipron-vs-oral-semaglutide.png')
-            ->where('blogs.data.10.slug', 'cagrisema-vs-tirzepatide')
-            ->where('blogs.data.10.image', '/images/educational/cagrisema-vs-tirzepatide.png')
-            ->where('blogs.data.11.slug', 'aod-9604-vs-tesamorelin')
-            ->where('blogs.data.11.image', '/images/educational/aod-9604-vs-tesamorelin.png')
-            ->where('blogs.data.12.slug', 'bpc-157-vs-ghk-cu')
-            ->where('blogs.data.12.image', '/images/educational/bpc-157-vs-ghk-cu.png')
-            ->where('blogs.data.13.slug', 'retatrutide-testing-coa-limits')
-            ->where('blogs.data.13.image', '/images/educational/retatrutide-testing-coa-limits.png')
-            ->where('blogs.data.14.slug', 'cjc-1295-dac-vs-no-dac')
-            ->where('blogs.data.15.slug', 'eloralintide-tirzepatide-vs-retatrutide')
+            ->where('blogs.data.1.slug', 'hhs-503a-peptide-enforcement-discretion-2026')
+            ->where('blogs.data.1.image', '/images/educational/hhs-503a-peptide-enforcement-discretion-2026.png')
+            ->where('blogs.data.2.slug', 'orforglipron-vs-oral-semaglutide-compare')
+            ->where('blogs.data.2.image', '/images/educational/orforglipron-vs-oral-semaglutide-compare.png')
+            ->where('blogs.data.3.slug', 'eloralintide-vs-petrelintide')
+            ->where('blogs.data.3.image', '/images/educational/eloralintide-vs-petrelintide.png')
+            ->where('blogs.data.4.slug', 'selank-vs-semax')
+            ->where('blogs.data.4.image', '/images/educational/selank-vs-semax.png')
+            ->where('blogs.data.5.slug', 'retatrutide-vs-semaglutide')
+            ->where('blogs.data.5.image', '/images/educational/retatrutide-vs-semaglutide.png')
+            ->where('blogs.data.6.slug', 'ipamorelin-vs-sermorelin')
+            ->where('blogs.data.6.image', '/images/educational/ipamorelin-vs-sermorelin.png')
+            ->where('blogs.data.7.slug', 'mots-c-vs-nad')
+            ->where('blogs.data.7.image', '/images/educational/mots-c-vs-nad.png')
+            ->where('blogs.data.8.slug', 'retatrutide-side-effects-trial-data')
+            ->where('blogs.data.8.image', '/images/educational/retatrutide-side-effects-trial-data.png')
+            ->where('blogs.data.9.slug', 'compounded-glp-1-status')
+            ->where('blogs.data.9.image', '/images/educational/compounded-glp-1-status.png')
+            ->where('blogs.data.10.slug', 'orforglipron-vs-oral-semaglutide')
+            ->where('blogs.data.10.image', '/images/educational/orforglipron-vs-oral-semaglutide.png')
+            ->where('blogs.data.11.slug', 'cagrisema-vs-tirzepatide')
+            ->where('blogs.data.11.image', '/images/educational/cagrisema-vs-tirzepatide.png')
+            ->where('blogs.data.12.slug', 'aod-9604-vs-tesamorelin')
+            ->where('blogs.data.12.image', '/images/educational/aod-9604-vs-tesamorelin.png')
+            ->where('blogs.data.13.slug', 'bpc-157-vs-ghk-cu')
+            ->where('blogs.data.13.image', '/images/educational/bpc-157-vs-ghk-cu.png')
+            ->where('blogs.data.14.slug', 'retatrutide-testing-coa-limits')
+            ->where('blogs.data.14.image', '/images/educational/retatrutide-testing-coa-limits.png')
+            ->where('blogs.data.15.slug', 'cjc-1295-dac-vs-no-dac')
+            ->where('blogs.data.16.slug', 'eloralintide-tirzepatide-vs-retatrutide')
         );
 
         $this->get('/blogs?page=2')->assertOk()->assertInertia(fn ($page) => $page
-            ->where('blogs.data.0.slug', 'glow-vs-klow')
-            ->where('blogs.data.0.image', '/images/educational/glow-vs-klow.png')
-            ->where('blogs.data.1.slug', 'tesamorelin-vs-sermorelin')
-            ->where('blogs.data.1.image', '/images/educational/tesamorelin-vs-sermorelin.png')
-            ->where('blogs.data.2.slug', 'bpc-157-vs-tb-500-evidence')
-            ->where('blogs.data.2.image', $evidencePath)
-            ->where('blogs.data.3.slug', 'how-to-verify-a-peptide-vendor-certificate-of-analysis')
-            ->where('blogs.data.3.image', '/images/educational/how-to-verify-a-peptide-vendor-certificate-of-analysis.png')
+            ->where('blogs.data.0.slug', 'orforglipron-vs-tirzepatide')
+            ->where('blogs.data.0.image', '/images/educational/orforglipron-vs-tirzepatide.png')
+            ->where('blogs.data.1.slug', 'glow-vs-klow')
+            ->where('blogs.data.1.image', '/images/educational/glow-vs-klow.png')
+            ->where('blogs.data.2.slug', 'tesamorelin-vs-sermorelin')
+            ->where('blogs.data.2.image', '/images/educational/tesamorelin-vs-sermorelin.png')
+            ->where('blogs.data.3.slug', 'bpc-157-vs-tb-500-evidence')
+            ->where('blogs.data.3.image', $evidencePath)
+            ->where('blogs.data.4.slug', 'how-to-verify-a-peptide-vendor-certificate-of-analysis')
+            ->where('blogs.data.4.image', '/images/educational/how-to-verify-a-peptide-vendor-certificate-of-analysis.png')
         );
 
         $this->get('/news')->assertOk()->assertInertia(fn ($page) => $page
@@ -334,25 +338,26 @@ class EducationalContentTest extends TestCase
             ->missing('featuredBlogs')
             ->where('latestBlogs.0.slug', $newestSlug)
             ->where('latestBlogs.0.image', $newestImage)
-            ->where('latestBlogs.1.slug', 'orforglipron-vs-oral-semaglutide-compare')
-            ->where('latestBlogs.2.slug', 'eloralintide-vs-petrelintide')
-            ->where('latestBlogs.3.slug', 'selank-vs-semax')
-            ->where('latestBlogs.4.slug', 'retatrutide-vs-semaglutide')
-            ->where('latestBlogs.5.slug', 'ipamorelin-vs-sermorelin')
-            ->where('latestBlogs.6.slug', 'mots-c-vs-nad')
-            ->where('latestBlogs.7.slug', 'retatrutide-side-effects-trial-data')
-            ->where('latestBlogs.8.slug', 'compounded-glp-1-status')
-            ->where('latestBlogs.9.slug', 'orforglipron-vs-oral-semaglutide')
-            ->where('latestBlogs.10.slug', 'cagrisema-vs-tirzepatide')
-            ->where('latestBlogs.11.slug', 'aod-9604-vs-tesamorelin')
-            ->where('latestBlogs.12.slug', 'bpc-157-vs-ghk-cu')
-            ->where('latestBlogs.13.slug', 'retatrutide-testing-coa-limits')
-            ->where('latestBlogs.14.slug', 'cjc-1295-dac-vs-no-dac')
-            ->where('latestBlogs.15.slug', 'eloralintide-tirzepatide-vs-retatrutide')
-            ->where('latestBlogs.21.slug', 'tesamorelin-vs-sermorelin')
-            ->where('latestBlogs.22.slug', 'bpc-157-vs-tb-500-evidence')
-            ->where('latestBlogs.23.slug', 'how-to-verify-a-peptide-vendor-certificate-of-analysis')
-            ->where('latestBlogs.24.slug', 'fda-peptide-reclassification-2026-what-researchers-need-to-know')
+            ->where('latestBlogs.1.slug', 'hhs-503a-peptide-enforcement-discretion-2026')
+            ->where('latestBlogs.2.slug', 'orforglipron-vs-oral-semaglutide-compare')
+            ->where('latestBlogs.3.slug', 'eloralintide-vs-petrelintide')
+            ->where('latestBlogs.4.slug', 'selank-vs-semax')
+            ->where('latestBlogs.5.slug', 'retatrutide-vs-semaglutide')
+            ->where('latestBlogs.6.slug', 'ipamorelin-vs-sermorelin')
+            ->where('latestBlogs.7.slug', 'mots-c-vs-nad')
+            ->where('latestBlogs.8.slug', 'retatrutide-side-effects-trial-data')
+            ->where('latestBlogs.9.slug', 'compounded-glp-1-status')
+            ->where('latestBlogs.10.slug', 'orforglipron-vs-oral-semaglutide')
+            ->where('latestBlogs.11.slug', 'cagrisema-vs-tirzepatide')
+            ->where('latestBlogs.12.slug', 'aod-9604-vs-tesamorelin')
+            ->where('latestBlogs.13.slug', 'bpc-157-vs-ghk-cu')
+            ->where('latestBlogs.14.slug', 'retatrutide-testing-coa-limits')
+            ->where('latestBlogs.15.slug', 'cjc-1295-dac-vs-no-dac')
+            ->where('latestBlogs.16.slug', 'eloralintide-tirzepatide-vs-retatrutide')
+            ->where('latestBlogs.22.slug', 'tesamorelin-vs-sermorelin')
+            ->where('latestBlogs.23.slug', 'bpc-157-vs-tb-500-evidence')
+            ->where('latestBlogs.24.slug', 'how-to-verify-a-peptide-vendor-certificate-of-analysis')
+            ->where('latestBlogs.25.slug', 'fda-peptide-reclassification-2026-what-researchers-need-to-know')
         );
 
         $this->get('/guides')->assertOk()->assertInertia(fn ($page) => $page
@@ -1969,10 +1974,10 @@ class EducationalContentTest extends TestCase
 
         $markdown = (string) file_get_contents(resource_path('content/educational/'.$slug.'.md'));
         $words = $this->renderedWordCount($markdown);
-        $this->assertSame(4591, $words);
+        $this->assertSame(4678, $words);
         $this->assertSame(((int) ceil($words / 230)).' Min Read', $entry['read_time']);
-        $this->assertSame('20 Min Read', $entry['read_time']);
-        $this->assertSame('20 Min Read', $blog->read_time);
+        $this->assertSame('21 Min Read', $entry['read_time']);
+        $this->assertSame('21 Min Read', $blog->read_time);
         $this->assertStringNotContainsString('<!--', $markdown);
         $this->assertStringNotContainsString('/workspace', $markdown);
         $this->assertDoesNotMatchRegularExpression('/\A---\n/', $markdown);
@@ -2226,7 +2231,7 @@ class EducationalContentTest extends TestCase
         $expected = [
             'orforglipron-vs-tirzepatide' => [1496, '7 Min Read'],
             'cagrilintide-vs-eloralintide' => [1486, '7 Min Read'],
-            'eloralintide-tirzepatide-vs-retatrutide' => [1458, '7 Min Read'],
+            'eloralintide-tirzepatide-vs-retatrutide' => [1765, '8 Min Read'],
         ];
 
         foreach ($expected as $slug => [$words, $readTime]) {
