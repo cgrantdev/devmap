@@ -114,6 +114,8 @@ Among the 14 PubMed records:
 - **Animal and cell studies tested them in parallel.** These include the 2001 enzyme assay above, a rat Parkinson's-model study in which neither peptide changed motor activity and Selank reduced anxiety-like behaviour (paper, abstract, animal-only, developer-affiliated), and a mouse stem-cell toxicity screen (paper, abstract, animal/cell, developer-affiliated).
 - **No study gave them together.** We found no study of a Selank-plus-Semax combination in humans or animals.
 
+**Not studied together: rechecked 14 December 2026.** A ClinicalTrials.gov search for selank AND semax returned no registered study, and a search for either name returned no study using it as an intervention. PubMed still returned 14 records mentioning both. None gave the two together. The one human study that placed both in a single design, the 2020 connectivity study (PMID 32342318), gave each peptide separately against placebo. Selank-plus-Semax products are a marketing pairing, not a tested combination.
+
 So the claim that the two "work together" or should be combined is not based on a direct test. Combination products exist on the market anyway: FDA's briefing notes that Semax is "marketed as single ingredient formulations and in combination with selank" (FDA document). A 2020 study from Belgium's national public health institute identified Selank and Semax in two seized "suspicious preparations" and urged control laboratories to be ready to identify such peptides (paper, abstract).
 
 ## Regulatory status, with dates
@@ -202,7 +204,7 @@ FDA lists Selank acetate (TP-7) among substances that may present significant sa
 
 ### Has any study compared or combined Selank and Semax?
 
-One small study compared them. In 52 healthy participants, it measured brain connectivity on MRI minutes after Semax, Selank or placebo, with no clinical outcome. Some animal and test-tube studies tested both in parallel. We found no study of the two given together, and no registered trial of either, in PubMed and ClinicalTrials.gov searches on 19 October 2026.
+One small study compared them. In 52 healthy participants, it measured brain connectivity on MRI minutes after Semax, Selank or placebo, with no clinical outcome. Some animal and test-tube studies tested both in parallel. We found no study of the two given together, and no registered trial of either, in PubMed and ClinicalTrials.gov searches on 19 October 2026, and a recheck on 14 December 2026 found the same.
 
 ### Which one is better?
 

@@ -132,6 +132,10 @@ A July 2026 advisory committee vote does not change this picture. The PCAC voted
 
 **Educational takeaway:** Treat “Wolverine stack” claims as **untested hypotheses**, not as evidence-based regimens. This page intentionally does not provide combination ratios, schedules, or administration guidance.
 
+### What about adding Cartalax?
+
+Some catalogs list a three-part blend that adds Cartalax, a short peptide from the Russian bioregulator literature, to BPC-157 and TB-500. Cartalax has no combination data. We found no study of the three together and no study pairing Cartalax with either peptide. On 14 December 2026, a PubMed search for “cartalax” returned six records, mostly cell- and tissue-culture work, none of them a human trial and none involving BPC-157 or TB-500. A PubMed search pairing BPC-157 with Cartalax returned no records, and ClinicalTrials.gov listed no study of Cartalax as an intervention. The only combination data on this page is the rat study of BPC-157 with TB-500 above, and it found no added benefit. A third peptide in the vial adds another untested variable, not evidence.
+
 ## FDA / sport context
 
 Regulatory status changes; verify current primary sources before relying on any summary, including this one.

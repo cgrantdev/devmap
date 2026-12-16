@@ -42,7 +42,13 @@ Under the treatment-policy estimand, estimated mean change in body weight at wee
 
 ClinicalTrials.gov NCT06662383 is titled TRIUMPH-5. The official title is a phase 3, randomized, double-blind study of the efficacy and safety of retatrutide compared with tirzepatide in adults who have obesity. Status fetched on 5 October 2026: ACTIVE_NOT_RECRUITING. Estimated enrollment: 800. Arms listed: retatrutide (experimental) and tirzepatide (active comparator). Primary outcome: percent change from baseline in body weight at week 80. The record does not list cagrilintide as an intervention. On 7 December 2026, Lilly reported topline results from TRIUMPH-5 [company-reported]. Those results have not been peer-reviewed. When checked on 9 December 2026, the ClinicalTrials.gov record had posted no results. TRIUMPH-5 compares retatrutide with tirzepatide and does not test cagrilintide or any blend. Lilly’s released figures, with their limits, are in [the retatrutide vs tirzepatide evidence note](/blog/retatrutide-vs-tirzepatide).
 
-A ClinicalTrials.gov search for both “retatrutide” and “cagrilintide” returned no registered study of that pairing on 5 October 2026. Catalog co-vialing is not a substitute for a registered combination trial.
+A ClinicalTrials.gov search for both “retatrutide” and “cagrilintide” returned no registered study of that pairing on 5 October 2026, and again on 14 December 2026. Catalog co-vialing is not a substitute for a registered combination trial.
+
+## Is there any combined data? One rat study
+
+The only published study of the pair that we found is an animal study. Petersen and colleagues (*Nature Metabolism*, October 2026; DOI [10.1038/s42255-026-01603-y](https://doi.org/10.1038/s42255-026-01603-y); PMID 42744908) gave retatrutide and cagrilintide together to diet-induced obese male rats. The abstract reports that daily co-administration “produces dose-dependent reductions in body weight and food intake that exceed both equimolar monotherapies and matched-dose comparator combinations incorporating semaglutide or tirzepatide,” and that markers such as cholesterol, triglycerides and insulin improved. The authors describe these as “preclinical findings.”
+
+This is a rat study, not a human trial. It used male rats only and its own research dosing, and it reports no human safety, tolerability, or weight result. It did not test a catalog vial, and it does not show what the pair would do in people. Several authors disclose biotech co-founder roles or industry fees or research support in the paper. A PubMed search on 14 December 2026 found no human study of the two given together.
 
 ## Why these percents cannot be applied to a blend
 
@@ -76,3 +82,5 @@ Educational only. Not medical advice.
 13. Eli Lilly and Company (company-reported). Lilly's triple agonist, retatrutide, delivered powerful weight loss in pivotal Phase 3 obesity trial, 21 May 2026. https://investor.lilly.com/news-releases/news-release-details/lillys-triple-agonist-retatrutide-delivered-powerful-weight-loss
 14. Eli Lilly and Company (company-reported). Lilly's triple agonist, retatrutide, successful in two additional Phase 3 obesity trials, delivering significant improvements in weight and A1C, 23 July 2026. https://investor.lilly.com/news-releases/news-release-details/lillys-triple-agonist-retatrutide-successful-two-additional
 15. Eli Lilly and Company (company-reported). Press release on TRIUMPH-5 topline results, 7 December 2026. [investor.lilly.com](https://investor.lilly.com/news-releases/news-release-details/lillys-retatrutide-first-therapy-deliver-superior-weight-loss-vs)
+16. Petersen J, Merrild C, Holm SK, et al. Cagrilintide and retatrutide combination therapy enhances weight loss and metabolic outcomes in obese male rats. *Nat Metab* 2026;8(10):2069-2083. Animal study. DOI [10.1038/s42255-026-01603-y](https://doi.org/10.1038/s42255-026-01603-y). [pubmed.ncbi.nlm.nih.gov](https://pubmed.ncbi.nlm.nih.gov/42744908/)
+17. ClinicalTrials.gov search “retatrutide AND cagrilintide”, 14 December 2026 (0 studies). [clinicaltrials.gov](https://clinicaltrials.gov/)
