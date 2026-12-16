@@ -17,9 +17,9 @@ use Illuminate\Validation\ValidationException;
  * vendor-coas/{brand_id}/, like the other site uploads.
  *
  * Once the vendor page migration has run, a COA can also name the listing
- * it is for and its batch: the vendor page's price table shows the newest
- * approved COA of each listing (Advantage Collective spec, Dec 7 2026).
- * The listing must be one of the vendor's own.
+ * it is for and its batch (Advantage Collective spec, Dec 7 2026). The
+ * vendor page's price table showed it until that table came off on
+ * Dec 15 2026. The listing must be one of the vendor's own.
  */
 class CoaUpload
 {

@@ -1589,16 +1589,13 @@ class ProductsController extends Controller
             $ratingSources
         )));
         $pageCoupon = VendorCoupon::active($pageSetting);
-        $pageCurrency = Currency::forVendor((string) $brand->slug, $pageSetting?->location?->name);
         $pricesChecked = PriceCheck::latest(PriceCheck::importedAt((int) $brand->id), $pageSetting)['checked'];
-        $pricesCheckedLabel = $pricesChecked ? 'Prices checked '.VendorPageData::date($pricesChecked) : null;
         // Every listing the grid can show, whatever the filters.
         $listingCount = $request->hasAny(['search', 'use', 'type', 'location', 'verification', 'cost_min', 'cost_max', 'in_stock'])
             ? Product::visible()->where('brand_id', $brand->id)->where('status', 'active')->where('price', '>', 0)->count()
             : (int) $products->total();
         $shipsTo = $pageSetting ? $pageSetting->shipsToLocations()->pluck('name')->values()->all() : [];
         $shipsAbroad = VendorPageData::shipsAbroad($shipsTo, $location?->name);
-        $priceTable = PriceTable::build($brand, $rankSlice, $pageCoupon, $pageCurrency, $pricesCheckedLabel, $listingCount);
         $similarVendors = SimilarVendors::build($brand, $pageSetting, $pageSetting?->location?->name, $listingCount, $rankSlice, $pageCoupon);
 
         // Get discount code: check for active deal first, then vendorSetting coupon_code, then default to PMAP
@@ -1977,9 +1974,10 @@ class ProductsController extends Controller
                 ]),
             // The vendor page sections (Advantage Collective spec, Dec 7
             // 2026). A section with no data is null and does not render.
+            // The price table came off on Dec 15 2026 at the agency's
+            // say-so: the product grid already shows every price.
             'vendorPage' => [
                 'trust' => VendorPageData::trustLine($brand, $pageSetting, $location?->name, $ratingSources, $pricesChecked),
-                'price_table' => $priceTable,
                 'listing_count' => $listingCount,
                 'similar' => $similarVendors,
                 'reputation' => VendorPageData::reputation($pageSetting, $ratingSources),

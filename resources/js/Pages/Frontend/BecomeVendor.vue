@@ -858,7 +858,7 @@
               </div>
               <h2 class="text-2xl font-semibold text-slate-900 tracking-tight">Connect your store</h2>
               <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                Almost there. We use a WooCommerce REST API key to:
+                Almost there. We connect to your store to:
               </p>
               <ul class="mt-2 space-y-1.5 text-sm text-slate-600">
                 <li class="flex items-start gap-2">
@@ -879,8 +879,36 @@
               </p>
             </div>
 
+            <!-- Can we read your products? (Dec 2026) Most stores need no
+                 key: the check finds a WooCommerce or Shopify store, a
+                 product list, or product pages, and shows what it found. -->
+            <div class="rounded-lg border border-slate-200 bg-white p-5">
+              <h3 class="text-sm font-semibold text-slate-800">Check your store</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-3">We look for your products the way we would import them. Most stores need nothing else.</p>
+              <CatalogCheck
+                check-url="/become-a-vendor/check-store"
+                :initial-url="formData.website"
+                label="Your store's address, or a link to your product list"
+                found-hint="Nothing else to do. Your products import after your account is approved, then update once a day."
+                @result="onCatalogResult"
+              />
+              <p v-if="fieldErrors.catalogCheckToken" class="text-xs text-rose-600 mt-2">{{ fieldErrors.catalogCheckToken }}</p>
+            </div>
+
             <form @submit.prevent="handleStep4Submit" class="space-y-6">
-              <!-- Written guide (always visible, primary content) -->
+              <!-- WooCommerce key: optional once the check found the products. -->
+              <div class="rounded-lg border border-slate-200">
+                <button
+                  type="button"
+                  class="w-full flex items-center justify-between gap-3 px-5 py-3 text-left"
+                  :aria-expanded="showWooKeys ? 'true' : 'false'"
+                  @click="showWooKeys = !showWooKeys"
+                >
+                  <span class="text-sm font-semibold text-slate-800">{{ catalogFound ? 'Prefer a WooCommerce key? (optional)' : 'Or connect with a WooCommerce key' }}</span>
+                  <svg :class="['w-4 h-4 text-slate-500 transition-transform', showWooKeys ? 'rotate-180' : '']" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              <div v-show="showWooKeys" class="px-5 pb-5 space-y-6">
+              <!-- Written guide -->
               <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-sm font-semibold text-slate-800">How to get your REST API key</h3>
@@ -971,13 +999,13 @@
               <!-- API Key input fields -->
               <div class="space-y-4" :class="{ 'opacity-50 pointer-events-none': formData.refuseApiAccess }">
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Consumer Key <span v-if="!formData.refuseApiAccess" class="text-rose-500">*</span></label>
+                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Consumer Key <span v-if="keysRequired" class="text-rose-500">*</span></label>
                   <div class="relative">
                     <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                     <input
                       v-model="formData.apiConsumerKey"
                       type="text"
-                      :required="!formData.refuseApiAccess"
+                      :required="keysRequired"
                       :disabled="formData.refuseApiAccess"
                       placeholder="ck_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                       :class="['w-full pl-11 pr-4 py-2.5 border rounded-lg font-mono text-sm focus:outline-none focus:ring-2', (consumerKeyInvalid || fieldErrors.apiConsumerKey) ? 'border-rose-300 focus:ring-rose-300' : 'border-slate-300 focus:ring-slate-400']"
@@ -987,13 +1015,13 @@
                   <p v-else-if="consumerKeyInvalid" class="text-xs text-rose-600 mt-1">Consumer Key must start with <code>ck_</code></p>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Consumer Secret <span v-if="!formData.refuseApiAccess" class="text-rose-500">*</span></label>
+                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Consumer Secret <span v-if="keysRequired" class="text-rose-500">*</span></label>
                   <div class="relative">
                     <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     <input
                       v-model="formData.apiConsumerSecret"
                       type="password"
-                      :required="!formData.refuseApiAccess"
+                      :required="keysRequired"
                       :disabled="formData.refuseApiAccess"
                       placeholder="cs_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                       :class="['w-full pl-11 pr-4 py-2.5 border rounded-lg font-mono text-sm focus:outline-none focus:ring-2', (consumerSecretInvalid || fieldErrors.apiConsumerSecret) ? 'border-rose-300 focus:ring-rose-300' : 'border-slate-300 focus:ring-slate-400']"
@@ -1013,9 +1041,11 @@
                   </div>
                 </div>
               </div>
+              </div>
+              </div>
 
-              <!-- Opt-out: refuse API access -->
-              <div class="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
+              <!-- Opt-out: refuse API access (not needed once the check found the products) -->
+              <div v-if="!catalogFound" class="rounded-lg border border-slate-200 bg-slate-50/50 p-4">
                 <label class="flex items-start gap-3 cursor-pointer">
                   <input
                     v-model="formData.refuseApiAccess"
@@ -1032,6 +1062,10 @@
                   </div>
                 </label>
               </div>
+
+              <p v-if="step4Invalid && !isSubmitting" class="text-xs text-slate-500 text-right">
+                To finish: check your store above, add a WooCommerce key, or tick the box to update your products by hand.
+              </p>
 
               <!-- Navigation Buttons -->
               <div class="flex items-center justify-between mt-8 pt-6 border-t border-slate-200">
@@ -1260,6 +1294,7 @@ import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import VendorStorefrontPreview from '@/components/VendorStorefrontPreview.vue';
 import BusinessHoursEditor from '@/components/BusinessHoursEditor.vue';
 import UspPicker from '@/components/UspPicker.vue';
+import CatalogCheck from '@/components/CatalogCheck.vue';
 import { groupLocationsByRegion } from '@/data/locationRegions';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import ModernLayout from '@/Pages/Layouts/ModernLayout.vue';
@@ -1474,11 +1509,30 @@ const consumerSecretInvalid = computed(() => {
   const v = (formData.value.apiConsumerSecret || '').trim();
   return v.length > 0 && !v.startsWith('cs_');
 });
+// The store check (step 4). Kept out of formData, so it is not saved with
+// the draft: the server keeps what the check found for this visit only.
+const catalogResult = ref(null);
+const catalogFound = computed(() => catalogResult.value?.status === 'found' && !!catalogResult.value?.token);
+const showWooKeys = ref(false);
+function onCatalogResult(result) {
+  catalogResult.value = result;
+  delete fieldErrors.value.catalogCheckToken;
+  // A WordPress store we could not read: the key is the way in.
+  if (result && result.status !== 'found' && (result.advice || []).includes('woo_key')) {
+    showWooKeys.value = true;
+  }
+}
+const keysRequired = computed(() => !formData.value.refuseApiAccess && !catalogFound.value);
+
 const step4Invalid = computed(() => {
-  // If the vendor opted out of API access, the keys aren't required.
-  if (formData.value.refuseApiAccess) return false;
   const k = (formData.value.apiConsumerKey || '').trim();
   const s = (formData.value.apiConsumerSecret || '').trim();
+  // The check found the products: keys are optional, but typed ones must be whole.
+  if (catalogFound.value) {
+    return (k || s) ? (!k || !s || consumerKeyInvalid.value || consumerSecretInvalid.value) : false;
+  }
+  // If the vendor opted out of API access, the keys aren't required.
+  if (formData.value.refuseApiAccess) return false;
   return !k || !s || consumerKeyInvalid.value || consumerSecretInvalid.value;
 });
 
@@ -1491,6 +1545,8 @@ onMounted(() => {
   const draft = loadDraft();
   if (draft?.data) {
     Object.assign(formData.value, draft.data);
+    // Keys typed before leaving the page: keep their section open.
+    if (formData.value.apiConsumerKey || formData.value.apiConsumerSecret) showWooKeys.value = true;
     if (draft.step >= 1 && draft.step <= 4) {
       // Password fields are intentionally NOT persisted to localStorage.
       // If the draft put us past step 2 but the password is empty, we'd end up
@@ -1767,7 +1823,7 @@ const fieldStepMap = {
   shippingInformation: 3, returnPolicy: 3, manufacturingNotes: 3,
   independentTestingNotes: 3, businessHours: 3, businessHoursJson: 3,
   usps: 3, uniqueSellingPoints: 3, logoFile: 3,
-  apiConsumerKey: 4, apiConsumerSecret: 4, connectionMethod: 4,
+  apiConsumerKey: 4, apiConsumerSecret: 4, connectionMethod: 4, catalogCheckToken: 4,
 };
 
 // --- Step 3: every section is required (Colin, Nov 19 2026: vendors were
@@ -1903,6 +1959,10 @@ const handleStep4Submit = () => {
 
   isSubmitting.value = true;
 
+  // The opt-out box is hidden once the check found the products.
+  const refusing = formData.value.refuseApiAccess && !catalogFound.value;
+  const hasKeys = !!((formData.value.apiConsumerKey || '').trim() && (formData.value.apiConsumerSecret || '').trim());
+
   // Create form with Inertia's useForm for proper file handling
   const submitForm = useForm({
     // Step 1
@@ -1924,12 +1984,14 @@ const handleStep4Submit = () => {
     // Step 3
     // If the vendor refused API access, send manual mode and drop any keys
     // they may have typed before checking the box.
-    connectionMethod: formData.value.refuseApiAccess
+    // A store check that found the products stands in for the keys.
+    connectionMethod: refusing
       ? 'manual'
-      : (formData.value.connectionMethod || 'auto_scrape'),
-    apiConsumerKey: formData.value.refuseApiAccess ? null : (formData.value.apiConsumerKey || null),
-    apiConsumerSecret: formData.value.refuseApiAccess ? null : (formData.value.apiConsumerSecret || null),
-    refuseApiAccess: formData.value.refuseApiAccess,
+      : (hasKeys ? 'api_key' : (catalogFound.value ? 'auto_scrape' : (formData.value.connectionMethod || 'auto_scrape'))),
+    apiConsumerKey: refusing ? null : (formData.value.apiConsumerKey || null),
+    apiConsumerSecret: refusing ? null : (formData.value.apiConsumerSecret || null),
+    refuseApiAccess: refusing,
+    catalogCheckToken: !refusing && !hasKeys && catalogFound.value ? catalogResult.value.token : null,
     productCount: formData.value.productCount || null,
     companyDescription: formData.value.companyDescription || null,
     paymentMethods: formData.value.paymentMethods || [],

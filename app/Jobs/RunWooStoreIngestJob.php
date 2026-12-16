@@ -6,6 +6,8 @@ use App\Jobs\Concerns\OnePerScrapingConfig;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\PublicUrl;
+use App\Support\PublicUrlRefused;
 use App\Support\VendorSyncLimit;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -13,7 +15,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 
@@ -76,13 +77,13 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
                         Sleep::usleep(self::PAUSE_MICROSECONDS);
                     }
 
-                    $resp = Http::timeout(30)
-                        ->withHeaders(['User-Agent' => self::USER_AGENT, 'Accept' => 'application/json'])
-                        ->get($base.'/wp-json/wc/store/v1/products', [
-                            'type' => $type,
-                            'per_page' => self::PER_PAGE,
-                            'page' => $page,
-                        ]);
+                    // Only public addresses: a store connected from the
+                    // signup form or the vendor dashboard is typed by them.
+                    $resp = PublicUrl::get($base.'/wp-json/wc/store/v1/products?'.http_build_query([
+                        'type' => $type,
+                        'per_page' => self::PER_PAGE,
+                        'page' => $page,
+                    ]), ['User-Agent' => self::USER_AGENT, 'Accept' => 'application/json'], 30);
 
                     if (in_array($resp->status(), [401, 403, 429], true)) {
                         $this->refused($resp->status(), $type.' page '.$page);
@@ -118,6 +119,9 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
                     }
                 }
             }
+        } catch (PublicUrlRefused $e) {
+            $this->recordFailure('Refused address: '.$e->getMessage());
+            return;
         } catch (\Throwable $e) {
             $this->recordFailure('Unexpected error: '.$e->getMessage());
             return;
@@ -132,18 +136,29 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
         $this->config->save();
     }
 
-    /**
-     * One staged listing per simple product or variation: the parent's name
-     * plus the variation's option values ("NS-3RT 30mg").
-     */
     private function stage(IngestionService $ingestion, array $item): bool
+    {
+        $listing = self::listingFor($item);
+
+        return $listing !== null && (bool) $ingestion->upsertStaged($this->config, $listing);
+    }
+
+    /**
+     * The listing for one simple product or variation, without saving it:
+     * the parent's name plus the variation's option values ("NS-3RT
+     * 30mg"). Null without a name or price. The store check previews with
+     * this.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function listingFor(array $item): ?array
     {
         $name = html_entity_decode(trim((string) ($item['name'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if ($name === '' || empty($item['id'])) {
-            return false;
+            return null;
         }
 
-        $options = $this->optionValues($item);
+        $options = self::optionValues($item);
         $label = $name;
         foreach ($options as $option) {
             if (stripos($label, $option) === false) {
@@ -153,12 +168,12 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
 
         $prices = is_array($item['prices'] ?? null) ? $item['prices'] : [];
         $unit = 10 ** max(0, (int) ($prices['currency_minor_unit'] ?? 2));
-        $regular = $this->amount($prices['regular_price'] ?? null, $unit);
-        $current = $this->amount($prices['price'] ?? null, $unit);
-        $sale = $this->amount($prices['sale_price'] ?? null, $unit);
+        $regular = self::amount($prices['regular_price'] ?? null, $unit);
+        $current = self::amount($prices['price'] ?? null, $unit);
+        $sale = self::amount($prices['sale_price'] ?? null, $unit);
         $price = $regular ?? $current;
         if ($price === null) {
-            return false;
+            return null;
         }
         $discount = $sale !== null && $sale < $price ? $sale : null;
 
@@ -170,7 +185,7 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
 
         $description = trim(strip_tags(html_entity_decode((string) ($item['short_description'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
 
-        return (bool) $ingestion->upsertStaged($this->config, [
+        return [
             'source_type' => ScrapedProduct::SOURCE_WOO_STORE,
             'external_id' => 'wcs-'.$item['id'],
             'source_url' => is_string($item['permalink'] ?? null) ? $item['permalink'] : null,
@@ -186,7 +201,7 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
                 'parent' => $item['parent'] ?? null,
                 'currency' => $prices['currency_code'] ?? null,
             ],
-        ]);
+        ];
     }
 
     /**
@@ -195,7 +210,7 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
      *
      * @return list<string>
      */
-    private function optionValues(array $item): array
+    private static function optionValues(array $item): array
     {
         $values = [];
         if (is_string($item['variation'] ?? null) && trim($item['variation']) !== '') {
@@ -218,7 +233,7 @@ class RunWooStoreIngestJob implements ShouldBeUnique, ShouldQueue
     }
 
     /** "2999" with a minor unit of 100 is 29.99. Null for empty or zero. */
-    private function amount(mixed $minor, int $unit): ?float
+    private static function amount(mixed $minor, int $unit): ?float
     {
         if (!is_numeric($minor)) {
             return null;

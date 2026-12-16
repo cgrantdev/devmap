@@ -1,0 +1,4 @@
+name,size,price,sale_price,in_stock,url,image_url,sku
+BPC-157,5mg,39.99,,yes,https://yourstore.com/products/bpc-157-5mg,https://yourstore.com/images/bpc-157-5mg.jpg,BPC-5
+BPC-157,10mg,59.99,49.99,yes,https://yourstore.com/products/bpc-157-10mg,https://yourstore.com/images/bpc-157-10mg.jpg,BPC-10
+GHK-Cu,50mg,44.00,,no,https://yourstore.com/products/ghk-cu-50mg,https://yourstore.com/images/ghk-cu-50mg.jpg,GHK-50

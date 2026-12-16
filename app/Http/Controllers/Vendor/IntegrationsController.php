@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Http\Controllers\Admin\VendorCatalogController;
 use App\Http\Controllers\Controller;
 use App\Jobs\RunWooCommerceIngestJob;
 use App\Models\Brand;
 use App\Models\ScrapingConfig;
+use App\Models\VendorSetting;
+use App\Services\Catalog\CatalogCheck;
+use App\Services\Catalog\CatalogConnect;
 use App\Support\VendorSyncLimit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 
 class IntegrationsController extends Controller
@@ -18,7 +24,7 @@ class IntegrationsController extends Controller
     {
         $brand = $this->currentBrand();
         if (!$brand) {
-            return Inertia::render('Vendor/Integrations', ['config' => null]);
+            return Inertia::render('Vendor/Integrations', ['config' => null, 'importing' => null, 'storeUrl' => null]);
         }
 
         $config = ScrapingConfig::where('vendor_id', $brand->id)
@@ -39,7 +45,84 @@ class IntegrationsController extends Controller
                 'success_count' => $config->success_count,
                 'error_count' => $config->error_count,
             ] : null,
+            // How the catalog is imported now, whatever the importer.
+            'importing' => $this->importing($brand),
+            'storeUrl' => VendorSetting::where('brand_id', $brand->id)->value('shop_url'),
         ]);
+    }
+
+    /**
+     * "Check my store": can we read this store's products, and how? Up to
+     * 20 checks an hour per vendor.
+     */
+    public function check(Request $request): JsonResponse
+    {
+        $brand = $this->currentBrand();
+        if (!$brand) {
+            return response()->json(['message' => 'Vendor profile required.'], 403);
+        }
+        $validated = $request->validate([
+            'url' => 'required|string|max:1000',
+            'key' => 'nullable|string|max:500',
+        ]);
+
+        $limit = 'catalog-check:brand:'.$brand->id;
+        if (RateLimiter::tooManyAttempts($limit, 20)) {
+            return response()->json(['message' => 'Too many checks in the last hour. Try again later.'], 429);
+        }
+        RateLimiter::hit($limit, 3600);
+
+        $result = (new CatalogCheck())->run($validated['url'], $validated['key'] ?? null);
+        $token = CatalogCheck::remember($result, VendorCatalogController::scope($brand));
+
+        return response()->json(CatalogCheck::forBrowser($result, $token));
+    }
+
+    /** Import from what the check found, once a day from now on. */
+    public function connect(Request $request): JsonResponse
+    {
+        $brand = $this->currentBrand();
+        if (!$brand) {
+            return response()->json(['message' => 'Vendor profile required.'], 403);
+        }
+        $validated = $request->validate(['token' => 'required|string|max:64']);
+
+        $kept = CatalogCheck::recall($validated['token'], VendorCatalogController::scope($brand));
+        if ($kept === null) {
+            return response()->json(['message' => 'That check has expired. Check your store again, then connect.'], 422);
+        }
+
+        $config = CatalogConnect::apply($brand, $kept);
+
+        return response()->json([
+            'message' => VendorCatalogController::connectedMessage($config->next_run_at, $brand->name, forVendor: true),
+        ]);
+    }
+
+    /** The vendor's import as they see it: where from, when, and the last problem. */
+    private function importing(Brand $brand): ?array
+    {
+        $config = ScrapingConfig::where('vendor_id', $brand->id)->where('enabled', true)->orderBy('id')->first();
+        if (!$config) {
+            return null;
+        }
+        $labels = [
+            ScrapingConfig::TYPE_WOO_API => 'WooCommerce (API key)',
+            ScrapingConfig::TYPE_WOO_STORE => 'Your WooCommerce store',
+            ScrapingConfig::TYPE_JSON_FEED => 'Your product list',
+            ScrapingConfig::TYPE_JSON_LD => 'Your product pages',
+            ScrapingConfig::TYPE_XML_FEED => 'Your product feed',
+            ScrapingConfig::TYPE_MEDUSA_STORE => 'Your store',
+            ScrapingConfig::TYPE_BIGCOMMERCE => 'Your BigCommerce store',
+        ];
+
+        return [
+            'source' => $labels[$config->type] ?? 'Your store pages',
+            'url' => $config->type === ScrapingConfig::TYPE_WOO_API ? $config->store_url : $config->products_url,
+            'last_run_at' => $config->last_run_at?->toDateTimeString(),
+            'next_run_at' => $config->next_run_at?->toDateTimeString(),
+            'last_error' => $config->last_error,
+        ];
     }
 
     public function store(Request $request)

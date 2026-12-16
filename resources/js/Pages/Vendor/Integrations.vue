@@ -3,8 +3,35 @@
     <div class="sm:p-8 max-w-3xl">
       <h1 class="text-3xl font-bold text-slate-900 mb-2">Integrations</h1>
       <p class="text-slate-600 mb-8">
-        Connect your WooCommerce store so PeptideMap automatically imports and keeps your products in sync.
+        PeptideMap imports your products and keeps prices and stock up to date once a day. Check your store to see what we can read.
       </p>
+
+      <!-- How the catalog is imported now -->
+      <div v-if="importing" class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 mb-6">
+        <div class="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-1">Importing from</div>
+        <div class="text-sm font-semibold text-slate-900">{{ importing.source }}</div>
+        <div v-if="importing.url" class="text-sm text-slate-600 font-mono break-all mt-0.5">{{ importing.url }}</div>
+        <div class="text-sm text-slate-500 mt-2">
+          Last sync: {{ importing.last_run_at || 'not yet' }} · Next: {{ importing.next_run_at || '–' }}
+        </div>
+        <div v-if="importing.last_error" class="mt-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+          {{ importing.last_error }}
+        </div>
+      </div>
+
+      <!-- Can we read your products? (Dec 2026) -->
+      <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 mb-6">
+        <h2 class="text-lg font-semibold text-slate-900 mb-1">Check your store</h2>
+        <p class="text-sm text-slate-600 mb-4">
+          We look for your products the way we would import them: your WooCommerce or Shopify store, your product pages, or a product list you share. If we find them, one click imports them every day.
+        </p>
+        <CatalogCheck
+          check-url="/vendor/integrations/catalog-check"
+          connect-url="/vendor/integrations/catalog-connect"
+          :initial-url="storeUrl || ''"
+          @connected="onConnected"
+        />
+      </div>
 
       <!-- Connected state -->
       <div v-if="config && config.has_credentials" class="bg-white border border-green-200 rounded-lg p-4 sm:p-6 mb-6">
@@ -39,9 +66,10 @@
 
       <!-- Form -->
       <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
-        <h2 class="text-lg font-semibold text-slate-900 mb-4">
-          {{ config && config.has_credentials ? 'Update connection' : 'Connect WooCommerce store' }}
+        <h2 class="text-lg font-semibold text-slate-900 mb-1">
+          {{ config && config.has_credentials ? 'Update WooCommerce key' : 'Or connect with a WooCommerce key' }}
         </h2>
+        <p class="text-sm text-slate-600 mb-4">Only needed if the check above could not read your WooCommerce store.</p>
 
         <div class="bg-blue-50 border border-blue-200 rounded p-4 mb-6 text-sm text-slate-700">
           <p class="font-semibold mb-2">How to get your API keys:</p>
@@ -121,10 +149,17 @@
 import { ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import Layout from './Layout.vue'
+import CatalogCheck from '@/components/CatalogCheck.vue'
 
 const props = defineProps({
   config: Object,
+  importing: Object,
+  storeUrl: String,
 })
+
+function onConnected() {
+  router.reload({ only: ['importing', 'config'] })
+}
 
 const form = useForm({
   store_url: props.config?.store_url || '',

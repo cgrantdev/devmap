@@ -60,6 +60,15 @@ class ScrapingConfig extends Model
         'selectors',
     ];
 
+    /**
+     * Saved keys (WooCommerce keys, a private product list's key) never go
+     * to a browser: a page or JSON response that passes a whole config
+     * leaves them out. Code still reads $config->auth_credentials.
+     */
+    protected $hidden = [
+        'auth_credentials',
+    ];
+
     protected $casts = [
         'enabled' => 'boolean',
         'auto_promote' => 'boolean',
