@@ -37,5 +37,12 @@ class EncyclopediaSlugTest extends TestCase
         $this->assertSame('epitalon', EncyclopediaSlug::publicSlug('Epithalon'));
         $this->assertSame('/encyclopedia/epitalon', EncyclopediaSlug::path('epithalon'));
         $this->assertSame('/encyclopedia/epitalon', EncyclopediaSlug::path('epitalon'));
+        $this->assertSame('Kisspeptin', EncyclopediaSlug::publicSlug('kisspeptin-10'));
+        $this->assertSame('Kisspeptin', EncyclopediaSlug::publicSlug('Kisspeptin-10'));
+        // The stored slug itself is not a family alias; its case is left alone.
+        $this->assertNull(EncyclopediaSlug::publicSlug('kisspeptin'));
+        $this->assertNull(EncyclopediaSlug::publicSlug('Kisspeptin'));
+        $this->assertSame('/encyclopedia/Kisspeptin', EncyclopediaSlug::path('kisspeptin-10'));
+        $this->assertSame('/encyclopedia/Kisspeptin', EncyclopediaSlug::path('Kisspeptin'));
     }
 }

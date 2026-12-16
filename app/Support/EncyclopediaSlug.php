@@ -18,7 +18,7 @@ namespace App\Support;
  * The families below are the exception. Their public URL is the hyphen
  * slug, and the space, short, and letter-case aliases 301 there. Research
  * aliases use the same map (ss-31 / ss31 → elamipretide,
- * epithalon → epitalon). On 2026-11-13
+ * epithalon → epitalon, kisspeptin-10 → Kisspeptin). On 2026-11-13
  * the space and slash slugs themselves were rewritten to hyphen form
  * (see LegacyCategorySlug), so these families now also match the
  * stored slug; the space aliases stay for old links.
@@ -49,6 +49,14 @@ class EncyclopediaSlug
         // Live encyclopedia slug is lowercase epitalon. Epithalon is the
         // spelling used in some catalogs and papers; it is not a second page.
         'epitalon' => ['epitalon', 'epithalon'],
+        // Live encyclopedia slug is mixed-case Kisspeptin
+        // (/encyclopedia/kisspeptin already 301s there). Kisspeptin-10 is a
+        // research form covered on that entry; it has no encyclopedia page
+        // of its own, so the alias 301s straight to the stored slug in one
+        // hop. Do not advertise a separate kisspeptin-10 page.
+        // Only the -10 alias is listed. Listing 'kisspeptin' itself would make
+        // publicSlug() rewrite the stored slug's case.
+        'Kisspeptin' => ['kisspeptin-10'],
     ];
 
     public static function isResolvable(?string $slug): bool
