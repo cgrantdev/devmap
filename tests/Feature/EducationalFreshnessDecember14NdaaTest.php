@@ -32,10 +32,10 @@ class EducationalFreshnessDecember14NdaaTest extends TestCase
 
     private const OLD_SHA = 'd824a5629d5e73e5509e2ce727f138f8d3e73759c7097f106eecb05b5bcd0c85';
 
-    /** Rendered words and read time after this update. */
-    private const WORDS = 9940;
+    /** Rendered words and read time of the current catalog (after 2026_12_16_200000). */
+    private const WORDS = 10636;
 
-    private const READ_TIME = '44 Min Read';
+    private const READ_TIME = '47 Min Read';
 
     private const BULLET = '- **Update, 14 December 2026: H.R. 11244, a second House NDAA bill (not law).** The Rules Committee’s report calls H.R. 8800 “the original House FY27 NDAA” [11b]. H.R. 11244, the Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027, was introduced on 8 December 2026 [11d]. Peptidemap searched its text as introduced [11a]. It has no “Sec. 780,” no section titled “Removal of peptides from prohibited performance enhancing substances list,” and no use of the word “peptide.” Its Title VII contents list ends at Sec. 758, while H.R. 8800’s runs past Sec. 780 [8h]. H. Res. 1691, the House rule for debating H.R. 11244, was not agreed to on 10 December 2026 by a recorded vote of 197–224 [11a] [11c] [11d]. A second House rule for debating H.R. 11244, H. Res. 1699, was reported on 14 December 2026 and was not agreed to on 15 December 2026 by a recorded vote of 212–216 [11a] [11e]. The OPSS article on BPC-157, read on 16 December 2026, still says BPC-157 is “on the DoD Prohibited Dietary Supplement Ingredients List in accordance with DoDI 6130.06” [6]. As introduced, H.R. 11244 does not change that list, and H.R. 8800’s Section 780 is not law.';
 
@@ -227,8 +227,8 @@ class EducationalFreshnessDecember14NdaaTest extends TestCase
         $count = $this->renderedWordCount($markdown);
         $this->assertSame(self::WORDS, $count);
         $this->assertSame(self::READ_TIME, ((int) ceil($count / 230)).' Min Read');
-        // After the QA fixes the guide is 180 words under the 45 Min Read line (10120 words); a longer edit must re-pin the catalog.
-        $this->assertLessThanOrEqual(10120, $count);
+        // After the 16 Dec update the guide is 174 words under the 48 Min Read line (10810 words); a longer edit must re-pin the catalog.
+        $this->assertLessThanOrEqual(10810, $count);
     }
 
     public function test_faq_is_unchanged_and_matches_the_publisher_and_json_ld(): void
@@ -265,8 +265,8 @@ class EducationalFreshnessDecember14NdaaTest extends TestCase
         $this->assertSame(1, substr_count($markdown, 'It says the Secretary of Defense “may not include legally available peptides” on the DoDI 6130.06 list'));
         $this->assertSame(1, substr_count($markdown, 'Congress.gov showed no later action as of 30 November 2026.'));
 
-        // Sources: a dated group after 10a and before the disclaimer, in the guide's style.
-        $group = "\nAdded 14 December 2026 (checked 16 December 2026):\n\n".implode("\n\n", self::SOURCES)."\n\n## Disclaimer\n";
+        // Sources: a dated group after 10a, in the guide's style; the 16 Dec group (12a to 12c) follows it.
+        $group = "\nAdded 14 December 2026 (checked 16 December 2026):\n\n".implode("\n\n", self::SOURCES)."\n\nAdded 16 December 2026 (checked 16 December 2026):\n";
         $this->assertSame(1, substr_count($markdown, $group));
         $this->assertTrue(strpos($markdown, "\n10a. ABC News") < strpos($markdown, $group));
         $this->assertSame(1, substr_count($markdown, "\nAdded 10 December 2026 (checked 10 December 2026):\n"));
