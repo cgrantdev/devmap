@@ -242,14 +242,15 @@ Anti-doping rules are **not** general criminal law and are **not** FDA compoundi
 
 A blend containing a prohibited substance is still a sport risk. Check the current list; it updates annually.
 
-## Military service members: the DoD list, WADA and two pending bills (as of 30 November 2026)
+## Military service members: the DoD list, WADA and three pending bills (as of 16 December 2026)
 
-**As of 30 November 2026.** This section covers a Department of Defense rule for service members and two bills in Congress. Neither bill is law, and nothing below changes what applies to any service member today. It is not legal or medical advice.
+**As of 16 December 2026.** This section covers a Department of Defense rule for service members and three bills in Congress. None is law, and nothing below changes what applies to any service member today. It is not legal or medical advice.
 
 - **The DoD Prohibited List.** DoD Instruction 6130.06 (effective 9 March 2022) establishes the “DoD Prohibited Dietary Supplement Ingredients List” on the Operation Supplement Safety (OPSS) website and states: “Service members are prohibited from using any dietary supplement containing ingredients on the list.” It says the list covers “various performance-enhancing drugs and selected substances on the World Anti-Doping Code Prohibited List in classes S0-S5 that are prescription drugs and/or unapproved drugs,” along with anabolic steroids and controlled substances. OPSS says the list “includes more than 800 substances”; its database page shows a last update of 12 November 2026.
 - **BPC-157 on that list.** The OPSS article on BPC-157 calls it “an unapproved drug,” notes that it is listed in WADA class S0, and says it is “on the DoD Prohibited Dietary Supplement Ingredients List in accordance with DoDI 6130.06.” It adds that such products “might be labeled as ‘research chemicals’” and that “Service Members should avoid using ‘research chemicals’ or any products containing prohibited ingredients, regardless of how they are taken.” Research-use labelling does not change that workplace rule.
 - **How it differs from WADA.** WADA’s list governs athletes in anti-doping programs (see the section above). The DoD list is a rule for service members that draws in selected WADA S0–S5 substances when they are prescription or unapproved drugs. DoDI 6130.06 says service members “can be prosecuted” under Chapter 47 of Title 10, United States Code, for using supplements that contain listed substances, with exceptions for approved DoD research.
 - **H.R. 8800, Section 780 (House-passed; not law).** The House-passed FY2027 National Defense Authorization Act (H.R. 8800, engrossed text; passed 22 July 2026 by 216–212) includes “Sec. 780. Removal of peptides from prohibited performance enhancing substances list.” It says the Secretary of Defense “may not include legally available peptides” on the DoDI 6130.06 list, “or any other similar list of substances that are prohibited for use by a member of the Armed Forces without a medical exemption, if the member of the Armed Forces obtains and uses such peptides in a manner that is lawful in the location of the member.” The section names no peptide and does not define “legally available.” The Senate’s NDAA bill, S. 4784 (reported text), has no peptide provision. As of 30 November 2026, congress.gov listed H.R. 8800’s latest action as “Received in the Senate” (14 September 2026) and showed no conference report or enrolled text. The bill text does not say whether a peptide covered only by the non-binding HHS draft would count as “legally available.”
+- **Update, 14 December 2026: H.R. 11244, a second House NDAA bill (not law).** The Rules Committee’s report calls H.R. 8800 “the original House FY27 NDAA” [11b]. H.R. 11244, the Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027, was introduced on 8 December 2026 [11d]. Peptidemap searched its text as introduced [11a]. It has no “Sec. 780,” no section titled “Removal of peptides from prohibited performance enhancing substances list,” and no use of the word “peptide.” Its Title VII contents list ends at Sec. 758, while H.R. 8800’s runs past Sec. 780 [8h]. H. Res. 1691, the House rule for debating H.R. 11244, was not agreed to on 10 December 2026 by a recorded vote of 197–224 [11a] [11c] [11d]. A second House rule for debating H.R. 11244, H. Res. 1699, was reported on 14 December 2026 and was not agreed to on 15 December 2026 by a recorded vote of 212–216 [11a] [11e]. The OPSS article on BPC-157, read on 16 December 2026, still says BPC-157 is “on the DoD Prohibited Dietary Supplement Ingredients List in accordance with DoDI 6130.06” [6]. As introduced, H.R. 11244 does not change that list, and H.R. 8800’s Section 780 is not law.
 - **H.R. 10212, PEPTIDES for Veterans Act (in subcommittee; not law).** Introduced on 1 September 2026 by Rep. Nancy Mace (R-SC), the Providing Evidence-based Peptide Therapies to Improve Delivery and Expanded Services for Veterans Act would direct the Secretary of Veterans Affairs to review federal rules and set “an appropriate definition of peptide,” then carry out a study to be completed within 18 months of that review’s report. A pilot program of up to five years would follow only if the Secretary determines such therapies should be offered. It was referred to the House Committee on Veterans’ Affairs and, on 8 September 2026, to its Subcommittee on Health. Congress.gov showed no later action as of 30 November 2026.
 
 ## Practical literacy checklist (not legal advice)
@@ -407,6 +408,18 @@ Added 7 December 2026 (checked 7 December 2026):
 Added 10 December 2026 (checked 10 December 2026):
 
 10a. ABC News (Laura Romero, Lilia Geho, Youri Benadjaoud, Megan Christie, Eric M. Strauss and Kayna Whitworth), “Wellness Peptides: Feds, pharma firms seek to crack down on unapproved injectables,” 9 December 2026: [abcnews.com](https://abcnews.com/US/wellness-peptides-feds-pharma-firms-seek-crack-unapproved/story?id=138761777)
+
+Added 14 December 2026 (checked 16 December 2026):
+
+11a. House Committee on Rules, “H.R. 11244 - Mike Rogers NDAA” (floor action on H. Res. 1691 and H. Res. 1699): [rules.house.gov](https://rules.house.gov/bill/119/NDAA-FY-27) ; text as introduced: [rules.house.gov](https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/ndaa27_hr_xml.pdf)
+
+11b. House Committee on Rules, report on H. Res. 1691, 9 December 2026: [rules.house.gov](https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rulesreport12092026.pdf)
+
+11c. Office of the Clerk, U.S. House of Representatives, Roll Call 351, H. Res. 1691, 10 December 2026: [clerk.house.gov](https://clerk.house.gov/votes/2026351)
+
+11d. Congress.gov, actions for H.R. 11244: [congress.gov](https://www.congress.gov/bill/119th-congress/house-bill/11244/all-actions) ; actions for H. Res. 1691: [congress.gov](https://www.congress.gov/bill/119th-congress/house-resolution/1691/all-actions)
+
+11e. Office of the Clerk, U.S. House of Representatives, Roll Call 359, H. Res. 1699, 15 December 2026: [clerk.house.gov](https://clerk.house.gov/votes/2026359)
 
 ## Disclaimer
 
