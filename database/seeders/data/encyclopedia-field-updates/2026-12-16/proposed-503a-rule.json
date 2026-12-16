@@ -1,0 +1,872 @@
+{
+  "_comment": "Proposed 2026_12_16_110000 payload (DRAFT, not in repo). old_values and drift.expected are the live peptidemap.com encyclopedia props read 16 Dec 2026. Each post appends one regulatory subsection (one dated line) and one reference at the end; existing entries are unchanged. regulatory_important_note, faqs and key_points are sibling drift guards and are not written. The ipamorelin Oct 2024 PCAC line and the kisspeptin '503A category 2' line are in faqs and are left unchanged (not made stale by the FR text). _live is documentation only.",
+  "posts": {
+    "CJC-1295": {
+      "category_slug": "CJC-1295",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Current Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "CJC-1295 is not FDA-approved for human use. Available as a research peptide."
+                  }
+                ]
+              },
+              {
+                "title": "WADA Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "CJC-1295 is prohibited by WADA under S2."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Current Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "CJC-1295 is not FDA-approved for human use. Available as a research peptide."
+                }
+              ]
+            },
+            {
+              "title": "WADA Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "CJC-1295 is prohibited by WADA under S2."
+                }
+              ]
+            },
+            {
+              "title": "FDA proposed rule on the 503A Bulks List (15 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 December 2026, FDA published a proposed rule (91 FR 82916) that proposes not to include CJC-1295-related bulk drug substances (CJC-1295 (free base), CJC-1295 acetate, CJC-1295 with drug affinity complex (DAC) (free base), CJC-1295 DAC acetate, and CJC-1295 DAC trifluoroacetate (TFA)) on the 503A bulk drug substances list; the rule is not final and comments are due 16 February 2027."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "title": "Journal of Clinical Endocrinology & Metabolism (2006)",
+                "authors": "Teichman et al.",
+                "description": "Prolonged stimulation of GH, IGF-1, and prolactin in healthy adults by CJC-1295."
+              },
+              {
+                "title": "Journal of Clinical Endocrinology & Metabolism (2006)",
+                "authors": "Alba et al.",
+                "description": "Once-weekly CJC-1295 administration raises IGF-1 sustainably."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/16352683/",
+                    "label": "PubMed"
+                  },
+                  {
+                    "url": "https://doi.org/10.1210/jc.2005-1536",
+                    "label": "DOI"
+                  }
+                ],
+                "title": "Prolonged stimulation of growth hormone (GH) and insulin-like growth factor I secretion by CJC-1295, a long-acting analog of GH-releasing hormone, in healthy adults",
+                "authors": "Teichman SL, Neale A, Lawrence B, Gagnon C, Castaigne JP, Frohman LA",
+                "citation": "J Clin Endocrinol Metab. 2006; DOI 10.1210/jc.2005-1536. PMID 16352683.",
+                "description": "Healthy-adult PK/PD for DAC CJC-1295; estimated half-life 5.8–8.1 days; multi-day GH/IGF-I elevation. DAC construct only."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/15817669/",
+                    "label": "PubMed"
+                  },
+                  {
+                    "url": "https://doi.org/10.1210/en.2004-1286",
+                    "label": "DOI"
+                  }
+                ],
+                "title": "Human growth hormone-releasing factor (hGRF)1-29-albumin bioconjugates with an extended duration of action. Identification of CJC-1295 as a long-lasting GRF analog",
+                "authors": "Jetté L, Léger R, Thibaudeau K, et al.",
+                "citation": "Endocrinology. 2005; DOI 10.1210/en.2004-1286. PMID 15817669.",
+                "description": "Defines CJC-1295 as tetrasubstituted hGRF(1-29) with Nε-3-maleimidopropionamide lysine (DAC) for albumin binding."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://apexlab.org/cjc-1295-research-guide/",
+                    "label": "Source"
+                  }
+                ],
+                "title": "CJC-1295 With DAC vs No DAC: An Identity-First Research Guide",
+                "authors": "Apex Laboratory Editorial Team",
+                "citation": "apexlab.org research guide (structure/identity map).",
+                "description": "Structure-only identity map for DAC versus Modified GRF naming. Not a primary pharmacokinetic source."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Journal of Clinical Endocrinology & Metabolism (2006)",
+              "authors": "Teichman et al.",
+              "description": "Prolonged stimulation of GH, IGF-1, and prolactin in healthy adults by CJC-1295."
+            },
+            {
+              "title": "Journal of Clinical Endocrinology & Metabolism (2006)",
+              "authors": "Alba et al.",
+              "description": "Once-weekly CJC-1295 administration raises IGF-1 sustainably."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/16352683/",
+                  "label": "PubMed"
+                },
+                {
+                  "url": "https://doi.org/10.1210/jc.2005-1536",
+                  "label": "DOI"
+                }
+              ],
+              "title": "Prolonged stimulation of growth hormone (GH) and insulin-like growth factor I secretion by CJC-1295, a long-acting analog of GH-releasing hormone, in healthy adults",
+              "authors": "Teichman SL, Neale A, Lawrence B, Gagnon C, Castaigne JP, Frohman LA",
+              "citation": "J Clin Endocrinol Metab. 2006; DOI 10.1210/jc.2005-1536. PMID 16352683.",
+              "description": "Healthy-adult PK/PD for DAC CJC-1295; estimated half-life 5.8–8.1 days; multi-day GH/IGF-I elevation. DAC construct only."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/15817669/",
+                  "label": "PubMed"
+                },
+                {
+                  "url": "https://doi.org/10.1210/en.2004-1286",
+                  "label": "DOI"
+                }
+              ],
+              "title": "Human growth hormone-releasing factor (hGRF)1-29-albumin bioconjugates with an extended duration of action. Identification of CJC-1295 as a long-lasting GRF analog",
+              "authors": "Jetté L, Léger R, Thibaudeau K, et al.",
+              "citation": "Endocrinology. 2005; DOI 10.1210/en.2004-1286. PMID 15817669.",
+              "description": "Defines CJC-1295 as tetrasubstituted hGRF(1-29) with Nε-3-maleimidopropionamide lysine (DAC) for albumin binding."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://apexlab.org/cjc-1295-research-guide/",
+                  "label": "Source"
+                }
+              ],
+              "title": "CJC-1295 With DAC vs No DAC: An Identity-First Research Guide",
+              "authors": "Apex Laboratory Editorial Team",
+              "citation": "apexlab.org research guide (structure/identity map).",
+              "description": "Structure-only identity map for DAC versus Modified GRF naming. Not a primary pharmacokinetic source."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound",
+                  "label": "Federal Register"
+                },
+                {
+                  "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf",
+                  "label": "GovInfo PDF"
+                }
+              ],
+              "title": "Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "91 FR 82916 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845. Proposed rule; comments due 16 February 2027.",
+              "description": "Proposed rule that proposes not to include certain bulk drug substances on the 503A Bulks List. Not final."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "CJC-1295 is designated for research use only. Not approved for human therapeutic use by any regulatory agency."
+          ]
+        },
+        "faqs": {
+          "expected": [
+            [
+              {
+                "question": "What is the difference between CJC-1295 with and without DAC?",
+                "answer": "In the peer-reviewed literature, CJC-1295 is a tetrasubstituted GHRH(1-29) analog with a C-terminal lysine carrying a maleimidopropionamide group, the Drug Affinity Complex (DAC), designed to bind serum albumin (Jetté et al., Endocrinology 2005, PMID 15817669; developer-affiliated, ConjuChem). In healthy adults its estimated half-life was 5.8–8.1 days (Teichman et al., J Clin Endocrinol Metab 2006, PMID 16352683; developer-affiliated). “CJC-1295 without DAC” is a catalog name for Modified GRF 1-29-type material that lacks the albumin-binding group. The DAC half-life and duration data were measured for the DAC construct only and do not establish how no-DAC material behaves in people."
+              },
+              {
+                "question": "Has CJC-1295 been studied together with ipamorelin?",
+                "answer": "We found no clinical trial of the pair as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov). CJC-1295 acts at the GHRH receptor and ipamorelin at the ghrelin (growth hormone secretagogue) receptor (Jetté et al., PMID 15817669, and Raun et al., PMID 9849822, both developer-affiliated). The PubMed search found only review articles and a doping-control assay mentioning both, and ClinicalTrials.gov lists no trial of the pair, so claims that they “synergistically” amplify GH pulses in people have no trial support. FDA lists CJC-1295 among compounding substances that were previously in safety category 2 and whose nominations were withdrawn, citing serious adverse events including increased heart rate and systemic vasodilatory reaction, and places ipamorelin acetate in 503B category 2. This page does not give combination guidance."
+              },
+              {
+                "question": "Does CJC-1295 suppress natural GH production?",
+                "answer": "The human data are short-term and cover only the DAC construct. In healthy men aged 20 to 40, a single injection of CJC-1295 (DAC) raised trough and mean GH and IGF-I one week later, while the frequency and size of GH pulses were unchanged (Ionescu and Frohman, J Clin Endocrinol Metab 2006, PMID 17018654; developer-affiliated, ConjuChem-funded). The published healthy-adult trials lasted 28 and 49 days (Teichman et al. 2006, PMID 16352683; developer-affiliated). We found no long-term human data on pituitary feedback as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov), and none for no-DAC / Mod GRF 1-29 material, so the question cannot be answered for catalog products. FDA cites serious adverse events with CJC-1295, including increased heart rate and systemic vasodilatory reaction, and notes that available clinical data are limited."
+              },
+              {
+                "question": "Is “CJC-1295 no DAC” the same molecule as literature CJC-1295?",
+                "answer": "No. In the peer-reviewed characterization, CJC-1295 is the DAC / albumin-binding GHRH(1-29) analog (Jetté et al., 2005; developer-affiliated). “CJC-1295 no DAC” is a common catalog nickname for Modified GRF 1-29-type material without that DAC group. Shared GHRH-receptor pharmacology does not make the identities or PK datasets interchangeable."
+              },
+              {
+                "question": "Can the Teichman half-life be quoted for Mod GRF / no-DAC?",
+                "answer": "No. Teichman et al. (2006; developer-affiliated) estimated 5.8–8.1 days for the DAC construct. That number must not be transferred to no-DAC / Mod GRF products."
+              },
+              {
+                "question": "What about CJC-1295 / Ipamorelin blend vials?",
+                "answer": "They are marketed two-component products that pair a GHRH-pathway analog with ipamorelin; a blend is two molecules, not one. We found no clinical trial of the pair as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov), and a label that says only “CJC-1295” does not show whether the DAC or the no-DAC construct is meant. For each component’s own evidence, see /compare/cjc-1295-vs-ipamorelin. This page does not give combination or synergy guidance."
+              },
+              {
+                "question": "Why does the construct name matter for a blend?",
+                "answer": "Because the DAC and no-DAC lanes are different molecules with different data. The multi-day half-life was measured for the DAC construct only (Teichman et al. 2006, PMID 16352683; developer-affiliated), so it cannot be applied to a product whose label does not say which construct it contains."
+              }
+            ]
+          ]
+        },
+        "key_points": {
+          "expected": [
+            [
+              "Literature “CJC-1295” = DAC / albumin-binding GHRH(1-29) construct (Jetté 2005; Teichman 2006)",
+              "Catalog “CJC-1295 no DAC” ≈ Modified GRF 1-29 — different naming; not interchangeable evidence",
+              "Teichman estimated half-life 5.8–8.1 days applies to the DAC construct only",
+              "No-DAC / Mod GRF human PK is not established by those DAC papers — do not import “~30 min” from secondary blogs as Teichman data",
+              "GHRH-receptor lane (not GHS-R1a); blends with ipamorelin are two-receptor pairings, not proven combination RCTs",
+              "Research use only; not FDA-approved therapy"
+            ]
+          ]
+        }
+      },
+      "_live": {
+        "source": "https://peptidemap.com/encyclopedia/CJC-1295 Inertia props, read 16 Dec 2026 ~08:55 ICT",
+        "post_id": 363,
+        "lastUpdated": {
+          "iso": "2026-11-19",
+          "label": "19 November 2026"
+        }
+      }
+    },
+    "Ipamorelin": {
+      "category_slug": "Ipamorelin",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Current Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Ipamorelin is not FDA-approved. Clinical development was discontinued by Novo Nordisk."
+                  }
+                ]
+              },
+              {
+                "title": "WADA Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Ipamorelin is prohibited by WADA under the S2 category as a growth hormone secretagogue."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Current Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Ipamorelin is not FDA-approved. Clinical development was discontinued by Novo Nordisk."
+                }
+              ]
+            },
+            {
+              "title": "WADA Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Ipamorelin is prohibited by WADA under the S2 category as a growth hormone secretagogue."
+                }
+              ]
+            },
+            {
+              "title": "FDA proposed rule on the 503A Bulks List (15 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 December 2026, FDA published a proposed rule (91 FR 82916) that proposes not to include ipamorelin-related bulk drug substances (ipamorelin (free base) and ipamorelin acetate) on the 503A bulk drug substances list; the rule is not final and comments are due 16 February 2027."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "title": "European Journal of Endocrinology (1998)",
+                "authors": "Raun et al.",
+                "description": "Ipamorelin, the first selective growth hormone secretagogue."
+              },
+              {
+                "title": "Growth Hormone & IGF Research (1999)",
+                "authors": "Johansen et al.",
+                "description": "Ipamorelin does not release cortisol, prolactin, TSH, or ACTH in healthy volunteers."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "European Journal of Endocrinology (1998)",
+              "authors": "Raun et al.",
+              "description": "Ipamorelin, the first selective growth hormone secretagogue."
+            },
+            {
+              "title": "Growth Hormone & IGF Research (1999)",
+              "authors": "Johansen et al.",
+              "description": "Ipamorelin does not release cortisol, prolactin, TSH, or ACTH in healthy volunteers."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound",
+                  "label": "Federal Register"
+                },
+                {
+                  "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf",
+                  "label": "GovInfo PDF"
+                }
+              ],
+              "title": "Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "91 FR 82916 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845. Proposed rule; comments due 16 February 2027.",
+              "description": "Proposed rule that proposes not to include certain bulk drug substances on the 503A Bulks List. Not final."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "Ipamorelin is designated for research use only. It is not approved for human therapeutic use. The clinical trial data referenced was generated by Novo Nordisk during formal pharmaceutical development."
+          ]
+        },
+        "faqs": {
+          "expected": [
+            [
+              {
+                "question": "Why is Ipamorelin considered selective?",
+                "answer": "The term comes from a 1998 study in rats and swine by its developer, Novo Nordisk (developer-affiliated; Raun et al., Eur J Endocrinol 1998, PMID 9849822). Ipamorelin, a pentapeptide that acts at the ghrelin (growth hormone secretagogue) receptor, released GH with potency similar to GHRP-6. In swine, GHRP-6 and GHRP-2 raised ACTH and cortisol, while ipamorelin did not raise them to levels significantly different from those after GHRH, even at more than 200 times the amount needed for half-maximal GH release; none of the compounds changed FSH, LH, prolactin or TSH. That is selectivity relative to older GHRPs in animals. It is not a human finding and does not make ipamorelin the “most selective” compound available."
+              },
+              {
+                "question": "Has ipamorelin been tested in humans?",
+                "answer": "Only in a few clinical studies, none of which led to approval. A 1999 study measured its pharmacokinetics and GH response after single intravenous infusions in healthy men (Gobburu et al., Pharm Res 1999, PMID 10496658; Novo Nordisk co-authors, developer-affiliated). A phase 2 trial sponsored by Helsinn, then developing ipamorelin (developer-affiliated), in 117 bowel-resection patients (NCT00672074) found no significant difference from placebo in its key or secondary efficacy analyses (Beck et al., Int J Colorectal Dis 2014, PMID 25331030). A second Helsinn-sponsored phase 2 trial (NCT01280344) was completed in 2014 with no posted results. No ipamorelin product is FDA-approved. FDA places ipamorelin acetate in 503B category 2 for significant safety risks, citing a published report of serious adverse events including death with intravenous use for gastric motility, and its advisory committee voted 0 yes, 12 no, 1 abstain on adding ipamorelin to the 503A bulks list on 29 October 2024. WADA prohibits it (2026 List, S2.2.4)."
+              },
+              {
+                "question": "How does Ipamorelin differ from GHRP-6?",
+                "answer": "Both are synthetic agonists of the ghrelin (growth hormone secretagogue) receptor. Ipamorelin is a pentapeptide (Aib-His-D-2-Nal-D-Phe-Lys-NH2; PubChem CID 9831659); GHRP-6 is a hexapeptide (PubChem CID 4345065). In the 1998 animal study, the two released GH with similar potency, but GHRP-6 raised ACTH and cortisol in swine and ipamorelin did not (Raun et al., PMID 9849822; developer-affiliated). We found no head-to-head human comparison as of 22 October 2026 (searches of PubMed and ClinicalTrials.gov), so claims of a “cleaner” GH pulse or no appetite effect in people are not established. FDA lists both GHRP-6 and ipamorelin acetate in 503B category 2, and WADA prohibits both (2026 List, S2.2.4)."
+              }
+            ]
+          ]
+        },
+        "key_points": {
+          "expected": [
+            []
+          ]
+        }
+      },
+      "_live": {
+        "source": "https://peptidemap.com/encyclopedia/Ipamorelin Inertia props, read 16 Dec 2026 ~08:55 ICT",
+        "post_id": 56,
+        "lastUpdated": {
+          "iso": "2026-11-19",
+          "label": "19 November 2026"
+        }
+      }
+    },
+    "AOD-9604": {
+      "category_slug": "AOD-9604",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "FDA GRAS Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "AOD-9604 has GRAS status from the FDA as a food substance, based on extensive safety data from over 900 clinical trial participants. It is not approved as a pharmaceutical drug."
+                  }
+                ]
+              },
+              {
+                "title": "Sports Regulations",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "AOD-9604 is prohibited by WADA under the S2 category as a growth hormone fragment."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "FDA GRAS Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "AOD-9604 has GRAS status from the FDA as a food substance, based on extensive safety data from over 900 clinical trial participants. It is not approved as a pharmaceutical drug."
+                }
+              ]
+            },
+            {
+              "title": "Sports Regulations",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "AOD-9604 is prohibited by WADA under the S2 category as a growth hormone fragment."
+                }
+              ]
+            },
+            {
+              "title": "FDA proposed rule on the 503A Bulks List (15 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 December 2026, FDA published a proposed rule (91 FR 82916) that proposes not to include AOD-9604-related bulk drug substances (AOD-9604 (free base) and AOD-9604 acetate) on the 503A bulk drug substances list; the rule is not final and comments are due 16 February 2027."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "title": "Endocrinology (2001)",
+                "authors": "Heffernan et al.",
+                "description": "The lipolytic fragment of GH (AOD-9604) reduces body fat without diabetogenic effects."
+              },
+              {
+                "title": "Journal of Endocrinology (2005)",
+                "authors": "Stier et al.",
+                "description": "AOD-9604 safety and efficacy in obese subjects."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Endocrinology (2001)",
+              "authors": "Heffernan et al.",
+              "description": "The lipolytic fragment of GH (AOD-9604) reduces body fat without diabetogenic effects."
+            },
+            {
+              "title": "Journal of Endocrinology (2005)",
+              "authors": "Stier et al.",
+              "description": "AOD-9604 safety and efficacy in obese subjects."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound",
+                  "label": "Federal Register"
+                },
+                {
+                  "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf",
+                  "label": "GovInfo PDF"
+                }
+              ],
+              "title": "Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "91 FR 82916 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845. Proposed rule; comments due 16 February 2027.",
+              "description": "Proposed rule that proposes not to include certain bulk drug substances on the 503A Bulks List. Not final."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "AOD-9604 has FDA GRAS status as a food substance but is not approved as a drug. It is designated for research use only in injectable form."
+          ]
+        },
+        "faqs": {
+          "expected": [
+            [
+              {
+                "question": "Does AOD-9604 increase growth hormone levels?",
+                "answer": "AOD-9604 is a synthetic 16-amino-acid peptide based on the C-terminal region of human growth hormone (residues 177–191 with an added N-terminal tyrosine); it is not growth hormone itself. In a 2013 review of six placebo-controlled human trials, written by authors with financial ties to the developer (developer-affiliated), AOD-9604 had no effect on serum IGF-1, which growth hormone normally raises (Stier et al., J Endocrinol Metab 2013, doi:10.4021/jem157w). This page relies on that IGF-1 finding and makes no separate claim about GH secretion."
+              },
+              {
+                "question": "Is AOD-9604 approved for any use?",
+                "answer": "No. AOD-9604 is not an FDA-approved drug, and FDA’s GRAS Notice Inventory listed no notice for it when searched on 22 October 2026. In 2012 its developer announced that an expert panel had made a self-affirmed, conditional GRAS determination for use in foods (Calzada Ltd ASX announcement, 25 June 2012). That is a company determination, not an FDA approval or FDA-issued status, and GRAS covers substances added to food, not injectable products (21 CFR 170.30). FDA lists AOD-9604 among compounding substances that were previously in safety category 2 and whose nominations were withdrawn, and notes serious adverse events that may be associated with it, though causality is not clear. WADA prohibits it as a growth hormone fragment (2026 List, S2.2.3)."
+              },
+              {
+                "question": "What did the human trials of AOD-9604 find?",
+                "answer": "Six randomized, double-blind, placebo-controlled trials funded by the developer enrolled approximately 900 adults, and a 2013 safety review by authors with financial ties to the developer (developer-affiliated) reported no effect on serum IGF-1 (Stier et al., J Endocrinol Metab 2013, doi:10.4021/jem157w). In the largest, a 24-week phase 2b obesity trial with 536 participants, the developer reported that weight loss compared with placebo was “too low to reach statistical significance” and terminated the obesity program in 2007 (company-reported; Metabolic Pharmaceuticals ASX announcement, 21 February 2007). These trials used the developer’s investigational product, not research-use-only products."
+              }
+            ]
+          ]
+        },
+        "key_points": {
+          "expected": [
+            []
+          ]
+        }
+      },
+      "_live": {
+        "source": "https://peptidemap.com/encyclopedia/AOD-9604 Inertia props, read 16 Dec 2026 ~08:55 ICT",
+        "post_id": 47,
+        "lastUpdated": {
+          "iso": "2026-11-19",
+          "label": "19 November 2026"
+        }
+      }
+    },
+    "thymosin-alpha-1": {
+      "category_slug": "thymosin-alpha-1",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Sport disambiguation",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Do not transfer WADA S2.3 thymosin-β4/TB-500 prohibitions onto Tα1 by name alone; read the current WADA List and consult the athlete’s ADO."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Sport disambiguation",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Do not transfer WADA S2.3 thymosin-β4/TB-500 prohibitions onto Tα1 by name alone; read the current WADA List and consult the athlete’s ADO."
+                }
+              ]
+            },
+            {
+              "title": "FDA proposed rule on the 503A Bulks List (15 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 December 2026, FDA published a proposed rule (91 FR 82916) that proposes not to include thymosin alpha-1 (Ta1)-related bulk drug substances (thymosin alpha-1 (free base) and thymosin alpha-1 acetate) on the 503A bulk drug substances list; the rule is not final and comments are due 16 February 2027."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "links": [
+                  {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7747025/",
+                    "label": "Source"
+                  }
+                ],
+                "title": "Thymosin alpha 1: A comprehensive review of the literature",
+                "authors": "Dominari et al.",
+                "citation": "World J Virol / PMC7747025",
+                "description": "Broad clinical/research overview."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/38308608/",
+                    "label": "Source"
+                  }
+                ],
+                "title": "Comprehensive review of safety and efficacy of Tα1 in human clinical trials",
+                "authors": "(2024 narrative review)",
+                "citation": "PMID 38308608",
+                "description": "Summarizes large human exposure base; quality varies by indication."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10144173/",
+                    "label": "Source"
+                  }
+                ],
+                "title": "Thymosin α1 in viral infectious diseases",
+                "authors": "",
+                "citation": "PMC10144173",
+                "description": "Mechanism and antiviral clinical application review."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.fda.gov/drugs/human-drug-compounding/certain-bulk-drug-substances-use-compounding-may-present-significant-safety-risks",
+                    "label": "Source"
+                  }
+                ],
+                "title": "FDA bulk substances significant safety risks",
+                "authors": "U.S. FDA",
+                "citation": "",
+                "description": "Verify live thymosin alpha-1 entry."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf",
+                    "label": "Source"
+                  }
+                ],
+                "title": "WADA Prohibited List 2026",
+                "authors": "WADA",
+                "citation": "",
+                "description": "Check S2.3 thymosin-β4 naming; do not conflate with Tα1."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "links": [
+                {
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7747025/",
+                  "label": "Source"
+                }
+              ],
+              "title": "Thymosin alpha 1: A comprehensive review of the literature",
+              "authors": "Dominari et al.",
+              "citation": "World J Virol / PMC7747025",
+              "description": "Broad clinical/research overview."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/38308608/",
+                  "label": "Source"
+                }
+              ],
+              "title": "Comprehensive review of safety and efficacy of Tα1 in human clinical trials",
+              "authors": "(2024 narrative review)",
+              "citation": "PMID 38308608",
+              "description": "Summarizes large human exposure base; quality varies by indication."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10144173/",
+                  "label": "Source"
+                }
+              ],
+              "title": "Thymosin α1 in viral infectious diseases",
+              "authors": "",
+              "citation": "PMC10144173",
+              "description": "Mechanism and antiviral clinical application review."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.fda.gov/drugs/human-drug-compounding/certain-bulk-drug-substances-use-compounding-may-present-significant-safety-risks",
+                  "label": "Source"
+                }
+              ],
+              "title": "FDA bulk substances significant safety risks",
+              "authors": "U.S. FDA",
+              "citation": "",
+              "description": "Verify live thymosin alpha-1 entry."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf",
+                  "label": "Source"
+                }
+              ],
+              "title": "WADA Prohibited List 2026",
+              "authors": "WADA",
+              "citation": "",
+              "description": "Check S2.3 thymosin-β4 naming; do not conflate with Tα1."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound",
+                  "label": "Federal Register"
+                },
+                {
+                  "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf",
+                  "label": "GovInfo PDF"
+                }
+              ],
+              "title": "Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "91 FR 82916 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845. Proposed rule; comments due 16 February 2027.",
+              "description": "Proposed rule that proposes not to include certain bulk drug substances on the 503A Bulks List. Not final."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "FDA significant-safety-risk materials discuss thymosin alpha-1 (immunogenicity/characterization)—confirm live page. WADA: thymosin alpha-1 is not the same as thymosin β4 / TB-500 listed under S2.3; athletes should still clear any peptide with their ADO."
+          ]
+        },
+        "faqs": {
+          "expected": [
+            []
+          ]
+        },
+        "key_points": {
+          "expected": [
+            [
+              "28-aa acetylated immunomodulatory peptide (thymalfasin).",
+              "Substantial international clinical literature; not broadly FDA-approved as a U.S. NDA product.",
+              "Orphan designation ≠ approval.",
+              "Distinct from thymosin β4 / TB-500 (WADA S2.3)."
+            ]
+          ]
+        }
+      },
+      "_live": {
+        "source": "https://peptidemap.com/encyclopedia/thymosin-alpha-1 Inertia props, read 16 Dec 2026 ~08:55 ICT",
+        "post_id": 48,
+        "lastUpdated": {
+          "iso": "2026-11-19",
+          "label": "19 November 2026"
+        }
+      }
+    },
+    "Kisspeptin": {
+      "category_slug": "Kisspeptin",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Current Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Kisspeptin is not FDA-approved. It is under active clinical investigation for IVF applications. Research-grade kisspeptin-10 is available through peptide vendors. Not currently on the WADA prohibited list."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Current Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Kisspeptin is not FDA-approved. It is under active clinical investigation for IVF applications. Research-grade kisspeptin-10 is available through peptide vendors. Not currently on the WADA prohibited list."
+                }
+              ]
+            },
+            {
+              "title": "FDA proposed rule on the 503A Bulks List (15 December 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 December 2026, FDA published a proposed rule (91 FR 82916) that proposes not to include kisspeptin-10 on the 503A bulk drug substances list; the rule is not final and comments are due 16 February 2027."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "title": "PNAS (2003)",
+                "authors": "de Roux et al.",
+                "description": "Hypogonadotropic hypogonadism due to loss of function of the KISS1R."
+              },
+              {
+                "title": "Journal of Clinical Endocrinology & Metabolism (2005)",
+                "authors": "Dhillo et al.",
+                "description": "Kisspeptin-54 stimulates the hypothalamic-pituitary-gonadal axis in humans."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "PNAS (2003)",
+              "authors": "de Roux et al.",
+              "description": "Hypogonadotropic hypogonadism due to loss of function of the KISS1R."
+            },
+            {
+              "title": "Journal of Clinical Endocrinology & Metabolism (2005)",
+              "authors": "Dhillo et al.",
+              "description": "Kisspeptin-54 stimulates the hypothalamic-pituitary-gonadal axis in humans."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound",
+                  "label": "Federal Register"
+                },
+                {
+                  "url": "https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf",
+                  "label": "GovInfo PDF"
+                }
+              ],
+              "title": "Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "91 FR 82916 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845. Proposed rule; comments due 16 February 2027.",
+              "description": "Proposed rule that proposes not to include certain bulk drug substances on the 503A Bulks List. Not final."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "Kisspeptin is designated for research use only. Not approved for human therapeutic use by any regulatory agency."
+          ]
+        },
+        "faqs": {
+          "expected": [
+            [
+              {
+                "question": "Why is kisspeptin important for fertility?",
+                "answer": "Human genetics shows that its receptor is needed for normal puberty and reproduction: people with loss-of-function mutations in the kisspeptin receptor (GPR54, also called KISS1R) have hypogonadotropic hypogonadism (de Roux et al., PNAS 2003, PMID 12944565; Seminara et al., N Engl J Med 2003, PMID 14573733). In small studies of healthy volunteers, kisspeptin raised LH and FSH (Dhillo et al., J Clin Endocrinol Metab 2005, PMID 16174713). This is why researchers describe it as a key regulator of the reproductive hormone axis. It is not an approved fertility treatment, and no kisspeptin product is FDA-approved."
+              },
+              {
+                "question": "Does repeated kisspeptin exposure cause tachyphylaxis?",
+                "answer": "In one small randomized trial it did. Women with hypothalamic amenorrhea given repeated kisspeptin-54 injections for two weeks had strong LH and FSH rises on the first day that were significantly reduced by day 14, while they stayed responsive to GnRH (Jayasena et al., J Clin Endocrinol Metab 2009, PMID 19820030; five women per group). The authors described this as desensitization to kisspeptin’s effects on gonadotropin release. The study used kisspeptin-54 in one patient group and does not establish how kisspeptin-10 behaves with repeated exposure. No kisspeptin product is FDA-approved. FDA places kisspeptin-10 in 503A category 2 for significant safety risks, and WADA prohibits kisspeptin and its agonist analogues in males (2026 List, S2.2.1). This page does not give scheduling guidance."
+              },
+              {
+                "question": "Do effects differ between men and women?",
+                "answer": "In small human studies, yes. In healthy men, kisspeptin-54 and kisspeptin-10 raised LH (Dhillo et al., J Clin Endocrinol Metab 2005, PMID 16174713; Jayasena et al., J Clin Endocrinol Metab 2011, PMID 21976724). In healthy women, kisspeptin-54 raised LH in every menstrual phase tested, most in the preovulatory phase and least in the follicular phase (Dhillo et al. 2007, PMID 17635940); kisspeptin-10 did not change gonadotropins in the follicular phase but raised them in the preovulatory phase (Jayasena et al. 2011). Each study had only a few volunteers per group, so these findings do not establish effects outside those study settings."
+              }
+            ]
+          ]
+        },
+        "key_points": {
+          "expected": [
+            []
+          ]
+        }
+      },
+      "_live": {
+        "source": "https://peptidemap.com/encyclopedia/Kisspeptin Inertia props, read 16 Dec 2026 ~08:55 ICT",
+        "post_id": 117,
+        "lastUpdated": {
+          "iso": "2026-11-19",
+          "label": "19 November 2026"
+        }
+      }
+    }
+  }
+}
