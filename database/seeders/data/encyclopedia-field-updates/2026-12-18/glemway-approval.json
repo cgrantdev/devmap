@@ -1,0 +1,712 @@
+{
+  "_comment": "Proposed 2026_12_18_110000 payload (DRAFT, not in repo). Glemway (fixed-dose semaglutide + cagrilintide) FDA approval of 17 December 2026. old_values and drift.expected are the live peptidemap.com encyclopedia Inertia props read 18 Dec 2026 (cagrilintide served at /encyclopedia/Cagrilintide). Cagrilintide: stale \"not approved ... alone or in CagriSema\" / \"late 2026\" copy replaced in overview, key_points, regulatory_subsections, regulatory_important_note, conclusion, potential_applications and areas_of_research; FDA and Novo Nordisk references appended; the regulatory subsection title \"Development and regulatory status (as of 22 Oct 2026)\" is kept because tests/Feature/EncyclopediaFieldReapplyOctober22Test.php asserts it. Semaglutide: one regulatory subsection and one FDA reference appended; existing entries (FDA Status, NAION, compounded counts) unchanged; regulatory_important_note (Colin's short wording) is a sibling drift guard and is not written. drugStatus is not a DB column (EncyclopediaController getClinicalData map) and is not in this payload. lastUpdated is not bumped.",
+  "posts": {
+    "Cagrilintide": {
+      "category_slug": "Cagrilintide",
+      "columns": {
+        "overview": {
+          "old_values": [
+            "Cagrilintide is an investigational long-acting amylin analogue from Novo Nordisk. It is not approved in the US or EU, alone or in CagriSema (as of 22 Oct 2026). It is a lipidated analogue of amylin, a peptide hormone co-secreted with insulin from pancreatic beta cells (J Med Chem 2021). Novo Nordisk is developing it on its own and as part of CagriSema, a fixed-dose combination with the GLP-1 receptor agonist semaglutide.\n\nIn the 68-week phase 3 REDEFINE 1 trial, adults with overweight or obesity assigned to CagriSema lost a mean 20.4% of body weight, compared with 3.0% on placebo (NEJM 2025). In REDEFINE 4, an 84-week open-label comparison, CagriSema did not meet its primary endpoint of non-inferiority to tirzepatide on weight loss (Novo Nordisk, 23 Feb 2026). Status as of 22 Oct 2026: Novo Nordisk submitted an NDA for CagriSema on 18 Dec 2025 and expects an FDA decision by late 2026. Cagrilintide alone is in phase 3 (the RENEW programme)."
+          ],
+          "target_value": "Cagrilintide is an investigational long-acting amylin analogue from Novo Nordisk. As of 18 Dec 2026, cagrilintide alone is not approved; on 17 December 2026 the FDA approved Glemway, the fixed-dose combination of semaglutide and cagrilintide developed as CagriSema. No EU authorisation was found. It is a lipidated analogue of amylin, a peptide hormone co-secreted with insulin from pancreatic beta cells (J Med Chem 2021). Novo Nordisk is developing it on its own, and developed it as part of CagriSema, a fixed-dose combination with the GLP-1 receptor agonist semaglutide that the FDA approved as Glemway on 17 December 2026.\n\nIn the 68-week phase 3 REDEFINE 1 trial, adults with overweight or obesity assigned to CagriSema lost a mean 20.4% of body weight, compared with 3.0% on placebo (NEJM 2025). In REDEFINE 4, an 84-week open-label comparison, CagriSema did not meet its primary endpoint of non-inferiority to tirzepatide on weight loss (Novo Nordisk, 23 Feb 2026). Status as of 18 Dec 2026: Novo Nordisk submitted an NDA for CagriSema on 18 Dec 2025, and the FDA approved the combination as Glemway on 17 December 2026. Cagrilintide alone is in phase 3 (the RENEW programme)."
+        },
+        "key_points": {
+          "old_values": [
+            [
+              "Long-acting amylin receptor agonism",
+              "Reduces appetite via area postrema",
+              "Slows gastric emptying",
+              "Studied with semaglutide as CagriSema; Novo Nordisk describes the effect as additive (company statement).",
+              "Enhances satiety signaling",
+              "Reduces post-meal glucose excursions",
+              "Status (as of 19 Oct 2026): not approved alone or in CagriSema. Novo Nordisk submitted an NDA for CagriSema on 18 Dec 2025 and expects an FDA decision by late 2026. In REDEFINE 4, CagriSema did not show non-inferiority to tirzepatide (company-reported, 23 Feb 2026). Cagrilintide alone is in phase 3 (RENEW)."
+            ]
+          ],
+          "target_value": [
+            "Long-acting amylin receptor agonism",
+            "Reduces appetite via area postrema",
+            "Slows gastric emptying",
+            "Studied with semaglutide as CagriSema; Novo Nordisk describes the effect as additive (company statement).",
+            "Enhances satiety signaling",
+            "Reduces post-meal glucose excursions",
+            "Status (as of 18 Dec 2026): cagrilintide alone is not approved. The fixed-dose combination with semaglutide, developed as CagriSema, was approved by the FDA as Glemway on 17 December 2026. In REDEFINE 4, CagriSema did not show non-inferiority to tirzepatide (company-reported, 23 Feb 2026). Cagrilintide alone is in phase 3 (RENEW)."
+          ]
+        },
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Development and regulatory status (as of 22 Oct 2026)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Status as of 22 Oct 2026: cagrilintide is not approved by the FDA, the EMA or any other regulator found in the sources checked, either alone or as part of CagriSema. Novo Nordisk states that \"CagriSema is not approved in the US or EU\" (18 Dec 2025)."
+                  },
+                  {
+                    "type": "content",
+                    "value": "**United States:** on 18 Dec 2025 Novo Nordisk announced the submission of a New Drug Application (NDA) to the FDA for CagriSema \"to reduce excess body weight and maintain weight reduction long term in adults with obesity or overweight in the presence of at least one weight-related comorbid condition\", based on REDEFINE 1 and REDEFINE 2. Novo Nordisk said on 23 Feb 2026 that \"an FDA decision is anticipated by late 2026\", and its H1 2026 report lists the CagriSema US decision for Q4 2026. Optum Rx's 13 Oct 2026 drug-pipeline report lists an expected FDA decision date of 18 December 2026; neither the FDA nor Novo Nordisk has published that date. Peptidemap does not predict regulatory outcomes."
+                  },
+                  {
+                    "type": "content",
+                    "value": "**European Union:** no EU marketing authorisation application for CagriSema or cagrilintide was found. The EMA list of applications under evaluation dated 5 Oct 2026 does not include either. EMA has agreed a paediatric investigation plan for cagrilintide/semaglutide in obesity (EMA/PE/0000240529). In its Q2 2026 investor presentation, Novo Nordisk describes the EU regulatory pathway for CagriSema as \"pending REDEFINE 3\", the cardiovascular outcomes trial, which it expects to read out in H2 2027."
+                  },
+                  {
+                    "type": "content",
+                    "value": "**Cagrilintide alone:** in phase 3 (RENEW programme, started Q4 2025). No regulatory submission for cagrilintide monotherapy has been announced."
+                  },
+                  {
+                    "type": "content",
+                    "value": "Any product sold online under this name, including vials labelled \"research use only\", is not Novo Nordisk trial supply. Its identity, purity, content and sterility are unverified."
+                  },
+                  {
+                    "type": "item",
+                    "value": "Peptidemap is a publisher, not a pharmacy, clinic or supplier, and makes no supply, availability, vendor or price claims."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Development and regulatory status (as of 18 Dec 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Status as of 18 Dec 2026: on 17 December 2026, the FDA approved Glemway (semaglutide and cagrilintide) subcutaneous injection, a fixed-dose combination of semaglutide and cagrilintide, for weight reduction and long-term maintenance in adults with obesity or adults with overweight with at least one weight-related comorbid condition. FDA describes cagrilintide as a long-acting amylin analog that has not been previously FDA-approved, and Novo Nordisk says Glemway was developed under the name CagriSema. Cagrilintide on its own remains unapproved."
+                },
+                {
+                  "type": "content",
+                  "value": "**United States:** on 18 Dec 2025 Novo Nordisk announced the submission of a New Drug Application (NDA) to the FDA for CagriSema \"to reduce excess body weight and maintain weight reduction long term in adults with obesity or overweight in the presence of at least one weight-related comorbid condition\", based on REDEFINE 1 and REDEFINE 2. Novo Nordisk said on 23 Feb 2026 that \"an FDA decision is anticipated by late 2026\", and its H1 2026 report listed the CagriSema US decision for Q4 2026. On 17 December 2026, the FDA approved the fixed-dose combination as Glemway (semaglutide and cagrilintide) subcutaneous injection."
+                },
+                {
+                  "type": "content",
+                  "value": "**European Union:** no EU marketing authorisation for CagriSema, Glemway or cagrilintide was found. The EMA list of applications for new human medicines under evaluation for December 2026 (EMA/248998/2026, data extracted 9 Dec 2026) does not include cagrilintide or the combination, and EMA's medicines data export generated on 17 Dec 2026 lists no medicine containing cagrilintide. EMA has agreed a paediatric investigation plan for cagrilintide/semaglutide in obesity (EMA/PE/0000240529). In its Q2 2026 investor presentation, Novo Nordisk describes the EU regulatory pathway for CagriSema as \"pending REDEFINE 3\", the cardiovascular outcomes trial, which it expects to read out in H2 2027."
+                },
+                {
+                  "type": "content",
+                  "value": "**Cagrilintide alone:** in phase 3 (RENEW programme, started Q4 2025). No regulatory submission for cagrilintide monotherapy has been announced."
+                },
+                {
+                  "type": "content",
+                  "value": "Any product sold online under this name, including vials labelled \"research use only\", is not Novo Nordisk trial supply. Its identity, purity, content and sterility are unverified."
+                },
+                {
+                  "type": "item",
+                  "value": "Peptidemap is a publisher, not a pharmacy, clinic or supplier, and makes no supply, availability, vendor or price claims."
+                }
+              ]
+            }
+          ]
+        },
+        "regulatory_important_note": {
+          "old_values": [
+            "Cagrilintide is investigational and is not approved for any indication, alone or in CagriSema (status as of 22 Oct 2026). An NDA for CagriSema was submitted to the FDA on 18 Dec 2025; a submission is not an approval. Any product sold online under this name, including vials labelled \"research use only\", is not Novo Nordisk trial supply. Its identity, purity, content and sterility are unverified."
+          ],
+          "target_value": "Cagrilintide alone is investigational and is not approved (status as of 18 Dec 2026). On 17 December 2026, the FDA approved Glemway, the fixed-dose combination of semaglutide and cagrilintide developed as CagriSema; Novo Nordisk submitted the NDA for it on 18 Dec 2025. Any product sold online under this name, including vials labelled \"research use only\", is not Novo Nordisk trial supply. Its identity, purity, content and sterility are unverified."
+        },
+        "conclusion": {
+          "old_values": [
+            "Cagrilintide is a long-acting amylin analogue whose main clinical programme is the CagriSema combination with semaglutide. Peer-reviewed phase 3 trials (REDEFINE 1 and 2, NEJM 2025) reported weight loss well beyond placebo. In REDEFINE 4, CagriSema did not show non-inferiority to tirzepatide (company-reported, 23 Feb 2026). As of 22 Oct 2026, neither CagriSema nor cagrilintide is approved. Novo Nordisk submitted an NDA for CagriSema on 18 Dec 2025 and expects an FDA decision by late 2026. No EU application was found, and cagrilintide alone is in phase 3.\n\nFor researchers, cagrilintide offers insight into amylin biology, which has been understudied relative to GLP-1 despite amylin's role in post-meal satiety and glucose regulation. Readers should check the primary sources linked below before relying on any figure."
+          ],
+          "target_value": "Cagrilintide is a long-acting amylin analogue whose main clinical programme is the CagriSema combination with semaglutide. Peer-reviewed phase 3 trials (REDEFINE 1 and 2, NEJM 2025) reported weight loss well beyond placebo. In REDEFINE 4, CagriSema did not show non-inferiority to tirzepatide (company-reported, 23 Feb 2026). As of 18 Dec 2026, cagrilintide alone is not approved. Novo Nordisk submitted an NDA for CagriSema on 18 Dec 2025, and on 17 December 2026 the FDA approved the fixed-dose combination as Glemway. No EU authorisation was found, and cagrilintide alone is in phase 3.\n\nFor researchers, cagrilintide offers insight into amylin biology, which has been understudied relative to GLP-1 despite amylin's role in post-meal satiety and glucose regulation. Readers should check the primary sources linked below before relying on any figure."
+        },
+        "potential_applications": {
+          "old_values": [
+            [
+              {
+                "title": "Weight management (CagriSema)",
+                "description": "Studied in the REDEFINE phase 3 programme; in REDEFINE 1, mean weight loss at 68 weeks was 20.4% with CagriSema vs 3.0% with placebo (NEJM 2025). Not approved."
+              },
+              {
+                "title": "Amylin Biology",
+                "description": "Understanding amylin's role in satiety, glucose homeostasis, and bone metabolism."
+              },
+              {
+                "title": "Combination Therapeutics",
+                "description": "Studied with semaglutide in the CagriSema combination; Novo Nordisk reports an additive effect on weight loss (company-reported)."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Weight management (CagriSema)",
+              "description": "Studied in the REDEFINE phase 3 programme; in REDEFINE 1, mean weight loss at 68 weeks was 20.4% with CagriSema vs 3.0% with placebo (NEJM 2025). The combination was approved by the FDA as Glemway on 17 December 2026; cagrilintide alone remains unapproved."
+            },
+            {
+              "title": "Amylin Biology",
+              "description": "Understanding amylin's role in satiety, glucose homeostasis, and bone metabolism."
+            },
+            {
+              "title": "Combination Therapeutics",
+              "description": "Studied with semaglutide in the CagriSema combination; Novo Nordisk reports an additive effect on weight loss (company-reported)."
+            }
+          ]
+        },
+        "areas_of_research": {
+          "old_values": [
+            [
+              {
+                "name": "Obesity (CagriSema)",
+                "description": "Combined with semaglutide in the REDEFINE phase 3 programme; NDA submitted to the FDA on 18 Dec 2025"
+              },
+              {
+                "name": "Type 2 Diabetes",
+                "description": "Amylin replacement for post-meal glucose control"
+              },
+              {
+                "name": "Satiety Research",
+                "description": "Understanding amylin receptor signaling in appetite regulation"
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "name": "Obesity (CagriSema)",
+              "description": "Combined with semaglutide in the REDEFINE phase 3 programme; NDA submitted to the FDA on 18 Dec 2025; the combination was approved by the FDA as Glemway on 17 December 2026"
+            },
+            {
+              "name": "Type 2 Diabetes",
+              "description": "Amylin replacement for post-meal glucose control"
+            },
+            {
+              "name": "Satiety Research",
+              "description": "Understanding amylin receptor signaling in appetite regulation"
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/26071095/"
+                ],
+                "title": "Amylin: Pharmacology, Physiology, and Clinical Potential",
+                "authors": "Hay DL, Chen S, Lutz TA, Parkes DG, Roth JD",
+                "citation": "Pharmacol Rev. 2015;67(3):564-600. doi:10.1124/pr.115.010629. PMID 26071095",
+                "description": "Review of amylin receptors and physiology."
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/34798060/"
+                ],
+                "title": "Once-weekly cagrilintide for weight management in people with overweight and obesity: a multicentre, randomised, double-blind, placebo-controlled and active-controlled, dose-finding phase 2 trial",
+                "authors": "Lau DCW, Erichsen L, Francisco AM, et al.",
+                "citation": "Lancet. 2021;398(10317):2160-2172. doi:10.1016/S0140-6736(21)01751-7. PMID 34798060",
+                "description": "Phase 2, 26 weeks, 706 participants on cagrilintide; NCT03856047."
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/37364590/"
+                ],
+                "title": "Efficacy and safety of co-administered once-weekly cagrilintide 2·4 mg with once-weekly semaglutide 2·4 mg in type 2 diabetes: a multicentre, randomised, double-blind, active-controlled, phase 2 trial",
+                "authors": "Frias JP, Deenadayalan S, Erichsen L, et al.",
+                "citation": "Lancet. 2023;402(10403):720-730. doi:10.1016/S0140-6736(23)01163-7. PMID 37364590",
+                "description": "Phase 2 in type 2 diabetes, 92 participants; NCT04982575. (Replaces the earlier \"Nature Medicine (2023)\" label, which was incorrect.)"
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/33894838/"
+                ],
+                "title": "Safety, tolerability, pharmacokinetics, and pharmacodynamics of concomitant administration of multiple doses of cagrilintide with semaglutide 2·4 mg for weight management: a randomised, controlled, phase 1b trial",
+                "authors": "Enebo LB, Berthelsen KK, Kankam M, et al.",
+                "citation": "Lancet. 2021;397(10286):1736-1748. doi:10.1016/S0140-6736(21)00845-X. PMID 33894838",
+                "description": "Phase 1b; source of the human half-life figures; NCT03600480."
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/34288673/"
+                ],
+                "title": "Development of Cagrilintide, a Long-Acting Amylin Analogue",
+                "authors": "Kruse T, Hansen JL, Dahl K, et al.",
+                "citation": "J Med Chem. 2021;64(15):11183-11194. doi:10.1021/acs.jmedchem.1c00565. PMID 34288673",
+                "description": "Medicinal chemistry of cagrilintide (stable, lipidated amylin analogue)."
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/40544433/"
+                ],
+                "title": "Coadministered Cagrilintide and Semaglutide in Adults with Overweight or Obesity",
+                "authors": "Garvey WT, Blüher M, Osorto Contreras CK, et al.; REDEFINE 1 Study Group",
+                "citation": "N Engl J Med. 2025;393(7):635-647. doi:10.1056/NEJMoa2502081. PMID 40544433",
+                "description": "REDEFINE 1; 68 weeks; 3,417 randomised; NCT05567796."
+              },
+              {
+                "links": [
+                  "https://pubmed.ncbi.nlm.nih.gov/40544432/"
+                ],
+                "title": "Cagrilintide-Semaglutide in Adults with Overweight or Obesity and Type 2 Diabetes",
+                "authors": "Davies MJ, Bajaj HS, Broholm C, et al.; REDEFINE 2 Study Group",
+                "citation": "N Engl J Med. 2025;393(7):648-659. doi:10.1056/NEJMoa2502082. PMID 40544432",
+                "description": "REDEFINE 2; 68 weeks; 1,206 randomised; NCT05394519."
+              },
+              {
+                "links": [
+                  "https://www.sec.gov/Archives/edgar/data/353278/000117184326000996/f6k_022326.htm"
+                ],
+                "title": "CagriSema demonstrated 23% weight loss in an open-label head-to-head REDEFINE 4 trial in people with obesity, the primary endpoint was not achieved",
+                "authors": "Novo Nordisk A/S",
+                "citation": "Company announcement No 13/2026, 23 February 2026 (filed with the US SEC on Form 6-K)",
+                "description": "REDEFINE 4 headline results; FDA decision \"anticipated by late 2026\"."
+              },
+              {
+                "links": [
+                  "https://www.novonordisk-us.com/media/press-releases/novo-nordisk-cagrisema-fda-nda-submission.html"
+                ],
+                "title": "CagriSema FDA Filing for Weight Loss",
+                "authors": "Novo Nordisk A/S (Novo Nordisk U.S. press release)",
+                "citation": "Press release, 18 December 2025",
+                "description": "NDA submission for weight management; \"CagriSema is not approved in the US or EU.\""
+              },
+              {
+                "links": [
+                  "https://clinicaltrials.gov/study/NCT06131437"
+                ],
+                "title": "A Research Study to See How Well CagriSema Compared to Tirzepatide Helps People With Obesity Lose Weight",
+                "authors": "ClinicalTrials.gov",
+                "citation": "NCT06131437 (record last updated 6 Feb 2026)",
+                "description": "Registration of the trial Novo Nordisk reports as REDEFINE 4; status completed."
+              },
+              {
+                "links": [
+                  "https://clinicaltrials.gov/study/NCT07220642"
+                ],
+                "title": "Weight Loss in People Living With Overweight or Obesity Following Treatment With Cagrilintide ",
+                "authors": "ClinicalTrials.gov",
+                "citation": "NCT07220642 (record last updated 6 Aug 2026)",
+                "description": "RENEW 1; phase 3 cagrilintide monotherapy; active, not recruiting."
+              },
+              {
+                "links": [
+                  "https://business.optum.com/en/insights/notable-new-drugs-report-fall-2026.html"
+                ],
+                "title": "A Busy End To 2026 For New Drug Approvals",
+                "authors": "Optum Rx",
+                "citation": "Report, 13 October 2026",
+                "description": "Attributed report only: lists an expected FDA decision date for CagriSema of 18 December 2026. Not an FDA or Novo Nordisk source."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/26071095/"
+              ],
+              "title": "Amylin: Pharmacology, Physiology, and Clinical Potential",
+              "authors": "Hay DL, Chen S, Lutz TA, Parkes DG, Roth JD",
+              "citation": "Pharmacol Rev. 2015;67(3):564-600. doi:10.1124/pr.115.010629. PMID 26071095",
+              "description": "Review of amylin receptors and physiology."
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/34798060/"
+              ],
+              "title": "Once-weekly cagrilintide for weight management in people with overweight and obesity: a multicentre, randomised, double-blind, placebo-controlled and active-controlled, dose-finding phase 2 trial",
+              "authors": "Lau DCW, Erichsen L, Francisco AM, et al.",
+              "citation": "Lancet. 2021;398(10317):2160-2172. doi:10.1016/S0140-6736(21)01751-7. PMID 34798060",
+              "description": "Phase 2, 26 weeks, 706 participants on cagrilintide; NCT03856047."
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/37364590/"
+              ],
+              "title": "Efficacy and safety of co-administered once-weekly cagrilintide 2·4 mg with once-weekly semaglutide 2·4 mg in type 2 diabetes: a multicentre, randomised, double-blind, active-controlled, phase 2 trial",
+              "authors": "Frias JP, Deenadayalan S, Erichsen L, et al.",
+              "citation": "Lancet. 2023;402(10403):720-730. doi:10.1016/S0140-6736(23)01163-7. PMID 37364590",
+              "description": "Phase 2 in type 2 diabetes, 92 participants; NCT04982575. (Replaces the earlier \"Nature Medicine (2023)\" label, which was incorrect.)"
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/33894838/"
+              ],
+              "title": "Safety, tolerability, pharmacokinetics, and pharmacodynamics of concomitant administration of multiple doses of cagrilintide with semaglutide 2·4 mg for weight management: a randomised, controlled, phase 1b trial",
+              "authors": "Enebo LB, Berthelsen KK, Kankam M, et al.",
+              "citation": "Lancet. 2021;397(10286):1736-1748. doi:10.1016/S0140-6736(21)00845-X. PMID 33894838",
+              "description": "Phase 1b; source of the human half-life figures; NCT03600480."
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/34288673/"
+              ],
+              "title": "Development of Cagrilintide, a Long-Acting Amylin Analogue",
+              "authors": "Kruse T, Hansen JL, Dahl K, et al.",
+              "citation": "J Med Chem. 2021;64(15):11183-11194. doi:10.1021/acs.jmedchem.1c00565. PMID 34288673",
+              "description": "Medicinal chemistry of cagrilintide (stable, lipidated amylin analogue)."
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/40544433/"
+              ],
+              "title": "Coadministered Cagrilintide and Semaglutide in Adults with Overweight or Obesity",
+              "authors": "Garvey WT, Blüher M, Osorto Contreras CK, et al.; REDEFINE 1 Study Group",
+              "citation": "N Engl J Med. 2025;393(7):635-647. doi:10.1056/NEJMoa2502081. PMID 40544433",
+              "description": "REDEFINE 1; 68 weeks; 3,417 randomised; NCT05567796."
+            },
+            {
+              "links": [
+                "https://pubmed.ncbi.nlm.nih.gov/40544432/"
+              ],
+              "title": "Cagrilintide-Semaglutide in Adults with Overweight or Obesity and Type 2 Diabetes",
+              "authors": "Davies MJ, Bajaj HS, Broholm C, et al.; REDEFINE 2 Study Group",
+              "citation": "N Engl J Med. 2025;393(7):648-659. doi:10.1056/NEJMoa2502082. PMID 40544432",
+              "description": "REDEFINE 2; 68 weeks; 1,206 randomised; NCT05394519."
+            },
+            {
+              "links": [
+                "https://www.sec.gov/Archives/edgar/data/353278/000117184326000996/f6k_022326.htm"
+              ],
+              "title": "CagriSema demonstrated 23% weight loss in an open-label head-to-head REDEFINE 4 trial in people with obesity, the primary endpoint was not achieved",
+              "authors": "Novo Nordisk A/S",
+              "citation": "Company announcement No 13/2026, 23 February 2026 (filed with the US SEC on Form 6-K)",
+              "description": "REDEFINE 4 headline results; FDA decision \"anticipated by late 2026\"."
+            },
+            {
+              "links": [
+                "https://www.novonordisk-us.com/media/press-releases/novo-nordisk-cagrisema-fda-nda-submission.html"
+              ],
+              "title": "CagriSema FDA Filing for Weight Loss",
+              "authors": "Novo Nordisk A/S (Novo Nordisk U.S. press release)",
+              "citation": "Press release, 18 December 2025",
+              "description": "NDA submission for weight management; \"CagriSema is not approved in the US or EU.\""
+            },
+            {
+              "links": [
+                "https://clinicaltrials.gov/study/NCT06131437"
+              ],
+              "title": "A Research Study to See How Well CagriSema Compared to Tirzepatide Helps People With Obesity Lose Weight",
+              "authors": "ClinicalTrials.gov",
+              "citation": "NCT06131437 (record last updated 6 Feb 2026)",
+              "description": "Registration of the trial Novo Nordisk reports as REDEFINE 4; status completed."
+            },
+            {
+              "links": [
+                "https://clinicaltrials.gov/study/NCT07220642"
+              ],
+              "title": "Weight Loss in People Living With Overweight or Obesity Following Treatment With Cagrilintide ",
+              "authors": "ClinicalTrials.gov",
+              "citation": "NCT07220642 (record last updated 6 Aug 2026)",
+              "description": "RENEW 1; phase 3 cagrilintide monotherapy; active, not recruiting."
+            },
+            {
+              "links": [
+                "https://business.optum.com/en/insights/notable-new-drugs-report-fall-2026.html"
+              ],
+              "title": "A Busy End To 2026 For New Drug Approvals",
+              "authors": "Optum Rx",
+              "citation": "Report, 13 October 2026",
+              "description": "Attributed report only: lists an expected FDA decision date for CagriSema of 18 December 2026. Not an FDA or Novo Nordisk source."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-fixed-dose-combination-therapy-weight-reduction-and-long-term-maintenance",
+                  "label": "FDA"
+                }
+              ],
+              "title": "FDA Approves New Fixed-Dose Combination Therapy for Weight Reduction and Long-Term Maintenance",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "FDA news release, content current as of 17 December 2026.",
+              "description": "FDA approved Glemway (semaglutide and cagrilintide) subcutaneous injection, a fixed-dose combination; FDA describes cagrilintide as a long-acting amylin analog that has not been previously FDA-approved."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+                  "label": "Novo Nordisk"
+                }
+              ],
+              "title": "FDA Approves Glemway for Obesity",
+              "authors": "Novo Nordisk (Novo Nordisk U.S. press release)",
+              "citation": "Press release, 17 December 2026",
+              "description": "Novo Nordisk announced the FDA approval of Glemway and states that it was developed under the name CagriSema."
+            }
+          ]
+        },
+        "potential_applications_important_context": {
+          "old_values": [
+            "Cagrilintide is investigational. The applications below are research contexts, not approved uses. Peptidemap does not predict regulatory outcomes."
+          ],
+          "target_value": "Cagrilintide alone is investigational. The applications below are research contexts, not approved uses of cagrilintide alone. The fixed-dose combination of semaglutide and cagrilintide was approved by the FDA as Glemway on 17 December 2026. Peptidemap does not predict regulatory outcomes."
+        }
+      },
+      "drift": {
+        "faqs": {
+          "expected": [
+            []
+          ]
+        },
+        "background": {
+          "expected": [
+            "Amylin is a 37-amino-acid peptide hormone co-secreted with insulin from pancreatic beta cells (Pharmacol Rev 2015). Pramlintide (Symlin), a first-generation amylin analog, was FDA-approved for diabetes but has a short half-life (J Med Chem 2021).\n\nCagrilintide was developed by Novo Nordisk as a stable, lipidated amylin analogue designed for a long duration of action (J Med Chem 2021). In a phase 1b trial its human half-life was 159–195 hours (Lancet 2021). The development rationale was to pair amylin-pathway satiety signalling with GLP-1-pathway effects, which led to the CagriSema combination."
+          ]
+        }
+      }
+    },
+    "semaglutide": {
+      "category_slug": "semaglutide",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "FDA Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "This compound has FDA-approved branded formulations for specific indications. Research-grade versions available through peptide vendors are not equivalent to pharmaceutical products and are designated for research use only."
+                  }
+                ]
+              },
+              {
+                "title": "NAION safety reviews (Health Canada, 25 November 2026; EMA)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "On 25 November 2026, Health Canada warned of a very rare but serious risk of vision loss with semaglutide drugs after a safety review found a possible link between prescription semaglutide drugs and the risk of non-arteritic anterior ischemic optic neuropathy (NAION), an eye condition that causes sudden painless vision loss or vision changes due to reduced blood flow to the optic nerve; Health Canada states that the risk of developing NAION with semaglutide is very rare (public advisory RA-83010). Separately, the European Medicines Agency's Pharmacovigilance Risk Assessment Committee concluded on 6 June 2025 that NAION is a very rare side effect of semaglutide medicines. The current EU product information for those medicines, checked on 30 November 2026, states that data from epidemiological studies indicates an increased risk for NAION during treatment with semaglutide."
+                  }
+                ]
+              },
+              {
+                "title": "Compounded semaglutide: FDA adverse event reports (as of 31 October 2026)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "FDA's page, current as of 2 December 2026, says that as of 31 October 2026 the agency had received more than 1,150 reports of adverse events associated with compounded semaglutide. FDA says such events are likely underreported because federal law does not require state-licensed pharmacies that are not outsourcing facilities to submit them, and that it is not always possible to determine whether an adverse event directly resulted from use of the drug or whether other factors contributed. The page gives no denominator, so the count cannot be read as a rate or compared across drugs."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "FDA Status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "This compound has FDA-approved branded formulations for specific indications. Research-grade versions available through peptide vendors are not equivalent to pharmaceutical products and are designated for research use only."
+                }
+              ]
+            },
+            {
+              "title": "NAION safety reviews (Health Canada, 25 November 2026; EMA)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 25 November 2026, Health Canada warned of a very rare but serious risk of vision loss with semaglutide drugs after a safety review found a possible link between prescription semaglutide drugs and the risk of non-arteritic anterior ischemic optic neuropathy (NAION), an eye condition that causes sudden painless vision loss or vision changes due to reduced blood flow to the optic nerve; Health Canada states that the risk of developing NAION with semaglutide is very rare (public advisory RA-83010). Separately, the European Medicines Agency's Pharmacovigilance Risk Assessment Committee concluded on 6 June 2025 that NAION is a very rare side effect of semaglutide medicines. The current EU product information for those medicines, checked on 30 November 2026, states that data from epidemiological studies indicates an increased risk for NAION during treatment with semaglutide."
+                }
+              ]
+            },
+            {
+              "title": "Compounded semaglutide: FDA adverse event reports (as of 31 October 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "FDA's page, current as of 2 December 2026, says that as of 31 October 2026 the agency had received more than 1,150 reports of adverse events associated with compounded semaglutide. FDA says such events are likely underreported because federal law does not require state-licensed pharmacies that are not outsourcing facilities to submit them, and that it is not always possible to determine whether an adverse event directly resulted from use of the drug or whether other factors contributed. The page gives no denominator, so the count cannot be read as a rate or compared across drugs."
+                }
+              ]
+            },
+            {
+              "title": "FDA approval of Glemway (semaglutide and cagrilintide), 17 December 2026",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 17 December 2026, the FDA approved Glemway (semaglutide and cagrilintide) subcutaneous injection, a fixed-dose combination of semaglutide and cagrilintide developed under the name CagriSema, for weight reduction and long-term maintenance in adults with obesity or adults with overweight with at least one weight-related comorbid condition."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "links": [],
+                "title": "New England Journal of Medicine (2021) — STEP-1",
+                "authors": "Wilding JPH et al."
+              },
+              {
+                "links": [],
+                "title": "New England Journal of Medicine (2016) — SUSTAIN-6",
+                "authors": "Marso SP et al."
+              },
+              {
+                "links": [],
+                "title": "New England Journal of Medicine (2023) — SELECT",
+                "authors": "Lincoff AM et al."
+              },
+              {
+                "links": [],
+                "title": "The Lancet (2019) — PIONEER-6",
+                "authors": "Husain M et al."
+              },
+              {
+                "links": [],
+                "title": "Diabetes Care (2020)",
+                "authors": "Pratley RE et al."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+                    "label": "PeptideMap"
+                  }
+                ],
+                "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+                "authors": "PeptideMap",
+                "citation": "PeptideMap educational compare page, 22 October 2026.",
+                "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-very-rare-serious-risk-vision-loss-semaglutide-drugs",
+                    "label": "Health Canada"
+                  }
+                ],
+                "title": "Health Canada warns of very rare but serious risk of vision loss with semaglutide drugs",
+                "authors": "Health Canada",
+                "citation": "Health Canada public advisory RA-83010, 25 November 2026.",
+                "description": "Safety review found a possible link between prescription semaglutide drugs and NAION; Health Canada describes the risk as very rare."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.ema.europa.eu/en/news/prac-concludes-eye-condition-naion-very-rare-side-effect-semaglutide-medicines-ozempic-rybelsus-wegovy",
+                    "label": "European Medicines Agency"
+                  }
+                ],
+                "title": "PRAC concludes eye condition NAION is a very rare side effect of semaglutide medicines Ozempic, Rybelsus and Wegovy",
+                "authors": "European Medicines Agency",
+                "citation": "EMA Pharmacovigilance Risk Assessment Committee, 6 June 2025 (news announcement revised 13 June 2025).",
+                "description": "PRAC concluded that NAION is a very rare side effect of semaglutide. Current EU product information, checked 30 November 2026, carries corresponding section 4.4 wording."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+                    "label": "FDA"
+                  }
+                ],
+                "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+                "authors": "U.S. Food and Drug Administration",
+                "citation": "FDA, content current as of 2 December 2026.",
+                "description": "FDA says that, as of 31 October 2026, it had received more than 1,150 reports of adverse events associated with compounded semaglutide."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "links": [],
+              "title": "New England Journal of Medicine (2021) — STEP-1",
+              "authors": "Wilding JPH et al."
+            },
+            {
+              "links": [],
+              "title": "New England Journal of Medicine (2016) — SUSTAIN-6",
+              "authors": "Marso SP et al."
+            },
+            {
+              "links": [],
+              "title": "New England Journal of Medicine (2023) — SELECT",
+              "authors": "Lincoff AM et al."
+            },
+            {
+              "links": [],
+              "title": "The Lancet (2019) — PIONEER-6",
+              "authors": "Husain M et al."
+            },
+            {
+              "links": [],
+              "title": "Diabetes Care (2020)",
+              "authors": "Pratley RE et al."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+                  "label": "PeptideMap"
+                }
+              ],
+              "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+              "authors": "PeptideMap",
+              "citation": "PeptideMap educational compare page, 22 October 2026.",
+              "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-very-rare-serious-risk-vision-loss-semaglutide-drugs",
+                  "label": "Health Canada"
+                }
+              ],
+              "title": "Health Canada warns of very rare but serious risk of vision loss with semaglutide drugs",
+              "authors": "Health Canada",
+              "citation": "Health Canada public advisory RA-83010, 25 November 2026.",
+              "description": "Safety review found a possible link between prescription semaglutide drugs and NAION; Health Canada describes the risk as very rare."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.ema.europa.eu/en/news/prac-concludes-eye-condition-naion-very-rare-side-effect-semaglutide-medicines-ozempic-rybelsus-wegovy",
+                  "label": "European Medicines Agency"
+                }
+              ],
+              "title": "PRAC concludes eye condition NAION is a very rare side effect of semaglutide medicines Ozempic, Rybelsus and Wegovy",
+              "authors": "European Medicines Agency",
+              "citation": "EMA Pharmacovigilance Risk Assessment Committee, 6 June 2025 (news announcement revised 13 June 2025).",
+              "description": "PRAC concluded that NAION is a very rare side effect of semaglutide. Current EU product information, checked 30 November 2026, carries corresponding section 4.4 wording."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+                  "label": "FDA"
+                }
+              ],
+              "title": "FDA's concerns with unapproved GLP-1 drugs used for weight loss",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "FDA, content current as of 2 December 2026.",
+              "description": "FDA says that, as of 31 October 2026, it had received more than 1,150 reports of adverse events associated with compounded semaglutide."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-fixed-dose-combination-therapy-weight-reduction-and-long-term-maintenance",
+                  "label": "FDA"
+                }
+              ],
+              "title": "FDA Approves New Fixed-Dose Combination Therapy for Weight Reduction and Long-Term Maintenance",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "FDA news release, content current as of 17 December 2026.",
+              "description": "FDA approved Glemway (semaglutide and cagrilintide) subcutaneous injection, a fixed-dose combination that includes semaglutide."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html",
+                  "label": "Novo Nordisk"
+                }
+              ],
+              "title": "FDA Approves Glemway for Obesity",
+              "authors": "Novo Nordisk (Novo Nordisk U.S. press release)",
+              "citation": "Press release, 17 December 2026",
+              "description": "Novo Nordisk announced the FDA approval of Glemway and states that it was developed under the name CagriSema."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "regulatory_important_note": {
+          "expected": [
+            "Semaglutide has multiple FDA approvals as branded products. Research-grade semaglutide is not equivalent and is for research use only."
+          ]
+        },
+        "overview": {
+          "expected": [
+            "Semaglutide is a glucagon-like peptide-1 (GLP-1) receptor agonist that has become the most-searched peptide compound in the world. FDA-approved as Ozempic for type 2 diabetes and Wegovy for chronic weight management, it represents the leading edge of incretin-based metabolic therapy.\n\nThe compound's mechanism — simultaneous action on pancreatic, gastrointestinal, and central nervous system GLP-1 receptors — produces a multi-pathway approach to metabolic regulation that no previous single agent has matched.\n\nResearch interest extends beyond metabolic applications into cardiovascular protection, NASH/NAFLD, neurodegenerative disease, and addiction."
+          ]
+        }
+      }
+    }
+  }
+}
