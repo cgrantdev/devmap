@@ -448,6 +448,59 @@ class VendorCatalogImportTest extends TestCase
         $this->assertEquals($aliasBefore, CategoryAlias::where('keyword', 'bpc-157 + tb-500')->value('product_category_id'));
     }
 
+    public function test_the_migration_moves_bench_grade_to_its_sitemap(): void
+    {
+        $brand = Brand::create(['name' => 'Bench Grade Peptides', 'slug' => 'bench-grade-peptides', 'is_active' => true]);
+        $base = [
+            'vendor_id' => $brand->id,
+            'vendor_name' => $brand->name,
+            'type' => ScrapingConfig::TYPE_PAGE_SCRAPE,
+            'products_url' => 'https://www.benchgradepeptides.com/',
+            'store_url' => 'https://www.benchgradepeptides.com/',
+            'frequency' => 'daily',
+            'enabled' => true,
+            'auto_promote' => true,
+            'next_run_at' => now()->addHours(5),
+        ];
+        $old = ScrapingConfig::create($base);
+        $second = ScrapingConfig::create($base);
+        $tirzepatide = ProductCategory::firstOrCreate(['slug' => 'tirzepatide'], ['name' => 'Tirzepatide', 'is_active' => true]);
+        $tirzepatide->update(['is_active' => true]);
+        $blend = ProductCategory::firstOrCreate(['slug' => 'bpc-157-tb-500'], ['name' => 'BPC-157 / TB-500 Blend', 'is_active' => true]);
+        $blend->update(['is_active' => true]);
+        $aliasBefore = CategoryAlias::where('keyword', 'glp-2 t')->value('product_category_id');
+
+        $migration = require database_path('migrations/2026_12_11_100000_bench_grade_catalog_import.php');
+        $migration->up();
+
+        $fresh = $old->fresh();
+        $this->assertSame(ScrapingConfig::TYPE_JSON_LD, $fresh->type);
+        $this->assertSame('https://www.benchgradepeptides.com/sitemap.xml', $fresh->products_url);
+        $this->assertSame('USD', $fresh->auth_credentials['currency_code']);
+        $this->assertTrue($fresh->enabled);
+        $this->assertTrue($fresh->auto_promote);
+        $this->assertFalse($fresh->next_run_at->isFuture());
+        $this->assertFalse($second->fresh()->enabled);
+
+        // Product pages only: not the category pages or the stacks.
+        $pattern = $fresh->selectors['url_pattern'];
+        $this->assertSame(1, preg_match($pattern, '/catalogue/tissue-repair/bpc-157'));
+        $this->assertSame(1, preg_match($pattern, '/catalogue/incretin-receptor-agonists/glp2t'));
+        $this->assertSame(0, preg_match($pattern, '/catalogue/cognitive'));
+        $this->assertSame(0, preg_match($pattern, '/catalogue/stacks/vitality-stack'));
+        $this->assertSame(0, preg_match($pattern, '/journal/bpc-157-research'));
+
+        $this->assertEquals($tirzepatide->id, CategoryAlias::where('keyword', 'glp-2 t')->value('product_category_id'));
+        $this->assertEquals($blend->id, CategoryAlias::where('keyword', 'bpc-157 / tb-500')->value('product_category_id'));
+
+        $migration->down();
+
+        $this->assertSame(ScrapingConfig::TYPE_PAGE_SCRAPE, $old->fresh()->type);
+        $this->assertSame('https://www.benchgradepeptides.com/', $old->fresh()->products_url);
+        $this->assertTrue($second->fresh()->enabled);
+        $this->assertEquals($aliasBefore, CategoryAlias::where('keyword', 'glp-2 t')->value('product_category_id'));
+    }
+
     public function test_vendor_page_paging_has_a_unique_tiebreaker(): void
     {
         $brand = Brand::create(['name' => 'Tied Prices', 'slug' => 'tied-prices', 'is_active' => true]);
