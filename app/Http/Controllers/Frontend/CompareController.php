@@ -26,6 +26,7 @@ use App\Support\RetatrutideSemaglutideCompareCopy;
 use App\Support\RetatrutideTirzepatideCompareCopy;
 use App\Support\EloralintideTirzepatideCompareCopy;
 use App\Support\BpcTb500CompareCopy;
+use App\Support\CagrilintideSemaglutideCompareCopy;
 use App\Support\KlowCompareCopy;
 use App\Support\OrforglipronOralSemaglutideComparePage;
 use Illuminate\Http\RedirectResponse;
@@ -1363,7 +1364,8 @@ class CompareController extends Controller
             ?? RetatrutideSemaglutideCompareCopy::forSlug($final)
             ?? EloralintideTirzepatideCompareCopy::forSlug($final)
             ?? BpcTb500CompareCopy::forSlug($final)
-            ?? KlowCompareCopy::forSlug($final);
+            ?? KlowCompareCopy::forSlug($final)
+            ?? CagrilintideSemaglutideCompareCopy::forSlug($final);
         $pairEvidence = $pairCopy['evidence'] ?? null;
         $pairEvidenceLink = $pairCopy['link'] ?? null;
         $pairFaqs = $pairCopy['faqs'] ?? [];
