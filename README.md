@@ -38,6 +38,12 @@ The seeder creates a local admin login (see `database/seeders/DatabaseSeeder.php
 2. Wait for the tests (next section), then squash-merge.
 3. Check your change on the live site. A failed migration doesn't stop the deploy and doesn't show an error anywhere obvious. Look at the page or the data you changed.
 
+### Pushing and pull requests
+
+- To push, you need to be a collaborator on the repo (Colin sends the invite). Git on your computer must also be signed in as that same GitHub account.
+- If a push says permission denied, run `gh auth status` to see which account git is using. Sign in as the right one with `gh auth login`, then run `gh auth setup-git`.
+- Pull requests show up at https://github.com/cgrantdev/devmap/pulls. Collaborators can merge their own there with **Squash and merge**, and merging into `main` puts it live.
+
 ## Tests
 
 GitHub Actions runs on every pull request and every push to `main` ([tests.yml](.github/workflows/tests.yml)). It checks the syntax of every PHP file and builds the front end. Then it runs PHPUnit on PHP 8.3 and 8.4 against an in-memory SQLite database.
