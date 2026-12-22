@@ -494,6 +494,17 @@ class CatalogCheckTest extends TestCase
         $this->assertStringContainsString('Anyone with the link', $result['reason']);
     }
 
+    public function test_a_drive_file_that_google_refuses_gets_the_same_answer(): void
+    {
+        // Not a request for a key: a Drive file has none.
+        $this->site(['*' => fn () => Http::response('', 403)]);
+
+        $result = (new CatalogCheck())->run('https://drive.google.com/file/d/1AbC_d-9/view');
+
+        $this->assertSame('not_found', $result['status']);
+        $this->assertStringContainsString('Anyone with the link', $result['reason']);
+    }
+
     public function test_a_blocked_site_says_so_and_what_to_do(): void
     {
         $challenge = fn () => Http::response('<html><head><title>Just a moment...</title></head></html>', 403, ['Server' => 'cloudflare', 'Content-Type' => 'text/html']);

@@ -302,12 +302,19 @@ final class CatalogCheck
             array_unshift($attempts, [[], [$param => $key], ['key_param' => $param]]);
         }
 
+        // A file in Google Drive that will not open gets one answer, how to
+        // share it, whatever Google sent back: a sign-in page, a refusal,
+        // or redirects we stopped following.
+        $drive = $sheet && str_contains(strtolower($listUrl), '//drive.google.com/')
+            ? $this->problem('not_found', 'We could not open the file in Google Drive. In Drive, click Share and set General access to "Anyone with the link" (Viewer), then check again. It has to be a CSV file. For an Excel file, save it as a Google Sheet (File, then Save as Google Sheets) and paste that link.', $shownUrl, ['product_list'])
+            : null;
+
         $last = null;
         foreach ($attempts as [$headers, $query, $selectors]) {
             $finalUrl = $listUrl;
             $response = $this->fetch(self::withQuery($listUrl, $query), 'application/json, text/csv;q=0.9, application/xml;q=0.8, */*;q=0.5', $finalUrl, $headers);
             if ($response === null) {
-                return $this->problem('error', 'We could not reach '.self::host($listUrl).'. Check the address and that the site is up.', $shownUrl);
+                return $drive ?? $this->problem('error', 'We could not reach '.self::host($listUrl).'. Check the address and that the site is up.', $shownUrl);
             }
             $last = $response;
             if ($key !== null && in_array($response->status(), [400, 401, 403], true)) {
@@ -319,8 +326,8 @@ final class CatalogCheck
 
             $list = ProductListReader::decode($response->body(), $response->header('Content-Type'));
             if ($list === null || $list['format'] === 'sitemap') {
-                if ($sheet && str_contains(strtolower($listUrl), '//drive.google.com/')) {
-                    return $this->problem('not_found', 'We could not open the file in Google Drive. In Drive, click Share and set General access to "Anyone with the link" (Viewer), then check again. It has to be a spreadsheet file (CSV), not a folder or a PDF.', $shownUrl, ['product_list']);
+                if ($drive !== null) {
+                    return $drive;
                 }
 
                 return $sheet
@@ -331,6 +338,10 @@ final class CatalogCheck
             $keyConfig = $key === null ? [] : ['selectors' => $selectors, 'auth' => ['feed_key' => $key]];
 
             return $this->listResult($list, $listUrl, $shownUrl, $keyConfig, $sheet);
+        }
+
+        if ($drive !== null) {
+            return $drive;
         }
 
         if ($last !== null && in_array($last->status(), [400, 401, 403], true)) {
