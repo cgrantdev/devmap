@@ -122,9 +122,11 @@ Route::post('/subscribe/unsubscribe/{token}', [\App\Http\Controllers\Frontend\Ne
     ->middleware('throttle:30,1')
     ->name('newsletter.unsubscribe.post');
 
-// WordPress plugin connect endpoint (no CSRF — called from external WP installs)
+// WordPress plugin connect endpoint (no CSRF — called from external WP installs).
+// The throttle middleware does nothing unless VENDOR_PLUGIN_THROTTLE is on.
 Route::post('/api/vendor-plugin/connect', [\App\Http\Controllers\Api\VendorPluginController::class, 'connect'])
     ->withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])
+    ->middleware(\App\Http\Middleware\ThrottleVendorPluginConnect::class)
     ->name('api.vendor-plugin.connect');
 
 // Search
