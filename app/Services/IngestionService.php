@@ -211,6 +211,93 @@ class IngestionService
     }
 
     /**
+     * Run before a list's rows are staged. Sizes that an earlier import
+     * wrote onto one listing go their own way.
+     *
+     * A list with a row for each size and one link for the product (Blank
+     * Peptides, Pioneer, Dec 2026) had every size matched to the first
+     * size's listing by that link, so the listing showed the first size at
+     * the last size's price. The reader now gives each size its own link
+     * (ProductListReader::withOwnLinks()). Here the listing stays with the
+     * row it was made from (the row with its link, else its name, else its
+     * size, else the first row) and the other sizes of that page are
+     * unlinked, so promote() lists them as their own products. Rows that
+     * still share a link, or sit on different pages, are left as they are.
+     *
+     * @param  list<array<string, mixed>>  $rows  The list's rows, in the shape upsertStaged() takes.
+     * @return int  Rows unlinked from a listing.
+     */
+    public function separateSizes(ScrapingConfig $config, array $rows): int
+    {
+        // The list's rows by key, in the list's order.
+        $incoming = [];
+        foreach ($rows as $row) {
+            $key = (string) ($row['external_id'] ?? '');
+            if ($key !== '' && !isset($incoming[$key])) {
+                $incoming[$key] = $row;
+            }
+        }
+        if (count($incoming) < 2) {
+            return 0;
+        }
+
+        $staged = collect();
+        foreach (array_chunk(array_map('strval', array_keys($incoming)), 400) as $keys) {
+            $staged = $staged->concat(
+                ScrapedProduct::where('scraping_config_id', $config->id)
+                    ->whereNotNull('product_id')
+                    ->whereIn('external_id', $keys)
+                    ->get()
+            );
+        }
+
+        $order = array_flip(array_map('strval', array_keys($incoming)));
+        $squash = fn (mixed $text) => strtolower(str_replace(' ', '', trim((string) $text)));
+        $unlinked = 0;
+        foreach ($staged->groupBy('product_id') as $productId => $sharing) {
+            if ($sharing->count() < 2) {
+                continue;
+            }
+            $sharing = $sharing->sortBy(fn (ScrapedProduct $row) => $order[(string) $row->external_id] ?? PHP_INT_MAX)->values();
+            $linkOf = fn (ScrapedProduct $row) => (string) ($incoming[(string) $row->external_id]['source_url'] ?? '');
+            $pageOf = fn (ScrapedProduct $row) => (string) strtok($linkOf($row), '#');
+            if ($sharing->map($linkOf)->unique()->count() < 2) {
+                continue; // still one link between them
+            }
+            $product = Product::find($productId);
+            if ($product === null) {
+                continue;
+            }
+
+            $size = $squash($product->size_mg);
+            $keeper = $sharing->first(fn (ScrapedProduct $row) => $linkOf($row) !== '' && $linkOf($row) === (string) $product->product_url)
+                ?? $sharing->first(fn (ScrapedProduct $row) => (string) ($incoming[(string) $row->external_id]['name'] ?? '') === (string) $product->name)
+                ?? ($size !== '' ? $sharing->first(fn (ScrapedProduct $row) => $squash($incoming[(string) $row->external_id]['dosage'] ?? '') === $size) : null)
+                ?? $sharing->first();
+
+            foreach ($sharing as $row) {
+                // Only another size of the keeper's own page.
+                if ($row->is($keeper) || $linkOf($row) === $linkOf($keeper)
+                    || $pageOf($row) === '' || $pageOf($row) !== $pageOf($keeper)) {
+                    continue;
+                }
+                $row->product_id = null;
+                $row->save();
+                $unlinked++;
+            }
+        }
+
+        if ($unlinked > 0) {
+            Log::info('IngestionService: sizes that shared a listing were separated', [
+                'config_id' => $config->id,
+                'rows_unlinked' => $unlinked,
+            ]);
+        }
+
+        return $unlinked;
+    }
+
+    /**
      * Promote a staged product into the live products table.
      * If the staged row already has a product_id, updates the existing product.
      * Otherwise creates a new Product and links it.

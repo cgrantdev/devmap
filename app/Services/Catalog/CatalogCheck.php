@@ -246,16 +246,26 @@ final class CatalogCheck
 
     /**
      * A Google Sheet's address as its CSV download: shared ("Anyone with
-     * the link") or published sheets. Null for anything else.
+     * the link") or published sheets. A file kept in Google Drive (a CSV a
+     * vendor shared, Pioneer, Dec 2026) as its download. Null for anything
+     * else.
      */
     public static function googleSheetCsv(string $url): ?string
     {
         $parts = parse_url($url);
-        if (strtolower((string) ($parts['host'] ?? '')) !== 'docs.google.com') {
-            return null;
-        }
+        $host = strtolower((string) ($parts['host'] ?? ''));
         $path = (string) ($parts['path'] ?? '');
         parse_str((string) ($parts['query'] ?? ''), $query);
+        if ($host === 'drive.google.com') {
+            $id = preg_match('~^/file/d/([\w-]+)~', $path, $m) === 1 ? $m[1] : ($query['id'] ?? null);
+
+            return is_string($id) && preg_match('~^[\w-]+$~', $id) === 1
+                ? 'https://drive.google.com/uc?export=download&id='.$id
+                : null;
+        }
+        if ($host !== 'docs.google.com') {
+            return null;
+        }
         $gid = $query['gid'] ?? null;
         if (preg_match('~(?:^|[&#])gid=(\d+)~', (string) ($parts['fragment'] ?? ''), $m) === 1) {
             $gid = $m[1];
@@ -309,6 +319,10 @@ final class CatalogCheck
 
             $list = ProductListReader::decode($response->body(), $response->header('Content-Type'));
             if ($list === null || $list['format'] === 'sitemap') {
+                if ($sheet && str_contains(strtolower($listUrl), '//drive.google.com/')) {
+                    return $this->problem('not_found', 'We could not open the file in Google Drive. In Drive, click Share and set General access to "Anyone with the link" (Viewer), then check again. It has to be a spreadsheet file (CSV), not a folder or a PDF.', $shownUrl, ['product_list']);
+                }
+
                 return $sheet
                     ? $this->problem('not_found', 'We could not open the Google Sheet. In Google Sheets, click Share and set General access to "Anyone with the link" (Viewer), then check again.', $shownUrl, ['product_list'])
                     : $this->problem('not_found', 'That address is a web page, not a product list.', $shownUrl, ['product_list']);
