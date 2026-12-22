@@ -141,8 +141,18 @@
 
         <!-- CONTACT TAB -->
         <div v-show="activeTab === 'contact'">
+          <FormSection v-if="vendor.login_email" title="Sign-in">
+            <FormField label="Login email">
+              <VendorLoginEmail
+                :brand-id="vendor.id"
+                :email="vendor.login_email"
+                :vendor-name="vendor.name"
+                @saved="(email) => (loginEmail = email)"
+              />
+            </FormField>
+          </FormSection>
           <FormSection title="Contact Information" :columns="2">
-            <FormField label="Email">
+            <FormField label="Contact email" hint="Shown on their vendor page. Separate from the login email.">
               <input v-model="editForm.contact_email" type="email" class="w-full h-10 px-3 text-sm border border-[color:var(--color-hairline)] focus:border-[color:var(--color-accent-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-500)]/15" />
             </FormField>
             <FormField label="Phone">
@@ -795,7 +805,7 @@
               Permanently removes the brand, all
               {{ (products || []).length }} product{{ (products || []).length === 1 ? '' : 's' }},
               vendor settings, reviews, scraping config, click logs, banners, and the owning user account.
-              The email <span class="ui-mono">{{ vendor.contact_email || vendor.email || '—' }}</span> will be freed up for future signups. This cannot be undone.
+              The email <span class="ui-mono">{{ loginEmail || vendor.contact_email || vendor.email || '—' }}</span> will be freed up for future signups. This cannot be undone.
             </p>
           </div>
           <button
@@ -821,6 +831,7 @@ import FormSection from '@/components/admin/FormSection.vue'
 import FormField from '@/components/admin/FormField.vue'
 import UspPicker from '@/components/UspPicker.vue'
 import CatalogCheck from '@/components/CatalogCheck.vue'
+import VendorLoginEmail from '@/components/admin/VendorLoginEmail.vue'
 import { groupLocationsByRegion } from '@/data/locationRegions'
 import { useAdminLoading } from '../../composables/useAdminLoading'
 import { coaSizeErrors, kbToMb } from '@/utils/coaUpload'
@@ -888,6 +899,10 @@ const props = defineProps({
     default: () => ({ ready: false }),
   },
 })
+
+// The email the vendor signs in with. The Contact tab can change it
+// (VendorLoginEmail), and the delete warning names it.
+const loginEmail = ref(props.vendor?.login_email || '')
 
 // --- Admin-force trust badges (Colin PMAP Sep 16) --------------------
 const activeBadgesLocal = ref([...(props.activeBadges || [])])

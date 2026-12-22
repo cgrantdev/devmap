@@ -9,6 +9,8 @@ use App\Models\VendorSetting;
 use App\Models\ProductCategory;
 use App\Models\Location;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use GuzzleHttp\Client;
 use Symfony\Component\DomCrawler\Crawler;
@@ -44,6 +46,9 @@ class VendorsController extends Controller
                     'slug' => $brand->slug,
                     'contact_name' => $brand->user?->name,
                     'contact_email' => $brand->user?->email ?? $settings?->contact_email,
+                    // The email they sign in with, which staff can change
+                    // from the card (see updateLoginEmail).
+                    'login_email' => $brand->user?->role === 'vendor' ? $brand->user->email : null,
                     'phone' => $settings?->phone_number,
                     'website' => $settings?->website ?? $settings?->shop_url,
                     'country' => $settings?->location?->name,
@@ -336,7 +341,7 @@ class VendorsController extends Controller
 
     public function edit($id)
     {
-        $brand = Brand::with('vendorSetting')->findOrFail($id);
+        $brand = Brand::with(['vendorSetting', 'user'])->findOrFail($id);
 
         // Public serialization hides these. The edit form is allowed to
         // show the affiliate template, tag, and feed URL. The plugin
@@ -357,6 +362,8 @@ class VendorsController extends Controller
             'name' => $brand->name,
             'slug' => $brand->slug,
             'email' => $brand->vendorSetting->contact_email ?? null,
+            // The email they sign in with (Contact tab; see updateLoginEmail).
+            'login_email' => $brand->user?->role === 'vendor' ? $brand->user->email : null,
             'is_active' => $brand->is_active,
             'affiliate_url_template' => $brand->affiliate_url_template,
             'affiliate_tag' => $brand->affiliate_tag,
@@ -924,6 +931,59 @@ class VendorsController extends Controller
         $brand->delete();
         
         return redirect()->route('admin.vendors')->with('success', 'Vendor rejected and removed from database.');
+    }
+
+    /**
+     * Change the email a vendor signs in with (Dec 2026). Our emails to a
+     * vendor go to this address: the "you're in" email on approval and
+     * password resets. Vendors can't change it themselves, and one who
+     * signed up with the wrong address asked us to (OxygenLab). The public
+     * contact email is a separate field on the Contact tab.
+     *
+     * Only a vendor's own account: a brand tied to any other account is
+     * refused, so this never changes a staff sign-in. A verified address
+     * stays verified, since staff make the change at the vendor's request.
+     */
+    public function updateLoginEmail(Request $request, $id)
+    {
+        $brand = Brand::findOrFail($id);
+        $user = $brand->user_id ? User::find($brand->user_id) : null;
+
+        if (! $user || $user->role !== 'vendor') {
+            throw ValidationException::withMessages([
+                'login_email' => 'This vendor has no sign-in account of its own.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'login_email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+        ], [
+            'login_email.unique' => 'Another account already uses this email.',
+        ]);
+
+        $email = trim($validated['login_email']);
+        $changed = strcasecmp($email, (string) $user->email) !== 0;
+
+        if ($changed) {
+            $user->email = $email;
+            $user->save();
+
+            \Log::info('admin.vendor.login_email_changed', [
+                'brand_id' => $brand->id,
+                'user_id' => $user->id,
+                'by' => auth()->id(),
+            ]);
+        }
+
+        $message = $changed
+            ? "{$brand->name} now signs in with {$email}, and our emails to them go there."
+            : "{$brand->name} already signs in with {$user->email}.";
+
+        if ($request->wantsJson()) {
+            return response()->json(['email' => $user->email, 'message' => $message]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function products($id)

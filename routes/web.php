@@ -718,6 +718,8 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
     Route::post('/vendors/{id}/toggle-demo', [VendorsController::class, 'toggleDemo'])->name('admin.vendors.toggle-demo');
     Route::post('/vendors/{id}/approve', [VendorsController::class, 'approve'])->name('admin.vendors.approve');
     Route::post('/vendors/{id}/reject', [VendorsController::class, 'reject'])->name('admin.vendors.reject');
+    // The email a vendor signs in with (Dec 2026); see updateLoginEmail().
+    Route::post('/vendors/{id}/login-email', [VendorsController::class, 'updateLoginEmail'])->name('admin.vendors.login-email');
     // Vendor Discovery
     Route::get('/discover', [\App\Http\Controllers\Admin\VendorDiscoveryController::class, 'index'])->name('admin.discover');
     Route::post('/discover/scan', [\App\Http\Controllers\Admin\VendorDiscoveryController::class, 'scan'])->name('admin.discover.scan');
