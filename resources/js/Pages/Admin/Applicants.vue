@@ -85,7 +85,18 @@
           <div>
             <div class="text-[10px] uppercase tracking-[0.08em] text-[color:var(--color-ink-subtle)] font-semibold mb-1.5">Contact</div>
             <div class="text-[color:var(--color-ink)]">{{ applicant.contact_name || '—' }}</div>
-            <a v-if="applicant.contact_email" :href="`mailto:${applicant.contact_email}`" class="text-[color:var(--color-accent-600)] hover:underline">{{ applicant.contact_email }}</a>
+            <!-- The email they sign in with; "Change login email" fixes a
+                 wrong address before the approval email goes to it. -->
+            <VendorLoginEmail
+              v-if="applicant.login_email"
+              :brand-id="applicant.id"
+              :email="applicant.login_email"
+              :vendor-name="applicant.name"
+              change-label="Change login email"
+              :hint="false"
+              @saved="refreshApplicants"
+            />
+            <a v-else-if="applicant.contact_email" :href="`mailto:${applicant.contact_email}`" class="text-[color:var(--color-accent-600)] hover:underline">{{ applicant.contact_email }}</a>
             <div v-if="applicant.phone" class="text-[color:var(--color-ink-muted)] ui-mono">{{ applicant.phone }}</div>
           </div>
 
@@ -130,13 +141,21 @@
 import { router, usePage } from '@inertiajs/vue3'
 import AdminLayout from './Layout.vue'
 import PageHeader from '@/components/admin/PageHeader.vue'
+import VendorLoginEmail from '@/components/admin/VendorLoginEmail.vue'
 
 defineProps({
   applicants: { type: Array, default: () => [] },
 })
 
+// After a login email change, so the cards (and the approval prompt
+// below) show the new address. Nothing on this page is left unsaved.
+function refreshApplicants() {
+  router.reload({ only: ['applicants'], preserveScroll: true })
+}
+
 function approveApplicant(applicant) {
-  if (!confirm(`Approve "${applicant.name}"?\n\nThis will activate their account, mark their email as verified, and send them a "you're in" email with sign-in instructions.`)) return
+  const to = applicant.login_email || applicant.contact_email
+  if (!confirm(`Approve "${applicant.name}"?\n\nThis will activate their account, mark their email as verified, and send them a "you're in" email with sign-in instructions${to ? ` to ${to}` : ''}.`)) return
   router.post(`/admin/vendors/${applicant.id}/approve`, {
     _token: usePage().props.csrf_token,
   }, {
