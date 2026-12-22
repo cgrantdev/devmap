@@ -464,6 +464,47 @@ class CatalogCheckTest extends TestCase
         $this->assertSame('BPC-157 — 10mg', $result['preview'][0]['name']);
     }
 
+    public function test_a_csv_file_shared_from_google_drive_is_read(): void
+    {
+        // Pioneer (22 Dec 2026) sent their spreadsheet as a file in Drive.
+        $download = 'https://drive.google.com/uc?export=download&id=1AbC_d-9';
+        $this->assertSame($download, CatalogCheck::googleSheetCsv('https://drive.google.com/file/d/1AbC_d-9/view?usp=sharing'));
+        $this->assertSame($download, CatalogCheck::googleSheetCsv('https://drive.google.com/open?id=1AbC_d-9'));
+        $this->assertNull(CatalogCheck::googleSheetCsv('https://drive.google.com/drive/folders/1AbC_d-9'));
+        $this->site([
+            $download => fn () => Http::response("name,size,price,url\nBPC-157,5mg,17,https://shop.example/bpc\nBPC-157,10mg,29.95,https://shop.example/bpc\n", 200, ['Content-Type' => 'text/csv']),
+        ]);
+
+        $result = (new CatalogCheck())->run('https://drive.google.com/file/d/1AbC_d-9/view?usp=sharing');
+
+        $this->assertSame('found', $result['status'], (string) $result['reason']);
+        $this->assertSame(2, $result['count']);
+        // One link for the product in the file: the second size gets its own.
+        $this->assertSame(['https://shop.example/bpc', 'https://shop.example/bpc#10mg'], array_column($result['preview'], 'url'));
+    }
+
+    public function test_a_drive_file_that_is_not_shared_says_how_to_share_it(): void
+    {
+        $this->site(['*' => fn () => Http::response('<html><head><title>Sign in</title></head><body></body></html>', 200, ['Content-Type' => 'text/html'])]);
+
+        $result = (new CatalogCheck())->run('https://drive.google.com/file/d/1AbC_d-9/view');
+
+        $this->assertSame('not_found', $result['status']);
+        $this->assertStringContainsString('Google Drive', $result['reason']);
+        $this->assertStringContainsString('Anyone with the link', $result['reason']);
+    }
+
+    public function test_a_drive_file_that_google_refuses_gets_the_same_answer(): void
+    {
+        // Not a request for a key: a Drive file has none.
+        $this->site(['*' => fn () => Http::response('', 403)]);
+
+        $result = (new CatalogCheck())->run('https://drive.google.com/file/d/1AbC_d-9/view');
+
+        $this->assertSame('not_found', $result['status']);
+        $this->assertStringContainsString('Anyone with the link', $result['reason']);
+    }
+
     public function test_a_blocked_site_says_so_and_what_to_do(): void
     {
         $challenge = fn () => Http::response('<html><head><title>Just a moment...</title></head></html>', 403, ['Server' => 'cloudflare', 'Content-Type' => 'text/html']);

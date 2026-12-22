@@ -142,10 +142,18 @@ class RunJsonFeedIngestJob implements ShouldBeUnique, ShouldQueue
             }
         }
 
-        $stagedCount = 0;
+        $rows = [];
         foreach ((new ProductListReader($this->origin()))->listings($products) as $row) {
             $row['image_url'] = $this->listedPhoto($row['image_url'] ?? null);
-            if ($ingestion->upsertStaged($this->config, $this->redact($row))) {
+            $rows[] = $this->redact($row);
+        }
+
+        // Sizes an earlier run wrote onto one listing get their own again.
+        $ingestion->separateSizes($this->config, $rows);
+
+        $stagedCount = 0;
+        foreach ($rows as $row) {
+            if ($ingestion->upsertStaged($this->config, $row)) {
                 $stagedCount++;
             }
         }

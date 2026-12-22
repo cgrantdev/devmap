@@ -7,12 +7,14 @@ use App\Jobs\RunJsonLdIngestJob;
 use App\Jobs\RunWooStoreIngestJob;
 use App\Models\Brand;
 use App\Models\CategoryAlias;
+use App\Models\Location;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Models\User;
 use App\Models\VendorSetting;
+use App\Services\Catalog\ProductListReader;
 use App\Services\IngestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -28,6 +30,8 @@ use Tests\TestCase;
  * rows whose URLs are not /product/ paths. Also the JSON-LD importer's
  * ProductGroup variants and packs (Jupiter Peptides, 4 Dec 2026), and a
  * private JSON feed whose key must never be stored (Peptix USA, 5 Dec 2026).
+ * And a list with a row for each size and one link for the product, whose
+ * sizes shared one listing (Blank Peptides and Pioneer, 22 Dec 2026).
  */
 class VendorImportersTest extends TestCase
 {
@@ -242,6 +246,30 @@ class VendorImportersTest extends TestCase
         (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
 
         $this->assertEquals(109.99, (float) Product::where('brand_id', $config->vendor_id)->value('price'));
+    }
+
+    public function test_a_page_priced_in_two_currencies_is_read_in_the_vendors_own(): void
+    {
+        // Volta Peptides (22 Dec 2026): every product page gives a USD and
+        // a CAD offer. The site labels a Canadian vendor's prices CAD, so
+        // the CAD price is the one to list. The USD one was listed as CAD.
+        $config = $this->config('two-currencies', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD');
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'location_id' => Location::create(['name' => 'Canada'])->id]);
+        $page = 'https://shop.example.com/product/bpc-157-5mg';
+        $this->fakeSite([$page => [[
+            '@type' => 'Product',
+            'name' => 'BPC-157 5mg',
+            'offers' => [
+                ['@type' => 'Offer', 'price' => '35.00', 'priceCurrency' => 'USD'],
+                ['@type' => 'Offer', 'price' => '51.00', 'priceCurrency' => 'CAD'],
+            ],
+        ]]]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $listed = Product::where('brand_id', $config->vendor_id)->get();
+        $this->assertCount(1, $listed);
+        $this->assertEquals(51, (float) $listed[0]->price);
     }
 
     public function test_sizes_are_read_from_names_and_urls(): void
@@ -531,6 +559,182 @@ class VendorImportersTest extends TestCase
         $ten = Product::where('product_url', 'https://shop.example.com/bpc-157-canada.html#10mg')->firstOrFail();
         $this->assertEquals(30, (float) $five->price);
         $this->assertEquals(50, (float) $ten->price);
+    }
+
+    public function test_a_list_with_a_row_for_each_size_lists_each_size(): void
+    {
+        // Blank Peptides (22 Dec 2026): one row for each size, every row
+        // with the product's own link. The sizes took turns on one listing,
+        // which showed the first size at the last size's price.
+        $config = $this->config('row-per-size', ScrapingConfig::TYPE_JSON_FEED, 'https://shop.example.com/feed.json', null);
+        $page = 'https://shop.example.com/product/tirzepatide/';
+        Http::fake([
+            'shop.example.com/feed.json' => Http::response(['products' => [
+                ['sku' => 'TIRZ-10', 'name' => 'TIRZEPATIDE', 'size' => '10mg', 'price' => 95, 'url' => $page, 'in_stock' => true],
+                ['sku' => 'TIRZ-30', 'name' => 'TIRZEPATIDE', 'size' => '30mg', 'price' => 195, 'url' => $page, 'in_stock' => true],
+                ['sku' => 'TIRZ-60', 'name' => 'TIRZEPATIDE', 'size' => '60mg', 'regular_price' => 400, 'sale_price' => 269, 'url' => $page, 'in_stock' => false],
+                ['sku' => 'KPV-10', 'name' => 'KPV', 'size' => '10mg', 'price' => 75, 'url' => 'https://shop.example.com/product/kpv/'],
+            ]]),
+            '*' => Http::response('', 404),
+        ]);
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        $listed = Product::where('brand_id', $config->vendor_id)->orderBy('id')->get();
+        $this->assertSame(['TIRZEPATIDE — 10mg', 'TIRZEPATIDE — 30mg', 'TIRZEPATIDE — 60mg', 'KPV — 10mg'], $listed->pluck('name')->all());
+        // The first size keeps the product's link. The others add their size.
+        $this->assertSame([$page, $page.'#30mg', $page.'#60mg', 'https://shop.example.com/product/kpv/'], $listed->pluck('product_url')->all());
+        $this->assertEquals([95, 195, 400, 75], $listed->map(fn (Product $product) => (float) $product->price)->all());
+        $this->assertEquals(269, (float) $listed[2]->discount_price);
+        $this->assertSame(['10mg', '30mg', '60mg', '10mg'], $listed->pluck('size_mg')->all());
+    }
+
+    public function test_sizes_an_earlier_import_put_on_one_listing_are_separated(): void
+    {
+        // What the import left before each size had its own link: one
+        // listing, named after the first size, at the last size's price,
+        // with every size's row tied to it.
+        $config = $this->config('sizes-merged', ScrapingConfig::TYPE_JSON_FEED, 'https://shop.example.com/feed.json', null);
+        $page = 'https://shop.example.com/product/retatrutide/';
+        $merged = Product::create([
+            'name' => 'RETATRUTIDE — 10mg',
+            'slug' => 'retatrutide-10mg-sizes-merged',
+            'brand_id' => $config->vendor_id,
+            'size_mg' => '10mg',
+            'price' => 400,
+            'discount_price' => 319,
+            'product_url' => $page,
+            'status' => 'active',
+        ]);
+        foreach (['RETA-10' => ['10mg', 105], 'RETA-30' => ['30mg', 229], 'RETA-50' => ['50mg', 400]] as $sku => [$size, $price]) {
+            ScrapedProduct::create([
+                'scraping_config_id' => $config->id,
+                'brand_id' => $config->vendor_id,
+                'product_id' => $merged->id,
+                'source_type' => ScrapedProduct::SOURCE_JSON_FEED,
+                'external_id' => $sku,
+                'status' => ScrapedProduct::STATUS_APPROVED,
+                'name' => 'RETATRUTIDE — '.$size,
+                'price' => $price,
+                'dosage' => $size,
+                'source_url' => $page,
+            ]);
+        }
+        Http::fake([
+            'shop.example.com/feed.json' => Http::response(['products' => [
+                ['sku' => 'RETA-10', 'name' => 'RETATRUTIDE', 'size' => '10mg', 'price' => 105, 'url' => $page],
+                ['sku' => 'RETA-30', 'name' => 'RETATRUTIDE', 'size' => '30mg', 'price' => 229, 'url' => $page],
+                ['sku' => 'RETA-50', 'name' => 'RETATRUTIDE', 'size' => '50mg', 'regular_price' => 400, 'sale_price' => 319, 'url' => $page],
+            ]]),
+            '*' => Http::response('', 404),
+        ]);
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        // The listing is the 10mg again, at the 10mg price, on its link.
+        $ten = $merged->fresh();
+        $this->assertSame('RETATRUTIDE — 10mg', $ten->name);
+        $this->assertEquals(105, (float) $ten->price);
+        $this->assertNull($ten->discount_price);
+        $this->assertSame($page, $ten->product_url);
+        // The other sizes are listings of their own.
+        $fifty = Product::where('product_url', $page.'#50mg')->firstOrFail();
+        $this->assertSame('RETATRUTIDE — 50mg', $fifty->name);
+        $this->assertEquals(400, (float) $fifty->price);
+        $this->assertEquals(319, (float) $fifty->discount_price);
+        $this->assertEquals(229, (float) Product::where('product_url', $page.'#30mg')->firstOrFail()->price);
+        $this->assertSame(3, Product::where('brand_id', $config->vendor_id)->count());
+
+        // The next day's run changes nothing.
+        $this->travel(25)->hours();
+        (new RunJsonFeedIngestJob($config->fresh()))->handle(app(IngestionService::class));
+
+        $this->assertSame(3, Product::where('brand_id', $config->vendor_id)->count());
+        $this->assertEquals(105, (float) $merged->fresh()->price);
+        $this->assertEquals(319, (float) $fifty->fresh()->discount_price);
+        $this->assertSame(3, ScrapedProduct::where('scraping_config_id', $config->id)->distinct()->count('product_id'));
+    }
+
+    public function test_the_first_size_takes_over_a_listing_the_page_already_has(): void
+    {
+        // Pioneer (22 Dec 2026): the page was listed once, with no size,
+        // before the vendor's spreadsheet gave a row for each size.
+        $config = $this->config('page-then-sizes', ScrapingConfig::TYPE_JSON_FEED, 'https://shop.example.com/list.csv', null);
+        $page = 'https://shop.example.com/products/ipamorelin-uk/';
+        $old = Product::create([
+            'name' => 'Ipamorelin',
+            'slug' => 'ipamorelin-page-then-sizes',
+            'brand_id' => $config->vendor_id,
+            'price' => 9,
+            'product_url' => $page,
+            'status' => 'active',
+        ]);
+        Http::fake([
+            'shop.example.com/list.csv' => Http::response("name,size,price,url\nIpamorelin,2mg,9,{$page}\nIpamorelin,5mg,20,{$page}\nIpamorelin,10mg,34,{$page}\n", 200, ['Content-Type' => 'text/csv']),
+            '*' => Http::response('', 404),
+        ]);
+
+        (new RunJsonFeedIngestJob($config))->handle(app(IngestionService::class));
+
+        // No second listing for the page: the old one is the first size now.
+        $first = $old->fresh();
+        $this->assertSame('Ipamorelin', $first->name);
+        $this->assertSame('2mg', $first->size_mg);
+        $this->assertEquals(9, (float) $first->price);
+        $this->assertEquals(20, (float) Product::where('product_url', $page.'#5mg')->firstOrFail()->price);
+        $this->assertEquals(34, (float) Product::where('product_url', $page.'#10mg')->firstOrFail()->price);
+        $this->assertSame(3, Product::where('brand_id', $config->vendor_id)->count());
+    }
+
+    public function test_rows_with_one_link_are_told_apart_by_name_when_no_size_is_given(): void
+    {
+        $page = 'https://shop.example.com/product/bpc-157';
+        $list = ProductListReader::decode(
+            "name,price,url\nBPC-157 5mg,30,{$page}\nBPC-157 10mg,50,{$page}\nBPC-157 10mg,50,{$page}\nKPV 10mg,75,https://shop.example.com/product/kpv\n",
+            'text/csv'
+        );
+
+        $rows = (new ProductListReader('https://shop.example.com'))->listings($list['products']);
+
+        // The row listed twice keeps one link, so it stays one listing.
+        $this->assertSame(
+            [$page, $page.'#bpc-157-10mg', $page.'#bpc-157-10mg', 'https://shop.example.com/product/kpv'],
+            array_column($rows, 'source_url')
+        );
+        $this->assertCount(4, array_unique(array_column($rows, 'external_id')));
+    }
+
+    public function test_rows_on_different_pages_that_share_a_listing_are_left_alone(): void
+    {
+        // Two links for one product (a sale page and its own page), matched
+        // to one listing by name: not sizes of a page, so nothing to separate.
+        $config = $this->config('two-pages', ScrapingConfig::TYPE_JSON_FEED, 'https://shop.example.com/feed.json', null);
+        $product = Product::create([
+            'name' => 'BPC-157 10mg',
+            'slug' => 'bpc-157-10mg-two-pages',
+            'brand_id' => $config->vendor_id,
+            'price' => 50,
+            'product_url' => 'https://shop.example.com/product/bpc-157',
+            'status' => 'active',
+        ]);
+        $rows = [];
+        foreach (['A' => 'https://shop.example.com/product/bpc-157', 'B' => 'https://shop.example.com/sale/bpc-157'] as $key => $link) {
+            ScrapedProduct::create([
+                'scraping_config_id' => $config->id,
+                'brand_id' => $config->vendor_id,
+                'product_id' => $product->id,
+                'source_type' => ScrapedProduct::SOURCE_JSON_FEED,
+                'external_id' => $key,
+                'status' => ScrapedProduct::STATUS_APPROVED,
+                'name' => 'BPC-157 10mg',
+                'price' => 50,
+                'source_url' => $link,
+            ]);
+            $rows[] = ['external_id' => $key, 'source_url' => $link, 'name' => 'BPC-157 10mg', 'dosage' => null, 'price' => 50];
+        }
+
+        $this->assertSame(0, app(IngestionService::class)->separateSizes($config, $rows));
+        $this->assertSame(2, ScrapedProduct::where('product_id', $product->id)->count());
     }
 
     public function test_the_vistara_cleanup_hides_a_legacy_duplicate(): void

@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\Log;
  *
  * Each size gets its own link (the vendor's, or the product page with
  * ?variant= or #size), because promote() matches a listing by its link.
+ * A list with a row per size and one link for the product gets the same
+ * (withOwnLinks()).
  */
 final class ProductListReader
 {
@@ -141,6 +143,8 @@ final class ProductListReader
     public function listings(array $products): array
     {
         $rows = [];
+        // Rows the list gives one per record, with the link as the list has it.
+        $plain = [];
         $skipped = 0;
         foreach ($products as $product) {
             if (!is_array($product)) {
@@ -162,6 +166,7 @@ final class ProductListReader
 
                 $row = $this->productRow($product);
                 if ($row !== null) {
+                    $plain[] = count($rows);
                     $rows[] = $row;
                 }
             } catch (\Throwable $e) {
@@ -172,7 +177,7 @@ final class ProductListReader
             }
         }
 
-        return self::withUniqueIds($rows);
+        return self::withUniqueIds(self::withOwnLinks($rows, $plain));
     }
 
     /**
@@ -844,6 +849,58 @@ final class ProductListReader
         }
 
         return $url.(str_contains($url, '#') ? '-' : '#').$fragment;
+    }
+
+    /**
+     * A list with a row for each size but one link for the product (Blank
+     * Peptides, Pioneer, Dec 2026): every size after the first gets its
+     * own link, the product page with #size. promote() matches a listing
+     * by its link, so the sizes otherwise overwrite one listing in turn
+     * and it shows the first size at the last size's price. The first row
+     * keeps the product's link, and with it any listing that link already
+     * has. Rows are told apart by size, else by name; rows that share both
+     * keep one link.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  list<int>  $plain  The rows to look at: one per record of the list.
+     * @return list<array<string, mixed>>
+     */
+    private static function withOwnLinks(array $rows, array $plain): array
+    {
+        $sharing = [];
+        foreach ($plain as $i) {
+            $url = $rows[$i]['source_url'] ?? null;
+            if (is_string($url) && $url !== '') {
+                $sharing[$url][] = $i;
+            }
+        }
+
+        $slug = fn (mixed $value) => is_scalar($value)
+            ? trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $value)), '-')
+            : '';
+        foreach ($sharing as $url => $indexes) {
+            if (count($indexes) < 2) {
+                continue;
+            }
+            $sizes = array_map(fn (int $i) => $slug($rows[$i]['dosage'] ?? null), $indexes);
+            $bySize = !in_array('', $sizes, true) && count(array_unique($sizes)) === count($sizes);
+            $labels = $bySize ? $sizes : array_map(fn (int $i) => $slug($rows[$i]['name'] ?? null), $indexes);
+            if (count(array_unique($labels)) < 2) {
+                continue;
+            }
+            foreach ($indexes as $n => $i) {
+                if ($labels[$n] === $labels[0]) {
+                    continue; // the first row, and any row like it
+                }
+                $link = self::withFragment($url, substr($labels[$n], 0, 60));
+                // products.product_url holds 255 characters.
+                if (strlen($link) <= 255) {
+                    $rows[$i]['source_url'] = $link;
+                }
+            }
+        }
+
+        return $rows;
     }
 
     /**

@@ -3,10 +3,12 @@
 namespace App\Jobs;
 
 use App\Jobs\Concerns\OnePerScrapingConfig;
+use App\Models\Brand;
 use App\Models\Product;
 use App\Models\ScrapedProduct;
 use App\Models\ScrapingConfig;
 use App\Services\IngestionService;
+use App\Support\Currency;
 use App\Support\PublicUrl;
 use App\Support\PublicUrlRefused;
 use App\Support\VendorSyncLimit;
@@ -82,6 +84,9 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
 
     /** Set when the store refused a request (401, 403 or 429). */
     private bool $wasRefused = false;
+
+    /** vendorCurrency()'s answer; false until asked. */
+    private string|false|null $vendorCurrency = false;
 
     public function __construct(public ScrapingConfig $config) {}
 
@@ -805,12 +810,41 @@ class RunJsonLdIngestJob implements ShouldBeUnique, ShouldQueue
             $priced[] = $offer;
         }
 
-        $wanted = array_values(array_filter(
-            $priced,
-            fn (array $offer) => strtolower((string) ($offer['priceCurrency'] ?? '')) === $currency
-        ));
+        // The vendor's own currency first: it is the one the site labels
+        // their prices with. Then the import's.
+        foreach (array_unique(array_filter([$this->vendorCurrency(), $currency])) as $code) {
+            $wanted = array_values(array_filter(
+                $priced,
+                fn (array $offer) => strtolower((string) ($offer['priceCurrency'] ?? '')) === $code
+            ));
+            if ($wanted !== []) {
+                return $wanted;
+            }
+        }
 
-        return $wanted !== [] ? $wanted : $priced;
+        return $priced;
+    }
+
+    /**
+     * The currency the site shows this vendor's prices in, by their
+     * country or their own setting (Currency::forVendor), in lower case.
+     * A page that prices each product in several currencies is read in
+     * this one, so the number matches its label (Volta Peptides, Dec 2026:
+     * a USD and a CAD offer on every page, and the USD price was listed
+     * as CAD). Null for a config with no vendor: the store check's preview.
+     */
+    private function vendorCurrency(): ?string
+    {
+        if ($this->vendorCurrency === false) {
+            $brand = $this->config->vendor_id
+                ? Brand::with('vendorSetting.location')->find($this->config->vendor_id)
+                : null;
+            $this->vendorCurrency = $brand !== null
+                ? strtolower(Currency::forVendor($brand->slug, $brand->vendorSetting?->location?->name)[0])
+                : null;
+        }
+
+        return $this->vendorCurrency;
     }
 
     private function firstString(mixed $v): ?string

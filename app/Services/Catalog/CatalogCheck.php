@@ -246,16 +246,26 @@ final class CatalogCheck
 
     /**
      * A Google Sheet's address as its CSV download: shared ("Anyone with
-     * the link") or published sheets. Null for anything else.
+     * the link") or published sheets. A file kept in Google Drive (a CSV a
+     * vendor shared, Pioneer, Dec 2026) as its download. Null for anything
+     * else.
      */
     public static function googleSheetCsv(string $url): ?string
     {
         $parts = parse_url($url);
-        if (strtolower((string) ($parts['host'] ?? '')) !== 'docs.google.com') {
-            return null;
-        }
+        $host = strtolower((string) ($parts['host'] ?? ''));
         $path = (string) ($parts['path'] ?? '');
         parse_str((string) ($parts['query'] ?? ''), $query);
+        if ($host === 'drive.google.com') {
+            $id = preg_match('~^/file/d/([\w-]+)~', $path, $m) === 1 ? $m[1] : ($query['id'] ?? null);
+
+            return is_string($id) && preg_match('~^[\w-]+$~', $id) === 1
+                ? 'https://drive.google.com/uc?export=download&id='.$id
+                : null;
+        }
+        if ($host !== 'docs.google.com') {
+            return null;
+        }
         $gid = $query['gid'] ?? null;
         if (preg_match('~(?:^|[&#])gid=(\d+)~', (string) ($parts['fragment'] ?? ''), $m) === 1) {
             $gid = $m[1];
@@ -292,12 +302,19 @@ final class CatalogCheck
             array_unshift($attempts, [[], [$param => $key], ['key_param' => $param]]);
         }
 
+        // A file in Google Drive that will not open gets one answer, how to
+        // share it, whatever Google sent back: a sign-in page, a refusal,
+        // or redirects we stopped following.
+        $drive = $sheet && str_contains(strtolower($listUrl), '//drive.google.com/')
+            ? $this->problem('not_found', 'We could not open the file in Google Drive. In Drive, click Share and set General access to "Anyone with the link" (Viewer), then check again. It has to be a CSV file. For an Excel file, save it as a Google Sheet (File, then Save as Google Sheets) and paste that link.', $shownUrl, ['product_list'])
+            : null;
+
         $last = null;
         foreach ($attempts as [$headers, $query, $selectors]) {
             $finalUrl = $listUrl;
             $response = $this->fetch(self::withQuery($listUrl, $query), 'application/json, text/csv;q=0.9, application/xml;q=0.8, */*;q=0.5', $finalUrl, $headers);
             if ($response === null) {
-                return $this->problem('error', 'We could not reach '.self::host($listUrl).'. Check the address and that the site is up.', $shownUrl);
+                return $drive ?? $this->problem('error', 'We could not reach '.self::host($listUrl).'. Check the address and that the site is up.', $shownUrl);
             }
             $last = $response;
             if ($key !== null && in_array($response->status(), [400, 401, 403], true)) {
@@ -309,6 +326,10 @@ final class CatalogCheck
 
             $list = ProductListReader::decode($response->body(), $response->header('Content-Type'));
             if ($list === null || $list['format'] === 'sitemap') {
+                if ($drive !== null) {
+                    return $drive;
+                }
+
                 return $sheet
                     ? $this->problem('not_found', 'We could not open the Google Sheet. In Google Sheets, click Share and set General access to "Anyone with the link" (Viewer), then check again.', $shownUrl, ['product_list'])
                     : $this->problem('not_found', 'That address is a web page, not a product list.', $shownUrl, ['product_list']);
@@ -317,6 +338,10 @@ final class CatalogCheck
             $keyConfig = $key === null ? [] : ['selectors' => $selectors, 'auth' => ['feed_key' => $key]];
 
             return $this->listResult($list, $listUrl, $shownUrl, $keyConfig, $sheet);
+        }
+
+        if ($drive !== null) {
+            return $drive;
         }
 
         if ($last !== null && in_array($last->status(), [400, 401, 403], true)) {
