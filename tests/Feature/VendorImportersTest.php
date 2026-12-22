@@ -7,6 +7,7 @@ use App\Jobs\RunJsonLdIngestJob;
 use App\Jobs\RunWooStoreIngestJob;
 use App\Models\Brand;
 use App\Models\CategoryAlias;
+use App\Models\Location;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ScrapedProduct;
@@ -245,6 +246,30 @@ class VendorImportersTest extends TestCase
         (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
 
         $this->assertEquals(109.99, (float) Product::where('brand_id', $config->vendor_id)->value('price'));
+    }
+
+    public function test_a_page_priced_in_two_currencies_is_read_in_the_vendors_own(): void
+    {
+        // Volta Peptides (22 Dec 2026): every product page gives a USD and
+        // a CAD offer. The site labels a Canadian vendor's prices CAD, so
+        // the CAD price is the one to list. The USD one was listed as CAD.
+        $config = $this->config('two-currencies', ScrapingConfig::TYPE_JSON_LD, 'https://shop.example.com/sitemap.xml', 'USD');
+        VendorSetting::create(['brand_id' => $config->vendor_id, 'location_id' => Location::create(['name' => 'Canada'])->id]);
+        $page = 'https://shop.example.com/product/bpc-157-5mg';
+        $this->fakeSite([$page => [[
+            '@type' => 'Product',
+            'name' => 'BPC-157 5mg',
+            'offers' => [
+                ['@type' => 'Offer', 'price' => '35.00', 'priceCurrency' => 'USD'],
+                ['@type' => 'Offer', 'price' => '51.00', 'priceCurrency' => 'CAD'],
+            ],
+        ]]]);
+
+        (new RunJsonLdIngestJob($config))->handle(app(IngestionService::class));
+
+        $listed = Product::where('brand_id', $config->vendor_id)->get();
+        $this->assertCount(1, $listed);
+        $this->assertEquals(51, (float) $listed[0]->price);
     }
 
     public function test_sizes_are_read_from_names_and_urls(): void
