@@ -33,7 +33,7 @@ class EducationalFreshnessDecember14NdaaTest extends TestCase
     private const OLD_SHA = 'd824a5629d5e73e5509e2ce727f138f8d3e73759c7097f106eecb05b5bcd0c85';
 
     /** Rendered words and read time of the current catalog (after 2026_12_16_200000). */
-    private const WORDS = 10951;
+    private const WORDS = 11027;
 
     private const READ_TIME = '48 Min Read';
 

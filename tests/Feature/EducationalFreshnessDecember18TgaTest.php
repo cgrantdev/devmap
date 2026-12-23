@@ -39,7 +39,7 @@ class EducationalFreshnessDecember18TgaTest extends TestCase
     /** Rendered words and read time after this update. */
     private const NEW = [
         self::COMPOUNDED => [4349, '19 Min Read'],
-        self::LEGALITY => [10951, '48 Min Read'],
+        self::LEGALITY => [11027, '48 Min Read'],
     ];
 
     private const GUARDIAN = 'https://www.theguardian.com/world/2026/dec/18/black-market-illegal-peptides-retatrutide-health-nz-au';
