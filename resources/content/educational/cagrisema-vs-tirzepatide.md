@@ -12,9 +12,9 @@ Peptidemap is a research-use-only (RUO) peptide comparison publisher, not a clin
 | What it is | Fixed-dose combination of two molecules: cagrilintide and semaglutide | A single peptide |
 | Targets | Amylin pathway (cagrilintide) plus the GLP-1 receptor (semaglutide) | GIP and GLP-1 receptors |
 | How it is given | Once-weekly subcutaneous injection | Once-weekly subcutaneous injection |
-| US status (19 October 2026) | Investigational; NDA submitted 18 December 2025 | FDA-approved as Mounjaro (2022) and Zepbound (2023) |
+| US status (18 December 2026) | FDA approved the fixed-dose combination as Glemway on 17 December 2026; Novo Nordisk says Glemway was developed under the name CagriSema. Standalone cagrilintide remains unapproved. | FDA-approved as Mounjaro (2022) and Zepbound (2023) |
 
-**CagriSema.** Novo Nordisk describes CagriSema as a fixed-dose combination of cagrilintide, a long-acting amylin analogue, and semaglutide, a GLP-1 receptor agonist. In Novo's plain wording, the two molecules "induce weight loss by reducing hunger, increasing feelings of fullness and thereby help people eat less." A search of FDA drug-approval records (openFDA Drugs@FDA data, 19 October 2026) found no approval for cagrilintide or CagriSema.
+**CagriSema.** Novo Nordisk describes CagriSema as a fixed-dose combination of cagrilintide, a long-acting amylin analogue, and semaglutide, a GLP-1 receptor agonist. In Novo's plain wording, the two molecules "induce weight loss by reducing hunger, increasing feelings of fullness and thereby help people eat less." On 17 December 2026, the FDA approved Glemway, a fixed-dose combination of semaglutide and cagrilintide. Novo Nordisk's release of the same date says Glemway was developed under the name CagriSema. The FDA describes cagrilintide as a long-acting amylin analog that has not been previously FDA-approved, and standalone cagrilintide remains unapproved by the FDA.
 
 **Tirzepatide.** The FDA label describes tirzepatide as "a GIP receptor and GLP-1 receptor agonist" that "selectively binds to and activates both the GIP and GLP-1 receptors." It is a single modified peptide with a fatty-acid chain that binds albumin and prolongs its half-life. The label calls GLP-1 "a physiological regulator of appetite and caloric intake." The label says nonclinical studies suggest GIP "may further contribute to the regulation of food intake."
 
@@ -87,20 +87,21 @@ For tirzepatide, the prescribing information for Mounjaro and Zepbound is the re
 
 ## Regulatory status
 
-**CagriSema: not FDA-approved.**
+**CagriSema: approved as Glemway on 17 December 2026.**
 
 - 18 December 2025: Novo Nordisk announced it had submitted a New Drug Application to the FDA for CagriSema "to reduce excess body weight and maintain weight reduction long term" in adults with obesity, or with overweight and at least one weight-related condition. The submission is based on REDEFINE 1 and REDEFINE 2. Novo's release states: "CagriSema is not approved in the US or EU."
 - 23 February 2026: in the REDEFINE 4 announcement, Novo said an FDA decision was "anticipated by late 2026."
 - 4 August 2026: Novo's half-year report listed a CagriSema "US decision" as an expected milestone for the fourth quarter of 2026.
 - 21 September 2026: Novo said a decision "is expected in Q4 2026."
-- No specific FDA action date has been published by Novo Nordisk or the FDA in the sources reviewed. CagriSema did not appear on the FDA's Novel Drug Approvals for 2026 page (content current as of 9 October 2026). Expected timing can change, and an expected decision is not an approval.
+- As of 19 October 2026, no specific FDA action date had been published by Novo Nordisk or the FDA in the sources reviewed, and CagriSema did not appear on the FDA's Novel Drug Approvals for 2026 page (content current as of 9 October 2026).
+- 17 December 2026: the FDA approved Glemway (semaglutide and cagrilintide) subcutaneous injection for weight reduction and long-term maintenance in adults with obesity, or adults with overweight with at least one weight-related comorbid condition, in conjunction with a reduced-calorie diet and increased physical activity. The FDA describes Glemway as a fixed-dose combination and says cagrilintide "has not been previously FDA-approved." Novo Nordisk's release of the same date says Glemway was developed under the name CagriSema. The approval covers the fixed-dose combination; standalone cagrilintide remains unapproved by the FDA.
 
 **Tirzepatide: FDA-approved under two brand names (Drugs@FDA).**
 
 - Mounjaro (NDA 215866): first approved 13 May 2022 as an adjunct to diet and exercise to improve blood-sugar control in adults with type 2 diabetes. On 19 December 2025 the indication was expanded to patients aged 10 and older with type 2 diabetes. On 27 August 2026 the FDA approved a new indication to reduce the risk of major adverse cardiovascular events in adults with type 2 diabetes at high risk of those events, based on SURPASS-CVOT.
 - Zepbound (NDA 217806): first approved 8 November 2023 for chronic weight management in adults with obesity, or with overweight and at least one weight-related condition, alongside diet and physical activity. On 20 December 2024 the FDA added an indication to treat moderate to severe obstructive sleep apnea in adults with obesity.
 
-**The RUO context.** Research-labelled "cagrilintide," or cagrilintide blends sold online, are not CagriSema. They are not the product tested in REDEFINE, and they are not FDA-approved. For how approval, compounding and RUO labelling differ, see [Are Research Peptides Legal? FDA, RUO & Compounding Explained](https://peptidemap.com/guides/peptide-legality-fda-ruo-compounding).
+**The RUO context.** Research-labelled "cagrilintide," or cagrilintide blends sold online, are not CagriSema. They are not the product tested in REDEFINE, they are not Glemway, and they are not FDA-approved. For how approval, compounding and RUO labelling differ, see [Are Research Peptides Legal? FDA, RUO & Compounding Explained](https://peptidemap.com/guides/peptide-legality-fda-ruo-compounding).
 
 ## What the trials don't tell us
 
@@ -119,7 +120,7 @@ Vendor and price listings for the research-market compounds are on the [Tirzepat
 
 ### Is CagriSema FDA-approved?
 
-No. As of 19 October 2026, CagriSema is investigational and not FDA-approved. Novo Nordisk submitted a New Drug Application for weight management on 18 December 2025, and its 21 September 2026 announcement says an FDA decision is expected in the fourth quarter of 2026. That is an expected timeframe, not an outcome.
+On 17 December 2026, the FDA approved Glemway, a fixed-dose combination of semaglutide and cagrilintide, for weight reduction and long-term maintenance in adults with obesity, or with overweight and at least one weight-related condition. Novo Nordisk's release of the same date says Glemway was developed under the name CagriSema. Standalone cagrilintide remains unapproved by the FDA.
 
 ### What did REDEFINE 4 compare?
 
@@ -163,5 +164,7 @@ No. Research-labelled cagrilintide vials or blends sold online are not CagriSema
 14. U.S. FDA. Zepbound NDA 217806/S-013 supplement approval letter (obstructive sleep apnea), 20 December 2024. https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2024/217806Orig1s013ltr.pdf
 15. DailyMed. ZEPBOUND (tirzepatide) prescribing information (setid 487cd7e7-434c-4925-99fa-aa80b1cc776b). https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b
 16. ClinicalTrials.gov. REDEFINE 3, NCT05669755. https://clinicaltrials.gov/study/NCT05669755
+17. U.S. FDA. FDA Approves New Fixed-Dose Combination Therapy for Weight Reduction and Long-Term Maintenance. Content current as of 17 December 2026. https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-fixed-dose-combination-therapy-weight-reduction-and-long-term-maintenance
+18. Novo Nordisk Inc. FDA Approves Glemway for Obesity. 17 December 2026. https://www.novonordisk-us.com/media/press-releases/fda-approves-glemway-obesity.html
 
 *Educational content only. Not medical or legal advice. Regulatory status can change after publication; check the primary sources above.*
