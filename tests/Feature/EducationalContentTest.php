@@ -2488,7 +2488,7 @@ class EducationalContentTest extends TestCase
 
         $guideMarkdown = (string) file_get_contents(resource_path('content/educational/'.$guideSlug.'.md'));
         $guideWords = $this->renderedWordCount($guideMarkdown);
-        $this->assertSame(4253, $guideWords);
+        $this->assertSame(4349, $guideWords);
         $this->assertSame('19 Min Read', ((int) ceil($guideWords / 230)).' Min Read');
         $this->assertSame('19 Min Read', $guideEntry['read_time']);
         $this->assertStringContainsString('## FAQ', $guideMarkdown);

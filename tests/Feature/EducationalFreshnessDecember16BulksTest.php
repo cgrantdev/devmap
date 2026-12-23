@@ -34,7 +34,7 @@ class EducationalFreshnessDecember16BulksTest extends TestCase
     private const OLD_SHA = '8537ff058a4022bdf4d994eb967a36fb4f491ed37f54997e94bd1d9a0142452f';
 
     /** Rendered words and read time after this update. */
-    private const WORDS = 10636;
+    private const WORDS = 10804;
 
     private const READ_TIME = '47 Min Read';
 
@@ -340,7 +340,7 @@ MD;
         $this->assertTrue(strpos($markdown, '| HHS enforcement-discretion policy (FR Doc. 2026-22192) |') < strpos($markdown, self::ADDED_ROW));
 
         // Sources: a dated group after the 14 Dec group and before the disclaimer.
-        $group = "\nAdded 16 December 2026 (checked 16 December 2026):\n\n".implode("\n\n", self::SOURCES)."\n\n## Disclaimer\n";
+        $group = "\nAdded 16 December 2026 (checked 16 December 2026):\n\n".implode("\n\n", self::SOURCES)."\n\nAdded 18 December 2026 (checked 18 December 2026):\n";
         $this->assertSame(1, substr_count($markdown, $group));
         $this->assertTrue(strpos($markdown, "\nAdded 14 December 2026 (checked 14 December 2026):\n") < strpos($markdown, $group));
         $this->assertSame(['12a', '12b', '12c'], array_map(fn ($s) => explode('. ', $s, 2)[0], self::SOURCES));

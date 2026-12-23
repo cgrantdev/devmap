@@ -39,8 +39,8 @@ class EducationalFreshnessDecember10Test extends TestCase
 
     /** Rendered words and read time after this update. */
     private const NEW = [
-        self::COMPOUNDED => [4253, '19 Min Read'],
-        self::LEGALITY => [10636, '47 Min Read'],
+        self::COMPOUNDED => [4349, '19 Min Read'],
+        self::LEGALITY => [10804, '47 Min Read'],
     ];
 
     private const ABC_A = 'https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762';
@@ -288,7 +288,7 @@ class EducationalFreshnessDecember10Test extends TestCase
         $this->assertTrue($ruo < $at && $at < $recall);
         $this->assertSame(1, substr_count($markdown, "\n26. ABC News (Laura Romero, Lilia Geho, Youri Benadjaoud, Megan Christie, Eric M. Strauss and Kayna Whitworth), \"'Something entirely unknown': ABC News investigation shows potential dangers of wellness peptides,\" 9 Dec 2026, read 10 Dec 2026. [abcnews.com](".self::ABC_A.") [press]"));
         // Sources 1 to 25 are unchanged and 26 is new.
-        $this->assertSame(26, preg_match_all('/^\d+\. /m', substr($markdown, (int) strpos($markdown, "\n## Sources"))));
+        $this->assertSame(27, preg_match_all('/^\d+\. /m', substr($markdown, (int) strpos($markdown, "\n## Sources"))));
         $this->assertStringNotContainsString(self::ABC_B, $markdown);
     }
 

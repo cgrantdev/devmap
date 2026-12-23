@@ -35,7 +35,7 @@ class EducationalFreshnessDecember7Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [10636, '47 Min Read'],
+        self::LEGALITY => [10804, '47 Min Read'],
     ];
 
     /** @var list<array{level: string, message: string}> */

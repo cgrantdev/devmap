@@ -46,6 +46,25 @@
             >ABC News, “‘Something entirely unknown’: ABC News investigation shows potential dangers of wellness peptides,” 9 December 2026</a>.
           </p>
         </aside>
+
+        <aside
+          id="tga-peptide-testing"
+          class="mt-4 border border-[color:var(--color-hairline)] rounded-[12px] bg-[color:var(--color-bg)] p-6"
+          aria-labelledby="tga-peptide-testing-heading"
+        >
+          <h2 id="tga-peptide-testing-heading" class="text-[15px] font-semibold text-[color:var(--color-ink)] mb-2">
+            Outside lab testing of unapproved peptides: Australia's TGA, 18 December 2026
+          </h2>
+          <p class="text-[13px] text-[color:var(--color-ink-muted)] leading-relaxed">
+            As of 18 December 2026: Australia's Therapeutic Goods Administration (TGA) published laboratory testing of unapproved peptide products from an Australian online seller. TGA found multiple products labeled as containing TB-500 with no detectable TB-500, a product labeled PAL GHK containing Brilliant Blue FCF (a synthetic blue colorant) and no detectable PAL GHK, and a product labeled GHK-Cu containing more than six times the labeled amount.
+          </p>
+          <p class="text-[13px] text-[color:var(--color-ink-muted)] leading-relaxed mt-2">
+            These findings come from one regulator's testing of one seller's unapproved products in Australia, not a rate for all sellers. Peptidemap does not test products, and the labs listed below are the ones vendors name on their own storefronts.
+          </p>
+          <p class="text-[12px] text-[color:var(--color-ink-subtle)] mt-3">
+            Source: Therapeutic Goods Administration (Australia), “TGA testing finds unapproved peptides do not contain what their labels claim,” safety advisory, 18 December 2026 (not linked; the advisory names the seller).
+          </p>
+        </aside>
       </div>
     </section>
 
