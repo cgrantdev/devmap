@@ -1069,7 +1069,7 @@ class EducationalContentTest extends TestCase
         $this->assertSame('https://peptidemap.com'.$cover, $blog->seo_og_image);
         $this->assertSame('2026-10-19', $blog->published_at->toDateString());
         $this->assertSame('Research', $blog->blog_type);
-        $this->assertSame('12 Min Read', $blog->read_time);
+        $this->assertSame('13 Min Read', $blog->read_time);
         $this->assertSame('Peptidemap', $blog->author_name);
         $this->assertFalse((bool) $blog->is_featured);
         $this->assertSame('published', $blog->status);
@@ -1153,7 +1153,7 @@ class EducationalContentTest extends TestCase
         $page->assertInertia(fn ($inertia) => $inertia
             ->where('blog.slug', $slug)
             ->where('blog.image', $cover)
-            ->where('blog.readTime', '12 Min Read')
+            ->where('blog.readTime', '13 Min Read')
             ->where('blog.content', function ($html) {
                 return is_string($html)
                     && ! str_contains($html, '<!--')
@@ -2230,7 +2230,7 @@ class EducationalContentTest extends TestCase
         $pattern = '/\b\d+(\.\d+)?\s?mg\b(?!\/dL)/i';
         $expected = [
             'orforglipron-vs-tirzepatide' => [1496, '7 Min Read'],
-            'cagrilintide-vs-eloralintide' => [1486, '7 Min Read'],
+            'cagrilintide-vs-eloralintide' => [1579, '7 Min Read'],
             'eloralintide-tirzepatide-vs-retatrutide' => [1765, '8 Min Read'],
         ];
 
