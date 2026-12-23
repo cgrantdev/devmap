@@ -212,13 +212,20 @@ class CompoundingPolicyOctober29Test extends TestCase
         $catalogRead = collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
             ->firstWhere('slug', self::GUIDE)['read_time'];
         // 14 Dec 2026 catalog value (2026_12_14_200000; was 42 Min Read after 2026_12_07_200000 and 39 after 2026_11_30_200000).
-        $this->assertSame('47 Min Read', $catalogRead);
+        $this->assertSame('48 Min Read', $catalogRead);
         foreach ($this->guideCols() as $column => $spec) {
             if (isset($fresh[$column])) {
                 $this->assertSame([$spec['target_values'][0]], $fresh[$column]['old_values'], $column);
                 $current = $column === 'content' ? $render : $catalogRead;
                 $this->assertNotSame(Policy::normalize($fresh[$column]['target_value']), Policy::normalize($current), $column);
                 $this->assertSame(Policy::normalize($current), Policy::normalize($this->guide()->{$column}), $column);
+
+                continue;
+            }
+            if ($column === 'seo_schema') {
+                $catalogFaq = collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
+                    ->firstWhere('slug', self::GUIDE)['faq'];
+                $this->assertSame(Policy::normalize([$catalogFaq]), Policy::normalize($this->guide()->{$column}), $column);
 
                 continue;
             }
@@ -258,7 +265,7 @@ class CompoundingPolicyOctober29Test extends TestCase
     {
         $this->assertSame('21 Min Read', $this->guideCols()['reading_time']['target_values'][0]);
         // The catalog now carries the 16 Dec 2026 value (47 Min Read; 44 after 2026_12_14_200000, 42 after 2026_12_07_200000, 39 after 2026_11_30_200000).
-        $this->assertSame('47 Min Read', collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
+        $this->assertSame('48 Min Read', collect((new \ReflectionMethod(EducationalContentPublisher::class, 'catalog'))->invoke(null))
             ->firstWhere('slug', self::GUIDE)['read_time']);
         $this->assertSame(['20 Min Read', '19 Min Read'], $this->guideCols()['reading_time']['old_values']);
         foreach (['20 Min Read', '19 Min Read'] as $old) {

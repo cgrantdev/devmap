@@ -8,8 +8,12 @@
 4. **Removal from Category 2 is not permission to compound.** It does not place a substance on the Bulks List and does not equal Category 1.
 5. A **Pharmacy Compounding Advisory Committee (PCAC) recommendation** is **advisory**. It is **not** a final FDA rule and does **not** by itself authorize compounding.
 6. As of **29 October 2026**, peptides reviewed at the **July 2026 PCAC** meeting (including BPC-157 and TB-500) **had not been added to the 503A Bulks List by FDA rulemaking**. The codified 503A Bulks List does not name BPC-157 or TB-500, and as of **16 December 2026** no proposed rule to add BPC-157 or TB-500 has appeared in the Federal Register. FDA’s 15 December 2026 proposed rule on the Bulks List does not name either (see the dated update below). Treat any “now legal to compound” claim with extreme skepticism unless it cites a final listing.
-7. On **28 October 2026** the **HHS Office of the Secretary** announced a **draft interim policy**, the “Enforcement Discretion Policy Regarding 503A Compounding Using Certain Peptide Bulk Drug Substances” (FR Doc. 2026-22192; Docket No. HHS-OASH-2026-0496). The notice of availability was published in the Federal Register on **30 October 2026** at **91 FR 68526**, and the Regulations.gov comment period closed on **13 November 2026**. As of **30 November 2026**, no final or revised version had been published, and the docket listed no later HHS document. It describes when HHS does not intend to take enforcement action against certain 503A compounding of six peptides. It is **not** FDA approval of any peptide, **not** a 503A Bulks List listing, and **not** binding. See the dated update below.
-8. **State boards answer separately.** The federal draft does not settle state law. As of 23 November 2026, Utah’s licensing division said it will mirror the HHS conditions, and Kentucky’s Board of Pharmacy said the policy does not authorize compounding the six peptides in or into Kentucky. See the dated state-actions section below.
+7. On **28 October 2026** the **HHS Office of the Secretary** announced a draft interim policy (FR Doc. 2026-22192; 91 FR 68526; comments closed 13 November 2026). On **22 December 2026**, HHS filed a notice announcing a **final** 503A enforcement-discretion policy, scheduled for publication on **23 December 2026** (FR Doc. 2026-26219), stating that in the described circumstances HHS does not intend to take enforcement action against a state-licensed pharmacy compounding using a listed bulk drug substance. It is **not** FDA approval, **not** a 503A Bulks List listing, and HHS may revisit it if a safety or quality issue arises. See the dated updates below.
+8. **State boards answer separately.** The federal policy does not settle state law. As of 23 November 2026, Utah’s licensing division said it will mirror the HHS conditions, and Kentucky’s Board of Pharmacy said the policy does not authorize compounding the six peptides in or into Kentucky. See the dated state-actions section below.
+
+## Update, 23 December 2026: HHS final 503A enforcement-discretion policy
+
+**As of 23 December 2026.** On 22 December 2026 the **HHS Office of the Secretary** filed **FR Doc. 2026-26219**, scheduled for publication on **23 December 2026**, announcing its **final** *“HHS Enforcement Discretion Policy Regarding 503A Compounding by Pharmacies Using Certain Peptide Bulk Drug Substances”* [14a]. While FDA develops the 503A Bulks List through rulemaking (21 U.S.C. § 353a), HHS does not intend to take enforcement action against a state-licensed pharmacy compounding a drug product using a listed bulk drug substance under the policy’s circumstances [14a]. Compounded drugs are **not FDA-approved** (FDA does not review their safety, effectiveness, or quality before marketing), this policy is **not** a Bulks List listing and stays separate from FDA rulemaking, and HHS may revisit it if a safety signal or product quality issue arises [14a].
 
 ## Update, 15 December 2026: FDA proposed rule on the 503A Bulks List (comments open)
 
@@ -17,21 +21,21 @@
 
 - **What FDA proposes.** The notice says the rule “would add two substances to the 503A Bulks List, remove two substances, not include seventeen others, and make a technical amendment” [12a]. The two proposed additions are melatonin and oxitriptan (5-HTP). The two proposed removals are Brilliant Blue G and cantharidin.
 - **The seventeen.** FDA writes: “FDA proposes that 17 other substances that we have evaluated not be included on the list” [12a]. They are listed in the table below. Thymosin alpha-1 is a different peptide from TB-500, which is a thymosin β4 fragment.
-- **Separate from the HHS draft policy.** The proposed rule is an FDA rulemaking. It does not mention the HHS Office of the Secretary’s draft interim enforcement-discretion policy of 28 October 2026 (FR Doc. 2026-22192), and it names none of that policy’s six peptides. The draft policy applies “until a peptide bulk drug substance is addressed in a final rule as being included or not included on the 503A bulks list” [7d]. As of 16 December 2026, the Federal Register lists no later document on the HHS docket, HHS-OASH-2026-0496 [12c].
+- **Separate from the HHS policy.** The proposed rule is an FDA rulemaking, separate from HHS’s 503A enforcement-discretion policy (October draft FR Doc. 2026-22192 [12c]; final policy notice FR Doc. 2026-26219, scheduled for publication 23 December 2026 [14a]), and it names none of the six peptides from the October draft’s Appendix A.
 - **What it is not.** A proposal is not a final decision, not permission to compound, and not FDA approval of any product.
 
-### Status at a glance (as of 16 December 2026; not usage guidance)
+### Status at a glance (updated 23 December 2026; not usage guidance)
 
-Six peptides in the HHS draft interim policy (Appendix A; comment period closed 13 November 2026):
+Six peptides listed in the October 2026 HHS draft (Appendix A; final policy notice FR Doc. 2026-26219 scheduled for publication 23 December 2026—check HHS’s policy PDF for the final covered list [14a]):
 
 | Substance | Status |
 | --- | --- |
-| BPC-157 | Draft HHS policy; not finalized. |
-| Epitalon | Draft HHS policy; not finalized. |
-| KPV | Draft HHS policy; not finalized. |
-| MOTS-c | Draft HHS policy; not finalized. |
-| Semax | Draft HHS policy; not finalized. |
-| TB-500 | Draft HHS policy; not finalized. |
+| BPC-157 | Listed in October draft; check final HHS list; not on Bulks List. |
+| Epitalon | Listed in October draft; check final HHS list; not on Bulks List. |
+| KPV | Listed in October draft; check final HHS list; not on Bulks List. |
+| MOTS-c | Listed in October draft; check final HHS list; not on Bulks List. |
+| Semax | Listed in October draft; check final HHS list; not on Bulks List. |
+| TB-500 | Listed in October draft; check final HHS list; not on Bulks List. |
 
 Substances FDA proposes not to include on the 503A Bulks List, as printed in the Federal Register (comments open until 16 February 2027) [12a]:
 
@@ -52,7 +56,7 @@ No substance appears in both tables. FDA counts each listed form as a separate s
 
 ## Update, October–November 2026: draft interim enforcement-discretion policy (comment period closed)
 
-**As of 30 November 2026.** This section records a draft interim policy that was published for comment. The comment period closed on 13 November 2026, and neither the Federal Register nor the docket showed a final or revised version as of 30 November 2026. It describes what the published text says. It is not legal advice, and it will be revised when the record changes. For how compounded drugs differ from RUO-labelled peptides under the draft, see [Compounded vs RUO Peptides](/guides/compounded-vs-ruo-peptides); for a summary of the six-peptide policy, see [the HHS 503A explainer](/blog/hhs-503a-peptide-enforcement-discretion-2026).
+**Historical record (as of 30 November 2026; superseded by the final policy notice filed 22 December 2026, FR Doc. 2026-26219 [14a]).** This section records the October–November 2026 draft published for comment (closed 13 November 2026). See [Compounded vs RUO Peptides](/guides/compounded-vs-ruo-peptides) and [the HHS 503A explainer](/blog/hhs-503a-peptide-enforcement-discretion-2026).
 
 ### What the primary documents say
 
@@ -92,7 +96,7 @@ The policy lists ten conditions. In summary:
 - **Washington Post, 7 October 2026.** Rachel Roubein reported, citing two people familiar with the matter who spoke on condition of anonymity, that the administration was crafting plans to allow the temporary sale of certain previously restricted peptides through some compounding pharmacies while regulations are developed. That report predates the published text.
 - **Holland & Knight, 16 October 2026.** In a client alert written before the text was released, the law firm Holland & Knight (Sarah Starling Crossan and Shalyn Watkins) wrote that “the most likely approach of the policy is interim enforcement discretion.” This is one law firm’s analysis of a then-unpublished document, not HHS’s description of it.
 
-### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026; FDA proposed-rule row added 16 December 2026)
+### Pending vs in force (updated 23 December 2026)
 
 | Item | Current status (law or federal policy) | Source |
 | --- | --- | --- |
@@ -101,7 +105,7 @@ The policy lists ten conditions. In summary:
 | FDA drug approval | **In force.** None of these peptides is an FDA-approved drug. Neither a PCAC vote nor an enforcement-discretion policy is an approval. | Drugs@FDA; BPC-157 and TB-500 sections below |
 | RUO labeling | **In force.** “Research use only” wording does not control intended use under 21 CFR 201.128. FDA’s August 2026 warning letters treated RUO-labeled peptides as unapproved new drugs where website evidence showed human-use intent. | 21 CFR 201.128; FDA warning letter, 24 August 2026 |
 | July 2026 PCAC recommendations | **Advisory only.** No proposed rule to add BPC-157 or TB-500 has been published. | FDA PCAC meeting page; HHS policy, Appendix B; Federal Register |
-| HHS enforcement-discretion policy (FR Doc. 2026-22192) | **Draft interim policy; comment period closed.** Announced 28 October 2026; published 30 October 2026 at 91 FR 68526; Regulations.gov comment period closed 13 November 2026. Not finalized as of 30 November 2026. Non-binding; no calendar end date. | Federal Register, 91 FR 68526; Regulations.gov, HHS-OASH-2026-0496; HHS policy PDF |
+| HHS enforcement-discretion policy (FR Doc. 2026-22192; 2026-26219) | **Final policy.** Draft published 30 October 2026 (91 FR 68526); final notice filed 22 December 2026, scheduled for publication 23 December 2026. Not FDA approval; not a Bulks List listing; HHS may revisit if a safety or quality issue arises. | Federal Register, 91 FR 68526; FR Doc. 2026-26219; HHS policy PDF |
 | FDA proposed rule on the 503A Bulks List (FR Doc. 2026-25439) | **Proposed; not final.** Published 15 December 2026. Comments due 16 February 2027. Names none of the six HHS-policy peptides. | Federal Register, 91 FR 82916 |
 | PSM citizen petition (Docket No. FDA-2026-P-13366) | **Pending petition.** Filed 23 October 2026. Asks FDA not to allow compounding of the seven July 2026 PCAC peptides and not to rely on that meeting. A petition, not litigation; no FDA response reported. | Regulations.gov, FDA-2026-P-13366 |
 | OIRA review (RIN 0910-ZD94) | **Concluded** 27 October 2026, “Consistent with Change”. | reginfo.gov, OIRA conclusion |
@@ -320,7 +324,7 @@ No. PCAC votes are non-binding recommendations. FDA’s briefing documents propo
 
 ### Did FDA approve compounded peptides in October 2026?
 
-No. On 28 October 2026 the HHS Office of the Secretary announced a draft interim enforcement-discretion policy published for comment (FR Doc. 2026-22192). It describes when HHS does not intend to take action against certain 503A compounding of six peptides under listed conditions. It is not FDA drug approval, it does not place any peptide on the 503A Bulks List or in Category 1, it is not binding, and it makes no safety or efficacy finding. FDA rulemaking on the Bulks List is still pending.
+No. On 28 October 2026 the HHS Office of the Secretary announced a draft 503A enforcement-discretion policy (FR Doc. 2026-22192), and on 22 December 2026 filed a notice of a final enforcement-discretion policy scheduled for publication on 23 December 2026 (FR Doc. 2026-26219). It states when HHS does not intend to take enforcement action against a state-licensed pharmacy compounding using a listed bulk drug substance. It is not FDA drug approval, does not place any peptide on the 503A Bulks List or in Category 1, and HHS may revisit it if a safety or quality issue arises. FDA rulemaking on the Bulks List is still pending.
 
 ### Is compounding the same as FDA approval?
 
@@ -476,6 +480,10 @@ Added 18 December 2026 (checked 18 December 2026):
 13a. Therapeutic Goods Administration (Australia), “TGA testing finds unapproved peptides do not contain what their labels claim,” safety advisory, 18 December 2026 (not linked; the advisory names the seller).
 
 13b. Eva Corlett, “‘If anything happens, it’s my own fault’: inside New Zealand’s blackmarket boom in injectable peptides,” The Guardian, 18 December 2026 (press report): [theguardian.com](https://www.theguardian.com/world/2026/dec/18/black-market-illegal-peptides-retatrutide-health-nz-au)
+
+Added 23 December 2026 (checked 23 December 2026):
+
+14a. Office of the Secretary, HHS, “HHS Enforcement Discretion Policy Regarding 503A Compounding by Pharmacies Using Certain Peptide Bulk Drug Substances; Availability,” Federal Register public inspection, FR Doc. 2026-26219, filed 22 December 2026, scheduled for publication 23 December 2026: [public-inspection.federalregister.gov](https://public-inspection.federalregister.gov/2026-26219.pdf)
 
 ## Disclaimer
 
