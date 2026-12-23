@@ -256,6 +256,8 @@ The **24 August 2026** FDA warning letter to an online peptide seller, issued fo
 - **New South Wales, 19 October 2026.** A ministerial release from the NSW Minister for Health reports NSW Health surveillance data showing “1,180 presentations to NSW emergency departments associated with peptide use between 1 July 2025 and 30 September 2026,” with monthly presentations rising “from just five in July 2025 to more than 217 presentations in September 2026.” It says products may claim to contain BPC‑157, GHK‑Cu, TB‑500, retatrutide and CJC‑1295, and that “none of these peptides are currently approved in Australia for any purpose.” “Associated with” is the release’s wording. It does not attribute presentations to any named product.
 - **Victoria, 19 June 2026.** A health alert from Victoria’s Chief Health Officer, still listed as active, reports “six cases of acute liver toxicity associated with an unapproved peptide product in Australia, labelled Retatrutide,” and says the effects are “possibly associated with a contaminant.” The alert does not name a seller.
 - **Laboratory testing claim (press-reported; 7NEWS, 5 December 2026).** 7NEWS reported that the founder of a peptide-testing laboratory said the lab “very regularly” finds, in products bought online, “substantially more or less than the advertised amount, entirely different compounds, or no detectable amount of the advertised peptide whatsoever.” The article does not say how many samples showed these results and gives no product list, and the statement is the laboratory’s own account [company-reported]. It is not a TGA or health-department finding.
+- **TGA laboratory-testing advisory, 18 December 2026.** TGA lab testing of unapproved products from an Australian online seller found TB-500-labeled products with no detectable TB-500, a PAL GHK-labeled product containing Brilliant Blue FCF colorant instead of PAL GHK, and a GHK-Cu-labeled product containing more than six times the labeled amount [13a].
+- **New Zealand (press-reported; The Guardian, 18 December 2026).** The Guardian reported that New Zealand border control seized 840 parcels containing suspected peptides and related products in 2026 — more than double the 2025 total — and that Medsafe recorded 13 adverse-reaction reports and six hospitalisations possibly linked to peptides, classifying peptides as prescription medicines [13b].
 
 ## Outside the U.S.: Brazil (as of 30 November 2026)
 
@@ -468,6 +470,12 @@ Added 16 December 2026 (checked 16 December 2026):
 12b. Regulations.gov, comment page for the proposed rule (FDA-2018-N-4845-1375): [regulations.gov](https://www.regulations.gov/commenton/FDA-2018-N-4845-1375)
 
 12c. Federal Register, documents on Docket No. HHS-OASH-2026-0496 (one document as of 16 December 2026): [federalregister.gov](https://www.federalregister.gov/dockets/HHS-OASH-2026-0496)
+
+Added 18 December 2026 (checked 18 December 2026):
+
+13a. Therapeutic Goods Administration (Australia), “TGA testing finds unapproved peptides do not contain what their labels claim,” safety advisory, 18 December 2026 (not linked; the advisory names the seller).
+
+13b. Eva Corlett, “‘If anything happens, it’s my own fault’: inside New Zealand’s blackmarket boom in injectable peptides,” The Guardian, 18 December 2026 (press report): [theguardian.com](https://www.theguardian.com/world/2026/dec/18/black-market-illegal-peptides-retatrutide-health-nz-au)
 
 ## Disclaimer
 

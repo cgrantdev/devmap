@@ -32,8 +32,8 @@ class EducationalStateEnforcementNovember23Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [10636, '47 Min Read'],
-        self::COMPOUNDED => [4253, '19 Min Read'],
+        self::LEGALITY => [10804, '47 Min Read'],
+        self::COMPOUNDED => [4349, '19 Min Read'],
     ];
 
     private const FAQ_ANSWER = 'No. The Federal Register notice calls it a draft and says it is not binding. Its two-week comment window closed on 13 Nov 2026, and no final version had been published as of 30 Nov 2026 [2][10] [primary].';
@@ -304,7 +304,7 @@ class EducationalStateEnforcementNovember23Test extends TestCase
         // Sources run 1..22 with no gaps (21-22 added 30 Nov 2026), and 17-20 are each cited in the body.
         $sources = $this->section($markdown, '## Sources');
         preg_match_all('/^(\d+)\. /m', $sources, $m);
-        $this->assertSame(range(1, 26), array_map('intval', $m[1]));
+        $this->assertSame(range(1, 27), array_map('intval', $m[1]));
         $body = substr($markdown, 0, strpos($markdown, "\n## Sources"));
         foreach ([17, 18, 19, 20] as $n) {
             $this->assertStringContainsString('['.$n.']', $body, (string) $n);
