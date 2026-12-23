@@ -40,7 +40,7 @@ class EducationalFreshnessDecember10Test extends TestCase
     /** Rendered words and read time after this update. */
     private const NEW = [
         self::COMPOUNDED => [4349, '19 Min Read'],
-        self::LEGALITY => [10951, '48 Min Read'],
+        self::LEGALITY => [11027, '48 Min Read'],
     ];
 
     private const ABC_A = 'https://abcnews.com/US/unknown-abc-news-investigation-shows-potential-dangers-wellness/story?id=138761762';

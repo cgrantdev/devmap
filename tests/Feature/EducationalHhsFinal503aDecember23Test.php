@@ -30,7 +30,7 @@ class EducationalHhsFinal503aDecember23Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const NEW = [
-        self::LEGALITY => [10951, '48 Min Read'],
+        self::LEGALITY => [11027, '48 Min Read'],
         self::BPC => [4557, '20 Min Read'],
     ];
 
@@ -46,12 +46,12 @@ class EducationalHhsFinal503aDecember23Test extends TestCase
         });
     }
 
-    public function test_migration_slot_is_unique_and_wada_slot_is_free(): void
+    public function test_migration_slot_is_unique_and_wada_slot_holds_wada_migration(): void
     {
         $files = glob(database_path('migrations/2026_12_23_200000_*.php')) ?: [];
         $this->assertCount(1, $files);
         $this->assertSame('2026_12_23_200000_guides_and_blog_hhs_final_503a_december_23.php', basename($files[0]));
-        $this->assertSame([], glob(database_path('migrations/2026_12_23_210000_*.php')) ?: []);
+        $this->assertSame(['2026_12_23_210000_guides_wada_2027_december_23.php'], array_map('basename', glob(database_path('migrations/2026_12_23_210000_*.php')) ?: []));
     }
 
     public function test_fixture_hashes_match_accepted_main_renders(): void

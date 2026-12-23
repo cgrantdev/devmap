@@ -31,7 +31,7 @@ class EducationalFreshnessNovember30Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [10951, '48 Min Read'],
+        self::LEGALITY => [11027, '48 Min Read'],
         self::COMPOUNDED => [4349, '19 Min Read'],
     ];
 

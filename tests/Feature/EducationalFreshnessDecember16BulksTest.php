@@ -34,7 +34,7 @@ class EducationalFreshnessDecember16BulksTest extends TestCase
     private const OLD_SHA = '8537ff058a4022bdf4d994eb967a36fb4f491ed37f54997e94bd1d9a0142452f';
 
     /** Rendered words and read time after this update. */
-    private const WORDS = 10951;
+    private const WORDS = 11027;
 
     private const READ_TIME = '48 Min Read';
 

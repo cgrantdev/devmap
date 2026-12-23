@@ -34,7 +34,7 @@ class EducationalFreshnessNovember16Test extends TestCase
      */
     private const EXPECTED = [
         'compounded-vs-ruo-peptides' => [4349, '19 Min Read'],
-        'peptide-legality-fda-ruo-compounding' => [10951, '48 Min Read'],
+        'peptide-legality-fda-ruo-compounding' => [11027, '48 Min Read'],
         'bpc-157-vs-tb-500-evidence' => [4557, '20 Min Read'], // 14 Dec 2026 Cartalax note (2026_12_14_210000)
         'retatrutide-side-effects-trial-data' => [4717, '21 Min Read'],
         'retatrutide-vs-semaglutide' => [4990, '22 Min Read'],

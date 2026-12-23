@@ -288,6 +288,8 @@ Anti-doping rules are **not** general criminal law and are **not** FDA compoundi
 
 A blend containing a prohibited substance is still a sport risk. Check the current list; it updates annually.
 
+**As of 23 December 2026.** The [WADA 2027 Prohibited List](https://www.wada-ama.org/en/resources/2027-prohibited-list), which comes into effect on 1 January 2027, adds SLU-PP-332 and SLU-PP-915 under S4.4 Metabolic Modulators and names peptides as examples under S0 Non-approved substances. A WADA listing is about sport anti-doping rules, not legal status.
+
 ## Military service members: the DoD list, WADA and three pending bills (as of 16 December 2026)
 
 **As of 16 December 2026.** This section covers a Department of Defense rule for service members and three bills in Congress. None is law, and nothing below changes what applies to any service member today. It is not legal or medical advice.
@@ -484,6 +486,8 @@ Added 18 December 2026 (checked 18 December 2026):
 Added 23 December 2026 (checked 23 December 2026):
 
 14a. Office of the Secretary, HHS, “HHS Enforcement Discretion Policy Regarding 503A Compounding by Pharmacies Using Certain Peptide Bulk Drug Substances; Availability,” Federal Register public inspection, FR Doc. 2026-26219, filed 22 December 2026, scheduled for publication 23 December 2026: [public-inspection.federalregister.gov](https://public-inspection.federalregister.gov/2026-26219.pdf)
+
+15a. World Anti-Doping Agency, “2027 Prohibited List” (enters into force 1 January 2027), with the English list PDF and the 2027 Summary of Major Modifications and Explanatory Notes: [wada-ama.org](https://www.wada-ama.org/en/resources/2027-prohibited-list)
 
 ## Disclaimer
 
