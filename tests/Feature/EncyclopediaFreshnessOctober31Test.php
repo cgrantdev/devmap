@@ -525,9 +525,10 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
         $policy->run();
 
         $guideWarnings = array_values(array_filter($this->warnings(), fn ($w) => str_contains($w, 'guide:')));
-        $this->assertCount(2, $guideWarnings);
+        $this->assertCount(3, $guideWarnings);
         $this->assertStringContainsString('guide:'.self::LEGALITY.' content: old mismatch, column left unchanged', $guideWarnings[0]);
-        $this->assertStringContainsString('guide:'.self::LEGALITY.' reading_time: old mismatch, column left unchanged', $guideWarnings[1]);
+        $this->assertStringContainsString('guide:'.self::LEGALITY.' seo_schema: old mismatch, column left unchanged', $guideWarnings[1]);
+        $this->assertStringContainsString('guide:'.self::LEGALITY.' reading_time: old mismatch, column left unchanged', $guideWarnings[2]);
         $this->assertSame($before, EducationalGuide::where('slug', self::LEGALITY)->firstOrFail()->only(['content', 'reading_time']));
 
         $seeder = new Fresh;

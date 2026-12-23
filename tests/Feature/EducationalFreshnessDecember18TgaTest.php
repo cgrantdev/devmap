@@ -39,7 +39,7 @@ class EducationalFreshnessDecember18TgaTest extends TestCase
     /** Rendered words and read time after this update. */
     private const NEW = [
         self::COMPOUNDED => [4349, '19 Min Read'],
-        self::LEGALITY => [10804, '47 Min Read'],
+        self::LEGALITY => [10951, '48 Min Read'],
     ];
 
     private const GUARDIAN = 'https://www.theguardian.com/world/2026/dec/18/black-market-illegal-peptides-retatrutide-health-nz-au';
@@ -180,7 +180,7 @@ class EducationalFreshnessDecember18TgaTest extends TestCase
             $this->assertSame($readTime, collect($this->catalog())->firstWhere('slug', $slug)['read_time'], $slug);
         }
         $this->assertLessThanOrEqual(4370, self::NEW[self::COMPOUNDED][0]);
-        $this->assertLessThanOrEqual(10810, self::NEW[self::LEGALITY][0]);
+        $this->assertLessThanOrEqual(11040, self::NEW[self::LEGALITY][0]);
     }
 
     public function test_faqs_titles_and_seo_are_unchanged(): void

@@ -34,9 +34,9 @@ class EducationalFreshnessDecember16BulksTest extends TestCase
     private const OLD_SHA = '8537ff058a4022bdf4d994eb967a36fb4f491ed37f54997e94bd1d9a0142452f';
 
     /** Rendered words and read time after this update. */
-    private const WORDS = 10804;
+    private const WORDS = 10951;
 
-    private const READ_TIME = '47 Min Read';
+    private const READ_TIME = '48 Min Read';
 
     private const SECTION = <<<'MD'
 ## Update, 15 December 2026: FDA proposed rule on the 503A Bulks List (comments open)
@@ -45,21 +45,21 @@ class EducationalFreshnessDecember16BulksTest extends TestCase
 
 - **What FDA proposes.** The notice says the rule “would add two substances to the 503A Bulks List, remove two substances, not include seventeen others, and make a technical amendment” [12a]. The two proposed additions are melatonin and oxitriptan (5-HTP). The two proposed removals are Brilliant Blue G and cantharidin.
 - **The seventeen.** FDA writes: “FDA proposes that 17 other substances that we have evaluated not be included on the list” [12a]. They are listed in the table below. Thymosin alpha-1 is a different peptide from TB-500, which is a thymosin β4 fragment.
-- **Separate from the HHS draft policy.** The proposed rule is an FDA rulemaking. It does not mention the HHS Office of the Secretary’s draft interim enforcement-discretion policy of 28 October 2026 (FR Doc. 2026-22192), and it names none of that policy’s six peptides. The draft policy applies “until a peptide bulk drug substance is addressed in a final rule as being included or not included on the 503A bulks list” [7d]. As of 16 December 2026, the Federal Register lists no later document on the HHS docket, HHS-OASH-2026-0496 [12c].
+- **Separate from the HHS policy.** The proposed rule is an FDA rulemaking, separate from HHS’s 503A enforcement-discretion policy (October draft FR Doc. 2026-22192 [12c]; final policy notice FR Doc. 2026-26219, scheduled for publication 23 December 2026 [14a]), and it names none of the six peptides from the October draft’s Appendix A.
 - **What it is not.** A proposal is not a final decision, not permission to compound, and not FDA approval of any product.
 
-### Status at a glance (as of 16 December 2026; not usage guidance)
+### Status at a glance (updated 23 December 2026; not usage guidance)
 
-Six peptides in the HHS draft interim policy (Appendix A; comment period closed 13 November 2026):
+Six peptides listed in the October 2026 HHS draft (Appendix A; final policy notice FR Doc. 2026-26219 scheduled for publication 23 December 2026—check HHS’s policy PDF for the final covered list [14a]):
 
 | Substance | Status |
 | --- | --- |
-| BPC-157 | Draft HHS policy; not finalized. |
-| Epitalon | Draft HHS policy; not finalized. |
-| KPV | Draft HHS policy; not finalized. |
-| MOTS-c | Draft HHS policy; not finalized. |
-| Semax | Draft HHS policy; not finalized. |
-| TB-500 | Draft HHS policy; not finalized. |
+| BPC-157 | Listed in October draft; check final HHS list; not on Bulks List. |
+| Epitalon | Listed in October draft; check final HHS list; not on Bulks List. |
+| KPV | Listed in October draft; check final HHS list; not on Bulks List. |
+| MOTS-c | Listed in October draft; check final HHS list; not on Bulks List. |
+| Semax | Listed in October draft; check final HHS list; not on Bulks List. |
+| TB-500 | Listed in October draft; check final HHS list; not on Bulks List. |
 
 Substances FDA proposes not to include on the 503A Bulks List, as printed in the Federal Register (comments open until 16 February 2027) [12a]:
 
@@ -89,7 +89,7 @@ MD;
 
     private const ADDED_ROW = '| FDA proposed rule on the 503A Bulks List (FR Doc. 2026-25439) | **Proposed; not final.** Published 15 December 2026. Comments due 16 February 2027. Names none of the six HHS-policy peptides. | Federal Register, 91 FR 82916 |';
 
-    private const PENDING_HEADING = '### Pending vs in force (as of 29 October 2026; HHS notice row updated 30 November 2026; FDA proposed-rule row added 16 December 2026)';
+    private const PENDING_HEADING = '### Pending vs in force (updated 23 December 2026)';
 
     private const SOURCES = [
         '12a. Food and Drug Administration, HHS, “Amendments to the Final Rule Regarding the List of Bulk Drug Substances That Can Be Used To Compound Drug Products in Accordance With Section 503A of the Federal Food, Drug, and Cosmetic Act,” proposed rule, 91 FR 82916–82955 (15 December 2026), FR Doc. 2026-25439, Docket No. FDA-2018-N-4845, RIN 0910-AI70: [federalregister.gov](https://www.federalregister.gov/documents/2026/12/15/2026-25439/amendments-to-the-final-rule-regarding-the-list-of-bulk-drug-substances-that-can-be-used-to-compound) ; PDF: [govinfo.gov](https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25439.pdf)',
@@ -298,7 +298,7 @@ MD;
         $this->assertSame(self::WORDS, $count);
         $this->assertSame(self::READ_TIME, ((int) ceil($count / 230)).' Min Read');
         // The guide is 174 words under the 48 Min Read line (10810 words); a longer edit must re-pin the catalog.
-        $this->assertLessThanOrEqual(10810, $count);
+        $this->assertLessThanOrEqual(11040, $count);
     }
 
     public function test_faq_is_unchanged_and_matches_the_publisher_and_json_ld(): void
@@ -337,7 +337,7 @@ MD;
         $this->assertSame(0, substr_count($markdown, self::OLD_ROW));
         $this->assertSame(1, substr_count($markdown, "\n".self::NEW_ROW.' FDA PCAC meeting page; HHS policy, Appendix B; Federal Register |'."\n"));
         $this->assertSame(1, substr_count($markdown, "\n".self::ADDED_ROW."\n| PSM citizen petition (Docket No. FDA-2026-P-13366) |"));
-        $this->assertTrue(strpos($markdown, '| HHS enforcement-discretion policy (FR Doc. 2026-22192) |') < strpos($markdown, self::ADDED_ROW));
+        $this->assertTrue(strpos($markdown, '| HHS enforcement-discretion policy (FR Doc. 2026-22192; 2026-26219) |') < strpos($markdown, self::ADDED_ROW));
 
         // Sources: a dated group after the 14 Dec group and before the disclaimer.
         $group = "\nAdded 16 December 2026 (checked 16 December 2026):\n\n".implode("\n\n", self::SOURCES)."\n\nAdded 18 December 2026 (checked 18 December 2026):\n";
@@ -371,10 +371,10 @@ MD;
         // The six: named as in the guide's Appendix A line, and none of them is in the Federal Register list.
         $this->assertSame(1, substr_count($markdown, 'Appendix A lists six: BPC-157, epitalon, KPV, MOTS-c, semax, and TB-500.'));
         foreach (self::HHS_SIX as $name) {
-            $this->assertSame(1, substr_count(self::SECTION, "\n| ".$name.' | Draft HHS policy; not finalized. |'), $name);
+            $this->assertSame(1, substr_count(self::SECTION, "\n| ".$name.' | Listed in October draft; check final HHS list; not on Bulks List. |'), $name);
             $this->assertStringNotContainsStringIgnoringCase($name, self::FR_LIST, $name);
         }
-        $this->assertSame(6, substr_count(self::SECTION, '| Draft HHS policy; not finalized. |'));
+        $this->assertSame(6, substr_count(self::SECTION, '| Listed in October draft; check final HHS list; not on Bulks List. |'));
         $this->assertStringContainsString('No substance appears in both tables.', self::SECTION);
     }
 
@@ -400,7 +400,7 @@ MD;
         $this->assertDoesNotMatchRegularExpression('/\b(Inc|LLC|Ltd|Pharmacy|Clinic|Labs?)\b/', $new);
         // Roles: FDA proposes the rule; the HHS Office of the Secretary issued the draft policy.
         $this->assertStringContainsString('FDA published a **proposed rule**', self::SECTION);
-        $this->assertStringContainsString('HHS Office of the Secretary’s draft interim enforcement-discretion policy', self::SECTION);
+        $this->assertStringContainsString('HHS’s 503A enforcement-discretion policy', self::SECTION);
         // The whole guide keeps the existing no-percent rule (URL-encoded %20 inside links excluded, as in the 7 Dec and 30 Nov gates).
         $this->assertDoesNotMatchRegularExpression('/%|percent/i', (string) preg_replace('~https?://\S+~', '', $this->markdown()));
     }

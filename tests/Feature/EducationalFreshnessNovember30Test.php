@@ -31,7 +31,7 @@ class EducationalFreshnessNovember30Test extends TestCase
 
     /** @var array<string, array{0: int, 1: string}> */
     private const EXPECTED = [
-        self::LEGALITY => [10804, '47 Min Read'],
+        self::LEGALITY => [10951, '48 Min Read'],
         self::COMPOUNDED => [4349, '19 Min Read'],
     ];
 
@@ -284,7 +284,7 @@ class EducationalFreshnessNovember30Test extends TestCase
             '“não têm registro na Anvisa”',
             'points to Resolução 4.622/2026 in Brazil’s Diário Oficial da União',
             'Toronto seizure (press-reported; CBC News, 24 November 2026)',
-            'Not finalized as of 30 November 2026.',
+            '## Update, 23 December 2026: HHS final 503A enforcement-discretion policy',
         ] as $needle) {
             $this->assertSame(1, substr_count($markdown, $needle), $needle);
         }
@@ -305,7 +305,7 @@ class EducationalFreshnessNovember30Test extends TestCase
         ] as $url) {
             $this->assertStringContainsString(htmlspecialchars($url, ENT_QUOTES), $stored, $url);
         }
-        $this->assertStringContainsString('47 Min Read', $html);
+        $this->assertStringContainsString('48 Min Read', $html);
     }
 
     public function test_compounded_guide_recall_section(): void

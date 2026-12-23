@@ -349,8 +349,9 @@ class EncyclopediaProdDriftReconcileOctober29Test extends TestCase
                 $this->assertEquals($this->target($slug, $field), $post->{$field}, $slug.'.'.$field);
             }
         }
-        $this->assertSame(GuardedFieldWriter::ALREADY, $seeder->results['guide:'.self::GUIDE.'.seo_schema']);
-        $this->assertSame([], $this->warnings());
+        // After 2026_12_23_200000 updated the legality FAQ, the catalog's seo_schema is newer than the 29 Oct target, so the 29 Oct reconcile leaves it alone.
+        $this->assertSame(GuardedFieldWriter::MISMATCH, $seeder->results['guide:'.self::GUIDE.'.seo_schema']);
+        $this->assertCount(1, $this->warnings());
     }
 
     public function test_writer_logs_each_outcome(): void
