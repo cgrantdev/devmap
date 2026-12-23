@@ -1,0 +1,686 @@
+{
+  "_comment": "Proposed 2026_12_23_110000 payload (DRAFT, not in repo). Dec 23 encyclopedia updates: BPC-157 FAQ updated for the HHS final enforcement discretion policy (FR Doc. 2026-26219, published 23 Dec 2026); orforglipron U.S. indication sentences updated for the 11 Dec 2026 FDA approval of Foundayo for type 2 diabetes; optional SLU-PP-332 WADA 2027 sport-status line. old_values and drift.expected are the live peptidemap.com encyclopedia Inertia props read 23 Dec 2026. tb-500, kpv, mots-c, epitalon, semax, Glemway and CagriSema are not touched. lastUpdated is not bumped.",
+  "posts": {
+    "BPC-157": {
+      "category_slug": "BPC-157",
+      "columns": {
+        "faqs": {
+          "old_values": [
+            [
+              {
+                "question": "Has BPC-157 been tested in humans?",
+                "answer": "Only in a few very small studies. A 2026 systematic review (Poolton et al., Acta Orthopaedica Belgica; PMID 42885452) found three human studies with 30 participants in total: a retrospective chart review of knee pain (16 people), a retrospective pilot study in interstitial cystitis (12 people) and a two-person safety pilot. None had a control group. The reviewers judged all three to be of poor methodological quality and rated the overall certainty of evidence as very low. These studies cannot show whether BPC-157 is effective or safe in people."
+              },
+              {
+                "question": "What does the animal research on BPC-157 show?",
+                "answer": "Most BPC-157 research is preclinical, mainly in rats. A 2025 systematic review (Vasireddi et al., HSS Journal; PMID 40756949) included 36 studies, 35 of them preclinical, and reported improved healing outcomes in animal models of muscle, tendon, ligament and bone injury. Many of these animal studies come from the University of Zagreb group led by Predrag Sikiric, which first described BPC-157 in 1993 (McGuire et al., 2025; PMID 40789979). They are developer-affiliated, and readers should weigh them with that in mind. Animal results do not show that the same effects occur in people."
+              },
+              {
+                "question": "Is BPC-157 approved by FDA or allowed in compounding?",
+                "answer": "No. As of 29 October 2026 BPC-157 is not an FDA-approved drug and is not on the 503A Bulks List (21 CFR 216.23). It was in FDA's interim Category 2 from September 2023 until 22 April 2026 and is not in any FDA interim category on the list updated 14 May 2026. On 23 July 2026 FDA's Pharmacy Compounding Advisory Committee considered BPC-157. FDA's briefing document proposed that it not be listed, and the HHS policy's Appendix B states that the committee \"voted in favor of inclusion.\" The vote is non-binding. On 28 October 2026 the HHS Office of the Secretary announced a draft interim enforcement-discretion policy, published for comment (Docket No. HHS-OASH-2026-0496). Under it, HHS does not intend to take action against 503A compounding of BPC-157 acetate by State-licensed pharmacies, Federal facilities or licensed physicians when all of the policy's conditions are met. That policy is not an FDA approval, does not add BPC-157 to the Bulks List, is not binding, and makes no safety or efficacy finding. It covers single-ingredient products only, and nothing in it treats research-use-only products as covered."
+              },
+              {
+                "question": "Is BPC-157 prohibited in sport?",
+                "answer": "Yes. BPC-157 is named as an example in class S0 (Non-approved substances) of the World Anti-Doping Agency's 2026 Prohibited List. Substances in S0 are prohibited at all times, in and out of competition."
+              },
+              {
+                "question": "Does PeptideMap give usage advice for BPC-157?",
+                "answer": "No. PeptideMap is a research-use-only (RUO) comparison and reference site. It does not give route, timing, storage or sourcing guidance, and nothing on this page is medical advice. Products sold as BPC-157 \"research chemicals\" are not FDA-regulated drugs, and their content and purity are not verified."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "question": "Has BPC-157 been tested in humans?",
+              "answer": "Only in a few very small studies. A 2026 systematic review (Poolton et al., Acta Orthopaedica Belgica; PMID 42885452) found three human studies with 30 participants in total: a retrospective chart review of knee pain (16 people), a retrospective pilot study in interstitial cystitis (12 people) and a two-person safety pilot. None had a control group. The reviewers judged all three to be of poor methodological quality and rated the overall certainty of evidence as very low. These studies cannot show whether BPC-157 is effective or safe in people."
+            },
+            {
+              "question": "What does the animal research on BPC-157 show?",
+              "answer": "Most BPC-157 research is preclinical, mainly in rats. A 2025 systematic review (Vasireddi et al., HSS Journal; PMID 40756949) included 36 studies, 35 of them preclinical, and reported improved healing outcomes in animal models of muscle, tendon, ligament and bone injury. Many of these animal studies come from the University of Zagreb group led by Predrag Sikiric, which first described BPC-157 in 1993 (McGuire et al., 2025; PMID 40789979). They are developer-affiliated, and readers should weigh them with that in mind. Animal results do not show that the same effects occur in people."
+            },
+            {
+              "question": "Is BPC-157 approved by FDA or allowed in compounding?",
+              "answer": "No. As of 29 October 2026 BPC-157 is not an FDA-approved drug and is not on the 503A Bulks List (21 CFR 216.23). It was in FDA's interim Category 2 from September 2023 until 22 April 2026 and is not in any FDA interim category on the list updated 14 May 2026. On 23 July 2026 FDA's Pharmacy Compounding Advisory Committee considered BPC-157. FDA's briefing document proposed that it not be listed, and the HHS policy's Appendix B states that the committee \"voted in favor of inclusion.\" The vote is non-binding. A Federal Register notice of availability (FR Doc. 2026-26219), scheduled for publication on 23 December 2026, announces the HHS Office of the Secretary's final enforcement discretion policy. Under it, HHS does not intend to take action against 503A compounding of BPC-157 acetate by State-licensed pharmacies when all of the policy's conditions are met. That policy is not an FDA approval, does not add BPC-157 to the Bulks List, is not binding, and makes no safety or efficacy finding. It covers single-ingredient products only, and nothing in it treats research-use-only products as covered."
+            },
+            {
+              "question": "Is BPC-157 prohibited in sport?",
+              "answer": "Yes. BPC-157 is named as an example in class S0 (Non-approved substances) of the World Anti-Doping Agency's 2026 Prohibited List. Substances in S0 are prohibited at all times, in and out of competition."
+            },
+            {
+              "question": "Does PeptideMap give usage advice for BPC-157?",
+              "answer": "No. PeptideMap is a research-use-only (RUO) comparison and reference site. It does not give route, timing, storage or sourcing guidance, and nothing on this page is medical advice. Products sold as BPC-157 \"research chemicals\" are not FDA-regulated drugs, and their content and purity are not verified."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "key_points": {
+          "expected": [
+            [
+              "BPC-157 is a synthetic pentadecapeptide (15 amino acids) originally discovered in human gastric juice, with remarkable stability in harsh environments like stomach acid.",
+              "Preclinical research demonstrates significant healing potential for tendons, ligaments, muscles, bones, and gastrointestinal tissues through multiple biological pathways.",
+              "The peptide operates through pleiotropic mechanisms, increasing pro-healing factors (VEGF, nitric oxide) while decreasing inflammatory markers (COX-2, IL-6, TNF-α).",
+              "Human clinical evidence remains limited, with only small pilot studies conducted; BPC-157 is currently designated for research use only and is not approved by regulatory agencies.",
+              "The World Anti-Doping Agency has banned BPC-157 as a non-approved substance, and the FDA does not recognize it as a legal dietary supplement or drug ingredient.",
+              "Regulatory status (as of 29 Oct 2026): BPC-157 is not FDA-approved."
+            ]
+          ]
+        },
+        "regulatory_subsections": {
+          "expected": [
+            [
+              {
+                "title": "Current Approval Status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "As of now, no country has approved BPC-157 as a prescription drug. It's not available through legitimate pharmacies for medical use. The peptide is officially designated for research use only."
+                  }
+                ]
+              },
+              {
+                "title": "United States",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "As of 29 October 2026, BPC-157 is not FDA-approved.\n\nProducts sold as \"research chemicals\" are not FDA-regulated drugs. Many websites sell BPC-157 with disclaimers that it is not for human use."
+                  }
+                ]
+              },
+              {
+                "title": "World Anti-Doping Agency (WADA)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "WADA has banned BPC-157 for athletes under the class of \"S0: Non-approved substances.\" This means athletes can face sanctions if caught using it in sport. The ban signals that BPC-157 is considered experimental and not recognized as a legitimate medication."
+                  }
+                ]
+              },
+              {
+                "title": "Animal Safety Data",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "One attractive feature of BPC-157 in research is its apparently favorable safety profile in animals. Toxicology studies have found no lethal dose even at extremely high amounts:"
+                  },
+                  {
+                    "type": "item",
+                    "value": "In rats, a single injection of 20 mg per kilogram caused no deaths or obvious toxic effects"
+                  },
+                  {
+                    "type": "item",
+                    "value": "In dogs, daily injections for a month at doses up to 1 mg/kg showed no significant adverse effects compared to control animals"
+                  },
+                  {
+                    "type": "item",
+                    "value": "Studies reported no changes in body weight, behavior, or organ health attributable to BPC-157"
+                  }
+                ]
+              },
+              {
+                "title": "Theoretical Concerns",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "The most prominent theoretical concern is BPC-157's ability to promote growth factors and blood vessel formation. While beneficial for healing injuries, this raises a question: could BPC-157 unintentionally help existing cancer cells grow or spread? Cancerous tumors often exploit the same pathways (like FAK/paxillin and VEGF) to invade tissues and nourish themselves with blood supply.\n\nThis idea is currently theoretical – no study has shown BPC-157 causes cancer in animals or humans. In fact, one lab test showed BPC-157 inhibited growth of a particular cancer cell line in culture. Nonetheless, experts urge caution until more is known about long-term effects."
+                  }
+                ]
+              },
+              {
+                "title": "Developer announcement: BPC-157 API manufacturing agreement (Peptide Development Labs, company-reported, 7 December 2026)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "On 7 December 2026, Peptide Development Labs (PDL), a Canadian company developing an investigational BPC-157 drug candidate, announced a development and manufacturing agreement with Aurigene Pharmaceutical Services, a subsidiary of Dr. Reddy’s Laboratories, for the development and eventual cGMP manufacturing of BPC-157 acetate active pharmaceutical ingredient (API) for that candidate. This is a company-reported announcement from a developer-affiliated source. PDL's own forward-looking statements list definitive supply and quality agreements for cGMP manufacturing as a step still ahead, and PDL said it is preparing for its Health Canada filing. PDL states that neither BPC-157 nor its candidate has been approved for marketing by Health Canada or any other regulatory authority. An agreement, a filing plan or manufacturing-grade API is not an approval, and the announcement does not describe any product as available."
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "regulatory_important_note": {
+          "expected": [
+            "\"Absence of evidence is not evidence of absence\" when it comes to safety. Because BPC-157 has not been extensively studied in people, there could be side effects that haven't been observed in small samples. Minor side effects like headaches, dizziness, or injection site reactions might not show up in tiny studies but could in larger populations.\n\nRegulatory status (as of 29 October 2026): BPC-157 is not approved by FDA. PeptideMap does not predict outcomes."
+          ]
+        },
+        "references": {
+          "expected": [
+            [
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21030672/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "The promoting effect of pentadecapeptide BPC 157 on tendon healing involves tendon outgrowth, cell survival, and cell migration",
+                "authors": "Chang CH, Tsai WC, Lin MS, Hsu YH, Pang JH",
+                "citation": "J Appl Physiol (1985). 2011;110(3):774–780. PMID 21030672.",
+                "description": "Ex vivo and in vitro study using rat Achilles tendon explants and cultured tendon fibroblasts: outgrowth, cell survival under oxidative stress, migration, and FAK–paxillin activation. Not an in vivo healing study."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.mdpi.com/1424-8247/18/2/185",
+                    "label": "MDPI"
+                  },
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40005999/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Multifunctionality and Possible Medical Application of the BPC 157 Peptide—Literature and Patent Review",
+                "authors": "Jóźwiak M, Bauer M, Kamysz W, et al.",
+                "citation": "Pharmaceuticals (Basel). 2025;18(2):185. PMID 40005999.",
+                "description": "Literature and patent review."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/38675421/",
+                    "label": "PubMed"
+                  },
+                  {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11053547/",
+                    "label": "PMC"
+                  }
+                ],
+                "title": "The Stable Gastric Pentadecapeptide BPC 157 Pleiotropic Beneficial Activity and Its Possible Relations with Neurotransmitter Activity",
+                "authors": "Sikiric P, Boban Blagaic A, Strbe S, et al.",
+                "citation": "Pharmaceuticals (Basel). 2024;17(4):461. PMID 38675421.",
+                "description": "Review by the Zagreb group that first described BPC-157 (developer-affiliated)."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40131143/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Safety of Intravenous Infusion of BPC157 in Humans: A Pilot Study",
+                "authors": "Lee E, Burgess K",
+                "citation": "Altern Ther Health Med. 2025;31(5):20–24. PMID 40131143.",
+                "description": "Two-participant intravenous pilot at a private clinic; no control group; three days of follow-up."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40756949/",
+                    "label": "PubMed"
+                  },
+                  {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12313605/",
+                    "label": "PMC"
+                  }
+                ],
+                "title": "Emerging Use of BPC-157 in Orthopaedic Sports Medicine: A Systematic Review",
+                "authors": "Vasireddi N, Hahamyan H, Salata MJ, et al.",
+                "citation": "HSS J. 2025;21(4):485–495. PMID 40756949.",
+                "description": "Systematic review of 36 studies published 1993–2024 (35 preclinical, 1 clinical)."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.usada.org/spirit-of-sport/bpc-157-peptide-prohibited/",
+                    "label": null
+                  }
+                ],
+                "title": "USADA - U.S. Anti-Doping Agency (2020)",
+                "authors": null,
+                "citation": null,
+                "description": "BPC-157: Experimental Peptide Creates Risk for Athletes. Official announcement that BPC-157 is a prohibited, unapproved substance, not legal as a supplement."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.wada-ama.org/sites/default/files/2025-09/2026list_en_final_clean_september_2025.pdf",
+                    "label": "WADA (PDF)"
+                  }
+                ],
+                "title": "World Anti-Doping Code International Standard: Prohibited List 2026",
+                "authors": "World Anti-Doping Agency",
+                "citation": "In effect from 1 January 2026.",
+                "description": "Class S0 (Non-approved substances), prohibited at all times; BPC-157 is named as an example."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/32334036/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Preclinical safety evaluation of body protective compound-157, a potential drug for treating various wounds",
+                "authors": "Xu C, Sun L, Ren F, et al.",
+                "citation": "Regul Toxicol Pharmacol. 2020;114:104665. PMID 32334036.",
+                "description": "Acute and 28-day toxicity and embryo-fetal toxicity studies by intramuscular injection, plus genotoxicity tests (in vitro and in mice), by a group developing BPC-157 as a wound-treatment drug (developer-affiliated); summarized and critiqued in FDA’s July 2026 briefing document."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Pharmacokinetics, distribution, metabolism, and excretion of body-protective compound 157, a potential drug for treating various wounds, in rats and dogs",
+                "authors": "He L, Feng D, Guo H, et al.",
+                "citation": "Front Pharmacol. 2022;13:1026182. PMID 36588717.",
+                "description": "Animal pharmacokinetic study (rats and dogs) by the same developer-affiliated group. No human pharmacokinetic data."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/42885452/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Human evidence for BPC-157 in orthopaedic and regenerative medicine: a systematic review of efficacy and safety",
+                "authors": "Poolton JT, Minett J, Kazmi A",
+                "citation": "Acta Orthop Belg. 2026;92(3). PMID 42885452.",
+                "description": "Three small human studies without control groups; poor methodological quality; overall certainty of evidence rated very low."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://clinicaltrials.gov/study/NCT02637284",
+                    "label": "ClinicalTrials.gov"
+                  }
+                ],
+                "title": "PCO-02 - Safety and Pharmacokinetics Trial (NCT02637284)",
+                "authors": "PharmaCotherapia d.o.o.",
+                "citation": "ClinicalTrials.gov record, first posted December 2015; last update December 2015.",
+                "description": "Phase 1 study of oral BPC-157 tablets versus placebo in healthy volunteers; status unknown; estimated enrollment 42; no results posted."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/14554208/",
+                    "label": "PubMed"
+                  }
+                ],
+                "title": "Gastric pentadecapeptide BPC 157 accelerates healing of transected rat Achilles tendon and in vitro stimulates tendocytes growth",
+                "authors": "Staresinic M, Sebecic B, Patrlj L, et al.",
+                "citation": "J Orthop Res. 2003;21(6):976–983. PMID 14554208.",
+                "description": "Rat Achilles-tendon transection study with a cultured-tendocyte arm, by the Zagreb group that first described BPC-157 (developer-affiliated)."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.globenewswire.com/news-release/2026/12/07/3416248/0/en/peptide-development-labs-engages-aurigene-a-dr-reddy-s-company-for-development-and-eventual-cgmp-manufacture-of-bpc-157-acetate-api.html",
+                    "label": "PDL news release (GlobeNewswire)"
+                  }
+                ],
+                "title": "Peptide Development Labs Engages Aurigene, a Dr. Reddy’s Company, for Development and Eventual cGMP Manufacture of BPC-157 Acetate API",
+                "authors": "Peptide Development Labs Inc.",
+                "citation": "Company news release issued by Peptide Development Labs Inc., 7 December 2026, distributed via GlobeNewswire. Company-reported; developer-affiliated.",
+                "description": "Company announcement of an agreement for development and eventual cGMP manufacturing of BPC-157 acetate API for PDL's investigational drug candidate. PDL states neither BPC-157 nor the candidate is approved for marketing by any regulatory authority, and its forward-looking statements list definitive supply and quality agreements as a step still ahead."
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "orforglipron": {
+      "category_slug": "orforglipron",
+      "columns": {
+        "regulatory_subsections": {
+          "old_values": [
+            [
+              {
+                "title": "Regulatory status",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "Foundayo is an approved prescription tablet. Research-chemical orforglipron is not that product and is not a substitute for it."
+                  }
+                ]
+              },
+              {
+                "title": "European Union: CHMP positive opinion (as of 22 October 2026)",
+                "entries": [
+                  {
+                    "type": "content",
+                    "value": "On 15 October 2026, the European Medicines Agency’s Committee for Medicinal Products for Human Use (CHMP) adopted a positive opinion recommending the granting of an EU marketing authorisation for Foundayo (orforglipron). The applicant is Eli Lilly Nederland B.V. A CHMP opinion is a recommendation, not an authorisation: Foundayo becomes authorised in the EU only if the European Commission issues a decision. EMA listed Foundayo as “pending EC decision” when checked on 22 October 2026."
+                  },
+                  {
+                    "type": "content",
+                    "value": "The indication recommended by the CHMP covers two uses in adults. Weight management, “including weight loss and weight maintenance,” as an adjunct to healthy diet and physical activity, in adults with an initial BMI of ≥30 kg/m² (obesity), or ≥27 kg/m² to <30 kg/m² (overweight) with at least one weight-related comorbidity. Type 2 diabetes mellitus: treatment of adults with insufficiently controlled type 2 diabetes as an adjunct to healthy diet and physical activity, either as monotherapy when metformin is considered inappropriate or in combination with other medicinal products for the treatment of diabetes."
+                  },
+                  {
+                    "type": "content",
+                    "value": "United States comparison: FDA approved Foundayo on 1 April 2026 (NDA 220934). The current U.S. labeling (Drugs@FDA and DailyMed, checked 22 October 2026) indicates it, in combination with a reduced-calorie diet and increased physical activity, to reduce excess body weight and maintain weight reduction long term in adults with obesity, or adults with overweight and at least one weight-related comorbid condition. The U.S. label does not include a type 2 diabetes indication, so the indication recommended by the CHMP is broader than the current U.S. one."
+                  },
+                  {
+                    "type": "item",
+                    "value": "Neither the CHMP opinion nor the U.S. approval applies to research-chemical material sold under the orforglipron name."
+                  }
+                ]
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "title": "Regulatory status",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "Foundayo is an approved prescription tablet. Research-chemical orforglipron is not that product and is not a substitute for it."
+                }
+              ]
+            },
+            {
+              "title": "European Union: CHMP positive opinion (as of 22 October 2026)",
+              "entries": [
+                {
+                  "type": "content",
+                  "value": "On 15 October 2026, the European Medicines Agency’s Committee for Medicinal Products for Human Use (CHMP) adopted a positive opinion recommending the granting of an EU marketing authorisation for Foundayo (orforglipron). The applicant is Eli Lilly Nederland B.V. A CHMP opinion is a recommendation, not an authorisation: Foundayo becomes authorised in the EU only if the European Commission issues a decision. EMA listed Foundayo as “pending EC decision” when checked on 22 October 2026."
+                },
+                {
+                  "type": "content",
+                  "value": "The indication recommended by the CHMP covers two uses in adults. Weight management, “including weight loss and weight maintenance,” as an adjunct to healthy diet and physical activity, in adults with an initial BMI of ≥30 kg/m² (obesity), or ≥27 kg/m² to <30 kg/m² (overweight) with at least one weight-related comorbidity. Type 2 diabetes mellitus: treatment of adults with insufficiently controlled type 2 diabetes as an adjunct to healthy diet and physical activity, either as monotherapy when metformin is considered inappropriate or in combination with other medicinal products for the treatment of diabetes."
+                },
+                {
+                  "type": "content",
+                  "value": "United States comparison: FDA approved Foundayo on 1 April 2026 (NDA 220934). The U.S. labeling checked on 22 October 2026 (Drugs@FDA and DailyMed) indicated it, in combination with a reduced-calorie diet and increased physical activity, to reduce excess body weight and maintain weight reduction long term in adults with obesity, or adults with overweight and at least one weight-related comorbid condition. On 11 December 2026 the FDA also approved Foundayo (orforglipron) tablets to improve glycemic control in adults with type 2 diabetes mellitus, used in conjunction with a reduced-calorie diet and increased physical activity."
+                },
+                {
+                  "type": "item",
+                  "value": "Neither the CHMP opinion nor the U.S. approval applies to research-chemical material sold under the orforglipron name."
+                }
+              ]
+            }
+          ]
+        },
+        "references": {
+          "old_values": [
+            [
+              {
+                "links": [
+                  {
+                    "url": "https://investor.lilly.com/news-releases/news-release-details/fda-approves-lillys-foundayotm-orforglipron-only-glp-1-pill",
+                    "label": "Lilly"
+                  }
+                ],
+                "title": "FDA approves Foundayo (orforglipron) tablets",
+                "authors": "Eli Lilly and Company",
+                "citation": "Eli Lilly and Company press release. April 1, 2026.",
+                "description": "Approval announcement for the oral nonpeptide GLP-1 receptor agonist tablet."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubchem.ncbi.nlm.nih.gov/compound/137319706",
+                    "label": "PubChem"
+                  }
+                ],
+                "title": "PubChem record for orforglipron (CID 137319706)",
+                "authors": "",
+                "citation": "National Center for Biotechnology Information. PubChem Compound CID 137319706.",
+                "description": "Free-base formula C48H48F2N10O5, molecular weight 883.0. No CAS is stated on this page."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-positive-opinion-foundayo_en.pdf",
+                    "label": "EMA summary of opinion (PDF)"
+                  },
+                  {
+                    "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/foundayo",
+                    "label": "EMA medicine page"
+                  }
+                ],
+                "title": "Foundayo (orforglipron): CHMP summary of positive opinion",
+                "authors": "European Medicines Agency, Committee for Medicinal Products for Human Use (CHMP)",
+                "citation": "EMA/CHMP/229918/2026, 15 October 2026 (first published 16 October 2026).",
+                "description": "Positive opinion adopted 15 October 2026 recommending EU marketing authorisation for type 2 diabetes mellitus and weight management in adults; full recommended indication. Published without prejudice to the European Commission decision."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-12-15-october-2026",
+                    "label": "EMA"
+                  }
+                ],
+                "title": "Meeting highlights from the CHMP, 12–15 October 2026",
+                "authors": "European Medicines Agency",
+                "citation": "EMA news, 16 October 2026.",
+                "description": "Lists Foundayo (orforglipron) among six new medicines recommended for approval; status “pending EC decision”."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2026/220934Orig1s000ltr.pdf",
+                    "label": "FDA approval letter (PDF)"
+                  },
+                  {
+                    "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/220934s003lbl.pdf",
+                    "label": "Current label (PDF)"
+                  },
+                  {
+                    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ac446c5-feba-474f-a103-23facb9b5c62",
+                    "label": "DailyMed"
+                  }
+                ],
+                "title": "Foundayo (orforglipron) tablets: NDA 220934 approval letter and current prescribing information",
+                "authors": "U.S. Food and Drug Administration",
+                "citation": "NDA 220934, approved 1 April 2026; labeling revised 07/2026 (Drugs@FDA supplement 3, approved 4 August 2026).",
+                "description": "U.S. indication: reduce excess body weight and maintain weight reduction long term in adults with obesity, or overweight with at least one weight-related comorbid condition, with diet and physical activity. No type 2 diabetes indication."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+                    "label": "PeptideMap"
+                  }
+                ],
+                "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+                "authors": "PeptideMap",
+                "citation": "PeptideMap educational compare page, 22 October 2026.",
+                "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/42815506/",
+                    "label": "PubMed"
+                  },
+                  {
+                    "url": "https://doi.org/10.1016/S0140-6736(26)01865-9",
+                    "label": "DOI"
+                  }
+                ],
+                "title": "Cardiovascular safety of orforglipron versus insulin glargine in adults with type 2 diabetes at increased cardiovascular risk (ACHIEVE-4): a phase 3, event-driven, randomised, open-label, non-inferiority, active comparator trial",
+                "authors": "Klein KR, Wysham C, Tuttle KR, Davies MJ, Cox D, Chen J, Wu WS, Denning M, Liu R, Ludwig L, Meskimen ER",
+                "citation": "Lancet. 2026;408(10564):1557-1570. Published online September 30, 2026. doi:10.1016/S0140-6736(26)01865-9. PMID 42815506.",
+                "description": "Developer-affiliated: funded by Eli Lilly and Company, with Lilly-employed co-authors. Reports non-inferiority of orforglipron to insulin glargine for MACE-4 (NCT05803421). An erratum appears in the same issue (p. 1556)."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://investor.lilly.com/news-releases/news-release-details/lillys-oral-glp-1-foundayo-orforglipron-demonstrated",
+                    "label": "Lilly"
+                  }
+                ],
+                "title": "Lilly's oral GLP-1, Foundayo (orforglipron), demonstrated cardiovascular safety alongside sustained A1C reduction and weight loss in its largest and longest type 2 diabetes study",
+                "authors": "Eli Lilly and Company",
+                "citation": "Eli Lilly and Company press release. September 30, 2026.",
+                "description": "Company-reported ACHIEVE-4 announcement. Describes the trial as meeting the primary objective for non-inferiority compared to insulin glargine."
+              },
+              {
+                "links": [
+                  {
+                    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+                    "label": "SEC"
+                  }
+                ],
+                "title": "Eli Lilly and Company, Form 10-Q for the quarterly period ended September 30, 2026",
+                "authors": "Eli Lilly and Company",
+                "citation": "SEC Form 10-Q, filed October 29, 2026 (accession no. 0000059478-26-000108).",
+                "description": "Company-reported. The pipeline update states that orforglipron has been submitted for type 2 diabetes in the U.S. and Japan."
+              }
+            ]
+          ],
+          "target_value": [
+            {
+              "links": [
+                {
+                  "url": "https://investor.lilly.com/news-releases/news-release-details/fda-approves-lillys-foundayotm-orforglipron-only-glp-1-pill",
+                  "label": "Lilly"
+                }
+              ],
+              "title": "FDA approves Foundayo (orforglipron) tablets",
+              "authors": "Eli Lilly and Company",
+              "citation": "Eli Lilly and Company press release. April 1, 2026.",
+              "description": "Approval announcement for the oral nonpeptide GLP-1 receptor agonist tablet."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubchem.ncbi.nlm.nih.gov/compound/137319706",
+                  "label": "PubChem"
+                }
+              ],
+              "title": "PubChem record for orforglipron (CID 137319706)",
+              "authors": "",
+              "citation": "National Center for Biotechnology Information. PubChem Compound CID 137319706.",
+              "description": "Free-base formula C48H48F2N10O5, molecular weight 883.0. No CAS is stated on this page."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.ema.europa.eu/en/documents/smop-initial/chmp-summary-positive-opinion-foundayo_en.pdf",
+                  "label": "EMA summary of opinion (PDF)"
+                },
+                {
+                  "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/foundayo",
+                  "label": "EMA medicine page"
+                }
+              ],
+              "title": "Foundayo (orforglipron): CHMP summary of positive opinion",
+              "authors": "European Medicines Agency, Committee for Medicinal Products for Human Use (CHMP)",
+              "citation": "EMA/CHMP/229918/2026, 15 October 2026 (first published 16 October 2026).",
+              "description": "Positive opinion adopted 15 October 2026 recommending EU marketing authorisation for type 2 diabetes mellitus and weight management in adults; full recommended indication. Published without prejudice to the European Commission decision."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-12-15-october-2026",
+                  "label": "EMA"
+                }
+              ],
+              "title": "Meeting highlights from the CHMP, 12–15 October 2026",
+              "authors": "European Medicines Agency",
+              "citation": "EMA news, 16 October 2026.",
+              "description": "Lists Foundayo (orforglipron) among six new medicines recommended for approval; status “pending EC decision”."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2026/220934Orig1s000ltr.pdf",
+                  "label": "FDA approval letter (PDF)"
+                },
+                {
+                  "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/220934s008lbl.pdf",
+                  "label": "Current label (PDF)"
+                },
+                {
+                  "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ac446c5-feba-474f-a103-23facb9b5c62",
+                  "label": "DailyMed"
+                }
+              ],
+              "title": "Foundayo (orforglipron) tablets: NDA 220934 approval letter and current prescribing information",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "NDA 220934, approved 1 April 2026; labeling revised 12/2026 (Drugs@FDA supplements 2 and 8, approved 11 December 2026).",
+              "description": "U.S. indication at approval: reduce excess body weight and maintain weight reduction long term in adults with obesity, or overweight with at least one weight-related comorbid condition, with diet and physical activity. On 11 December 2026 the FDA also approved Foundayo tablets to improve glycemic control in adults with type 2 diabetes mellitus."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://peptidemap.com/compare/orforglipron-vs-oral-semaglutide",
+                  "label": "PeptideMap"
+                }
+              ],
+              "title": "Orforglipron vs oral semaglutide tablets: educational comparison",
+              "authors": "PeptideMap",
+              "citation": "PeptideMap educational compare page, 22 October 2026.",
+              "description": "Compares what each product is, how the molecules differ, regulatory status and what the named trials studied. Not a price comparison."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://pubmed.ncbi.nlm.nih.gov/42815506/",
+                  "label": "PubMed"
+                },
+                {
+                  "url": "https://doi.org/10.1016/S0140-6736(26)01865-9",
+                  "label": "DOI"
+                }
+              ],
+              "title": "Cardiovascular safety of orforglipron versus insulin glargine in adults with type 2 diabetes at increased cardiovascular risk (ACHIEVE-4): a phase 3, event-driven, randomised, open-label, non-inferiority, active comparator trial",
+              "authors": "Klein KR, Wysham C, Tuttle KR, Davies MJ, Cox D, Chen J, Wu WS, Denning M, Liu R, Ludwig L, Meskimen ER",
+              "citation": "Lancet. 2026;408(10564):1557-1570. Published online September 30, 2026. doi:10.1016/S0140-6736(26)01865-9. PMID 42815506.",
+              "description": "Developer-affiliated: funded by Eli Lilly and Company, with Lilly-employed co-authors. Reports non-inferiority of orforglipron to insulin glargine for MACE-4 (NCT05803421). An erratum appears in the same issue (p. 1556)."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://investor.lilly.com/news-releases/news-release-details/lillys-oral-glp-1-foundayo-orforglipron-demonstrated",
+                  "label": "Lilly"
+                }
+              ],
+              "title": "Lilly's oral GLP-1, Foundayo (orforglipron), demonstrated cardiovascular safety alongside sustained A1C reduction and weight loss in its largest and longest type 2 diabetes study",
+              "authors": "Eli Lilly and Company",
+              "citation": "Eli Lilly and Company press release. September 30, 2026.",
+              "description": "Company-reported ACHIEVE-4 announcement. Describes the trial as meeting the primary objective for non-inferiority compared to insulin glargine."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+                  "label": "SEC"
+                }
+              ],
+              "title": "Eli Lilly and Company, Form 10-Q for the quarterly period ended September 30, 2026",
+              "authors": "Eli Lilly and Company",
+              "citation": "SEC Form 10-Q, filed October 29, 2026 (accession no. 0000059478-26-000108).",
+              "description": "Company-reported. The pipeline update states that orforglipron has been submitted for type 2 diabetes in the U.S. and Japan."
+            },
+            {
+              "links": [
+                {
+                  "url": "https://www.fda.gov/drugs/news-events-human-drugs/fda-approves-new-oral-glp-1-treatment-type-2-diabetes-mellitus",
+                  "label": "FDA"
+                }
+              ],
+              "title": "FDA Approves New Oral GLP-1 Treatment for Type 2 Diabetes Mellitus",
+              "authors": "U.S. Food and Drug Administration",
+              "citation": "FDA news release, content current as of 11 December 2026.",
+              "description": "FDA approved Foundayo (orforglipron) tablets to improve glycemic control in adults with type 2 diabetes mellitus, used with a reduced-calorie diet and increased physical activity; FDA states Foundayo was previously approved to reduce excess body weight and maintain weight reduction long term in adults with obesity, or adults with overweight with at least one weight-related co-existing condition."
+            }
+          ]
+        }
+      },
+      "drift": {
+        "overview": {
+          "expected": [
+            "Orforglipron is a synthetic small-molecule GLP-1 receptor agonist designed for oral use. It is a nonpeptide: it is not built from an amino-acid chain. PubChem lists the free base as C48H48F2N10O5 (CID 137319706). The FDA-approved medicine is Foundayo, an orforglipron tablet from Eli Lilly, approved on April 1, 2026 for chronic weight management together with diet and physical activity. Research-chemical powders, capsules, or vials sold under the orforglipron name are not Foundayo and are not the approved product."
+          ]
+        },
+        "key_points": {
+          "expected": [
+            [
+              "Orforglipron is a small-molecule, nonpeptide GLP-1 receptor agonist.",
+              "Foundayo is the FDA-approved orforglipron tablet (April 1, 2026).",
+              "Research-chemical powders and vials are not Foundayo and are not the approved product.",
+              "EU (15 Oct 2026): the CHMP recommended authorising Foundayo for weight management and type 2 diabetes in adults. This awaits a European Commission decision and is not yet an EU authorisation."
+            ]
+          ]
+        },
+        "regulatory_important_note": {
+          "expected": [
+            "Do not treat research-chemical orforglipron as Foundayo. This page is informational and is not medical advice."
+          ]
+        }
+      }
+    }
+  }
+}
