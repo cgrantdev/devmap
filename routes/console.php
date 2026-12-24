@@ -189,10 +189,10 @@ Schedule::command('mypeptides:sync')
     ->appendOutputTo($syncLog)
     ->runInBackground();
 
-// Daily affiliate-stats pull. Hits each configured vendor's affiliate
-// program API (GoAffPro today; Refersion/Impact clients to add) and
-// caches the snapshot on vendor_settings.affiliate_stats_json. Powers
-// the /admin/affiliates dashboard without re-pulling on every load.
+// Daily affiliate pull. Reads stores, orders, traffic and payouts from
+// our GoAffPro affiliate account into the affiliate_* tables, so
+// /admin/affiliates never waits on their API. Does nothing until
+// GOAFFPRO_AFFILIATE_TOKEN is set.
 // 04:00 UTC keeps it away from the scraper + digest windows.
 Schedule::command('affiliates:sync')
     ->dailyAt('04:00')

@@ -83,6 +83,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'bot.api' => \App\Http\Middleware\BotApiAuth::class,
             'vendor.api' => \App\Http\Middleware\VendorApiAuth::class,
             'ceo.only' => \App\Http\Middleware\CeoOnly::class,
+            'affiliates.owner' => \App\Http\Middleware\AffiliatesOwnerOnly::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

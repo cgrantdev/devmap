@@ -3,31 +3,142 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SyncAffiliatesJob;
+use App\Models\AffiliateOrder;
+use App\Models\AffiliatePayout;
+use App\Models\AffiliateStore;
+use App\Models\AffiliateVisit;
 use App\Models\Brand;
 use App\Models\ProductClick;
-use App\Services\GoAffProClient;
+use App\Services\Affiliates\GoAffProSync;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 /**
- * Single-pane affiliate stats across every vendor. Combines:
- *   - Cached per-vendor snapshot pulled from each affiliate program's
- *     API (GoAffPro today; Refersion + Impact stubs to add)
- *   - Our own click log rolled up per-vendor for the same window,
- *     so we can compare "clicks we sent" vs "sales they credited us"
- *     and spot mismatches (e.g. tracking not wired up).
+ * /admin/affiliates: what every affiliate program reports back to us, in
+ * one place, next to the clicks we logged ourselves.
  *
- * See docs/affiliate-management.md for setup.
+ *   - Stores, orders, traffic and payouts come from the affiliate_*
+ *     tables, filled by `affiliates:sync` (GoAffPro today).
+ *   - "Our clicks" comes from product_clicks, so clicks we sent can be
+ *     set against the sales a store credited to us.
+ *
+ * Every route here sits behind the affiliates.owner gate: one login.
+ * See docs/affiliate-management.md.
  */
 class AffiliatesController extends Controller
 {
-    public function index(Request $request)
-    {
-        $windowDays = (int) ($request->get('days', 30));
-        $since = now()->subDays($windowDays);
+    private const WINDOWS = [7, 14, 30, 60, 90, 365];
 
-        // Rollup: clicks + estimated commission by brand, from our DB.
+    private const TABS = ['overview', 'orders', 'traffic', 'payouts'];
+
+    private const PLATFORMS = ['none', 'goaffpro', 'refersion', 'impact', 'sharesale', 'manual'];
+
+    private const PER_PAGE = 50;
+
+    public function index(Request $request, GoAffProSync $sync)
+    {
+        $days = in_array((int) $request->get('days'), self::WINDOWS, true) ? (int) $request->get('days') : 30;
+        $tab = in_array($request->get('tab'), self::TABS, true) ? $request->get('tab') : 'overview';
+        $storeId = $request->integer('store') ?: null;
+        $since = now()->subDays($days);
+
+        $stores = AffiliateStore::query()->with('brand:id,name,slug')->orderBy('name')->get();
+
+        return Inertia::render('Admin/Affiliates/Index', [
+            'tab' => $tab,
+            'window_days' => $days,
+            'windows' => self::WINDOWS,
+            'store_filter' => $storeId,
+            'configured' => $sync->configured(),
+            'last_synced' => $stores->max('synced_at')?->diffForHumans(),
+            'platforms' => self::PLATFORMS,
+            'store_options' => $stores->map(fn ($s) => [
+                'id' => $s->id,
+                'label' => $s->brand?->name ?? $s->name ?? "Store {$s->external_id}",
+            ])->values(),
+            'overview' => $tab === 'overview' ? $this->overview($stores, $since) : null,
+            'orders' => $tab === 'orders' ? $this->orders($since, $storeId) : null,
+            'traffic' => $tab === 'traffic' ? $this->traffic($since, $storeId) : null,
+            'payouts' => $tab === 'payouts' ? $this->payouts($since, $storeId) : null,
+        ]);
+    }
+
+    /** Vendor label and commission rate. Used for programs with no feed. */
+    public function saveConfig(Request $request, int $brandId)
+    {
+        $validated = $request->validate([
+            'affiliate_platform' => 'required|string|in:'.implode(',', self::PLATFORMS),
+            'commission_rate_pct' => 'nullable|numeric|min:0|max:100',
+        ]);
+
+        $brand = Brand::findOrFail($brandId);
+        $vs = $brand->vendorSetting;
+        if (!$vs) {
+            return back()->with('error', 'This vendor has no settings yet.');
+        }
+
+        $vs->affiliate_platform = $validated['affiliate_platform'];
+        $vs->commission_rate_pct = $validated['commission_rate_pct'] ?? null;
+        $vs->save();
+
+        return back()->with('success', "Saved for {$brand->name}.");
+    }
+
+    /** Point a store at one of our vendors, or at none. */
+    public function linkStore(Request $request, AffiliateStore $store)
+    {
+        $validated = $request->validate([
+            'brand_id' => 'nullable|integer|exists:brands,id',
+        ]);
+
+        $store->brand_id = $validated['brand_id'] ?? null;
+        $store->save();
+
+        return back()->with('success', 'Store updated.');
+    }
+
+    public function syncStore(AffiliateStore $store, GoAffProSync $sync)
+    {
+        if (!$sync->configured()) {
+            return back()->with('error', 'The GoAffPro key is not set.');
+        }
+
+        $result = $sync->syncStore($store);
+        $label = $store->name ?: 'Store';
+
+        if ($result['errors']) {
+            return back()->with('error', "{$label} did not sync fully. ".implode(' ', $result['errors']));
+        }
+
+        return back()->with('success', "{$label} synced: {$result['orders']} orders, {$result['visits']} visits, {$result['payouts']} payouts read.");
+    }
+
+    /**
+     * Refresh the store list now, then queue the full pull. The list is
+     * one call, so a bad key shows up straight away.
+     */
+    public function syncAll(GoAffProSync $sync)
+    {
+        if (!$sync->configured()) {
+            return back()->with('error', 'The GoAffPro key is not set.');
+        }
+
+        try {
+            $count = $sync->syncStores();
+        } catch (\Throwable $e) {
+            return back()->with('error', 'GoAffPro did not answer. '.$e->getMessage());
+        }
+
+        SyncAffiliatesJob::dispatch();
+
+        return back()->with('success', "{$count} stores found. Orders, traffic and payouts are syncing now.");
+    }
+
+    private function overview($stores, $since): array
+    {
+        // Clicks we logged ourselves, per vendor.
         $ourClicks = ProductClick::query()
             ->where('created_at', '>=', $since)
             ->where('is_bot', false)
@@ -40,122 +151,185 @@ class AffiliatesController extends Controller
             ->get()
             ->keyBy('brand_id');
 
-        $rows = Brand::query()
+        $orders = AffiliateOrder::query()
+            ->where('ordered_at', '>=', $since)
+            ->select(
+                'affiliate_store_id',
+                DB::raw('COUNT(*) as orders'),
+                DB::raw('COALESCE(SUM(total), 0) as sales'),
+                DB::raw('COALESCE(SUM(commission), 0) as commission')
+            )
+            ->groupBy('affiliate_store_id')
+            ->get()
+            ->keyBy('affiliate_store_id');
+
+        $visits = AffiliateVisit::query()
+            ->where('visited_at', '>=', $since)
+            ->select('affiliate_store_id', DB::raw('COUNT(*) as visits'))
+            ->groupBy('affiliate_store_id')
+            ->pluck('visits', 'affiliate_store_id');
+
+        $paid = AffiliatePayout::query()
+            ->where('paid_at', '>=', $since)
+            ->select('affiliate_store_id', DB::raw('COALESCE(SUM(amount), 0) as paid'))
+            ->groupBy('affiliate_store_id')
+            ->pluck('paid', 'affiliate_store_id');
+
+        $brands = Brand::query()
             ->where('is_active', true)
             ->with('vendorSetting')
             ->orderBy('name')
-            ->get()
-            ->map(function ($b) use ($ourClicks) {
-                $vs = $b->vendorSetting;
-                $stats = is_array($vs?->affiliate_stats_json) ? $vs->affiliate_stats_json : null;
-                $own = $ourClicks->get($b->id);
+            ->get();
 
-                return [
-                    'id' => $b->id,
-                    'slug' => $b->slug,
-                    'name' => $b->name,
-                    'platform' => $vs?->affiliate_platform ?? 'none',
-                    'commission_rate_pct' => $vs?->commission_rate_pct ? (float) $vs->commission_rate_pct : null,
-                    'has_credentials' => !empty($vs?->affiliate_credentials),
-                    'our_clicks' => (int) ($own->clicks ?? 0),
-                    'our_est_commission' => (float) ($own->est_commission ?? 0),
-                    'vendor_clicks' => $stats['clicks_total'] ?? null,
-                    'vendor_orders' => $stats['orders_total'] ?? null,
-                    'vendor_revenue' => $stats['revenue_total'] ?? null,
-                    'commission_earned' => $stats['commission_earned'] ?? null,
-                    'commission_pending' => $stats['commission_pending'] ?? null,
-                    'commission_paid' => $stats['commission_paid'] ?? null,
-                    'stats_updated_at' => $vs?->affiliate_stats_updated_at?->diffForHumans(),
-                    'stats_stale' => $vs?->affiliate_stats_updated_at
-                        ? $vs->affiliate_stats_updated_at->lt(now()->subDays(2))
-                        : true,
-                ];
-            })
-            ->sortByDesc('our_clicks')
+        $storeRows = $stores->map(function (AffiliateStore $s) use ($ourClicks, $orders, $visits, $paid) {
+            $own = $s->brand_id ? $ourClicks->get($s->brand_id) : null;
+            $o = $orders->get($s->id);
+            $stats = $s->stats ?? [];
+            $earned = isset($stats['sale_commission_earned']) || isset($stats['other_commission_earned'])
+                ? (float) ($stats['sale_commission_earned'] ?? 0) + (float) ($stats['other_commission_earned'] ?? 0)
+                : null;
+            $paidAllTime = isset($stats['commission_paid']) ? (float) $stats['commission_paid'] : null;
+
+            return [
+                'key' => "store-{$s->id}",
+                'store_id' => $s->id,
+                'brand_id' => $s->brand_id,
+                'slug' => $s->brand?->slug,
+                'name' => $s->brand?->name ?? $s->name ?? "Store {$s->external_id}",
+                'store_name' => $s->name,
+                'website' => $s->website,
+                'linked' => $s->brand_id !== null,
+                'platform' => $s->platform,
+                'status' => $s->status,
+                'currency' => $s->currency ?: ($stats['currency'] ?? 'USD'),
+                'commission_rate_pct' => null,
+                'our_clicks' => (int) ($own->clicks ?? 0),
+                'our_est_commission' => (float) ($own->est_commission ?? 0),
+                'visits' => (int) ($visits[$s->id] ?? 0),
+                'orders' => (int) ($o->orders ?? 0),
+                'sales' => (float) ($o->sales ?? 0),
+                'commission' => (float) ($o->commission ?? 0),
+                'paid' => (float) ($paid[$s->id] ?? 0),
+                'earned_all_time' => $earned,
+                'paid_all_time' => $paidAllTime,
+                'owed' => $earned !== null && $paidAllTime !== null ? round($earned - $paidAllTime, 2) : null,
+                'synced' => $s->synced_at?->diffForHumans(),
+                'stale' => !$s->synced_at || $s->synced_at->lt(now()->subDays(2)),
+                'sync_error' => $s->sync_error,
+            ];
+        });
+
+        // Vendors with no store on a feed: our clicks only.
+        $withStore = $stores->pluck('brand_id')->filter()->flip();
+        $brandRows = $brands->reject(fn ($b) => $withStore->has($b->id))->map(function ($b) use ($ourClicks) {
+            $vs = $b->vendorSetting;
+            $own = $ourClicks->get($b->id);
+
+            return [
+                'key' => "brand-{$b->id}",
+                'store_id' => null,
+                'brand_id' => $b->id,
+                'slug' => $b->slug,
+                'name' => $b->name,
+                'linked' => true,
+                'platform' => $vs?->affiliate_platform ?: 'none',
+                'commission_rate_pct' => $vs?->commission_rate_pct ? (float) $vs->commission_rate_pct : null,
+                'has_settings' => $vs !== null,
+                'our_clicks' => (int) ($own->clicks ?? 0),
+                'our_est_commission' => (float) ($own->est_commission ?? 0),
+            ];
+        });
+
+        $rows = $storeRows->concat($brandRows)
+            ->sortBy([['commission', 'desc'], ['our_clicks', 'desc'], ['name', 'asc']])
             ->values();
 
-        // Portfolio totals
-        $totals = [
-            'clicks' => $rows->sum('our_clicks'),
-            'est_commission' => $rows->sum('our_est_commission'),
-            'vendor_orders' => $rows->sum('vendor_orders'),
-            'vendor_revenue' => $rows->sum('vendor_revenue'),
-            'commission_earned' => $rows->sum('commission_earned'),
-            'commission_pending' => $rows->sum('commission_pending'),
-            'vendors_wired' => $rows->where('has_credentials', true)->count(),
-            'vendors_total' => $rows->count(),
-        ];
+        // Money is never added across currencies.
+        $money = $storeRows->groupBy('currency')->map(fn ($group, $currency) => [
+            'currency' => $currency,
+            'sales' => round($group->sum('sales'), 2),
+            'commission' => round($group->sum('commission'), 2),
+            'paid' => round($group->sum('paid'), 2),
+            'owed' => round($group->sum(fn ($r) => $r['owed'] ?? 0), 2),
+        ])->sortByDesc('commission')->values();
 
-        return Inertia::render('Admin/Affiliates/Index', [
+        return [
             'rows' => $rows,
-            'totals' => $totals,
-            'window_days' => $windowDays,
-            'platforms' => ['none', 'goaffpro', 'refersion', 'impact', 'sharesale', 'manual'],
-        ]);
+            'money' => $money,
+            'totals' => [
+                'our_clicks' => (int) $ourClicks->sum('clicks'),
+                'our_est_commission' => (float) $ourClicks->sum('est_commission'),
+                'visits' => $storeRows->sum('visits'),
+                'orders' => $storeRows->sum('orders'),
+                'stores' => $stores->count(),
+                'stores_unlinked' => $stores->whereNull('brand_id')->count(),
+            ],
+            'brand_options' => $brands->map(fn ($b) => ['id' => $b->id, 'name' => $b->name])->values(),
+        ];
     }
 
-    /**
-     * Save affiliate credentials for a vendor. Called from the row's
-     * inline "Add token" form. GoAffPro today; the platform value drives
-     * which client we'll use in the sync job.
-     */
-    public function saveCredentials(Request $request, int $brandId)
+    private function orders($since, ?int $storeId)
     {
-        $validated = $request->validate([
-            'affiliate_platform' => 'required|string|in:none,goaffpro,refersion,impact,sharesale,manual',
-            'affiliate_token' => 'nullable|string|max:2048',
-            'commission_rate_pct' => 'nullable|numeric|min:0|max:100',
-        ]);
-
-        $brand = Brand::findOrFail($brandId);
-        $vs = $brand->vendorSetting;
-        if (!$vs) return back()->with('error', 'No vendorSetting row on this brand.');
-
-        $vs->affiliate_platform = $validated['affiliate_platform'];
-        // Credentials shape is per-platform; we store the raw token
-        // string under a common key and let each client interpret it.
-        $vs->affiliate_credentials = !empty($validated['affiliate_token'])
-            ? ['token' => $validated['affiliate_token']]
-            : null;
-        if (array_key_exists('commission_rate_pct', $validated)) {
-            $vs->commission_rate_pct = $validated['commission_rate_pct'];
-        }
-        $vs->save();
-
-        return back()->with('success', "Affiliate config saved for {$brand->name}.");
+        return AffiliateOrder::query()
+            ->with('store.brand:id,name')
+            ->where('ordered_at', '>=', $since)
+            ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
+            ->orderByDesc('ordered_at')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString()
+            ->through(fn (AffiliateOrder $o) => [
+                'id' => $o->id,
+                'vendor' => $this->storeLabel($o->store),
+                'number' => $o->number ?? $o->external_id,
+                'total' => $o->total !== null ? (float) $o->total : null,
+                'commission' => $o->commission !== null ? (float) $o->commission : null,
+                'currency' => $o->currency ?: 'USD',
+                'status' => $o->status,
+                'sub_id' => $o->sub_id,
+                'at' => $o->ordered_at?->toIso8601String(),
+            ]);
     }
 
-    /**
-     * Force a fresh pull from the affiliate program's API for one vendor.
-     * Idempotent — click again to re-sync. Also runs from a daily
-     * scheduled job (SyncAffiliateStats command, to be wired).
-     */
-    public function syncOne(int $brandId, GoAffProClient $goaffpro)
+    private function traffic($since, ?int $storeId)
     {
-        $brand = Brand::findOrFail($brandId);
-        $vs = $brand->vendorSetting;
-        if (!$vs || !$vs->affiliate_platform) {
-            return back()->with('error', 'No affiliate platform configured.');
-        }
+        return AffiliateVisit::query()
+            ->with('store.brand:id,name')
+            ->where('visited_at', '>=', $since)
+            ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
+            ->orderByDesc('visited_at')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString()
+            ->through(fn (AffiliateVisit $v) => [
+                'id' => $v->id,
+                'vendor' => $this->storeLabel($v->store),
+                'landing_url' => $v->landing_url,
+                'referrer' => $v->referrer,
+                'sub_id' => $v->sub_id,
+                'at' => $v->visited_at?->toIso8601String(),
+            ]);
+    }
 
-        $creds = $vs->affiliate_credentials ?? [];
-        $token = is_array($creds) ? ($creds['token'] ?? null) : null;
-        if (!$token) return back()->with('error', 'No credentials saved for this vendor.');
+    private function payouts($since, ?int $storeId)
+    {
+        return AffiliatePayout::query()
+            ->with('store.brand:id,name')
+            ->where('paid_at', '>=', $since)
+            ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
+            ->orderByDesc('paid_at')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString()
+            ->through(fn (AffiliatePayout $p) => [
+                'id' => $p->id,
+                'vendor' => $this->storeLabel($p->store),
+                'amount' => $p->amount !== null ? (float) $p->amount : null,
+                'currency' => $p->currency ?: 'USD',
+                'payment_method' => $p->payment_method,
+                'at' => $p->paid_at?->toIso8601String(),
+            ]);
+    }
 
-        $stats = null;
-        if ($vs->affiliate_platform === 'goaffpro') {
-            $stats = $goaffpro->fetchStats($token);
-        }
-        // Other platforms would branch here as clients are added.
-
-        if (!$stats) {
-            return back()->with('error', "Sync failed for {$brand->name} — check the token or platform status.");
-        }
-
-        $vs->affiliate_stats_json = $stats;
-        $vs->affiliate_stats_updated_at = now();
-        $vs->save();
-
-        return back()->with('success', "Synced {$brand->name}: {$stats['orders_total']} orders / \${$stats['commission_earned']} earned.");
+    private function storeLabel(?AffiliateStore $store): string
+    {
+        return $store?->brand?->name ?? $store?->name ?? 'Unknown store';
     }
 }

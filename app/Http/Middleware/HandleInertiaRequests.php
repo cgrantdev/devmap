@@ -149,6 +149,9 @@ class HandleInertiaRequests extends Middleware
             // Route is separately gated by the ceo.only middleware — this prop
             // is purely a UI hint, not a security boundary.
             'is_ceo' => fn () => strtolower((string) ($request->user()?->email ?? '')) === 'info@peptidemap.com',
+            // Sidebar shows Affiliates only to the one login allowed in.
+            // A UI hint: the affiliates.owner middleware is the gate.
+            'can_see_affiliates' => fn () => \App\Support\AffiliatesAccess::allows($request->user()),
             // seo_agency role — the agency sees a limited sidebar and
             // lands on /admin/seo instead of /admin/dashboard.
             // true for a real seo_agency user, OR an admin currently
