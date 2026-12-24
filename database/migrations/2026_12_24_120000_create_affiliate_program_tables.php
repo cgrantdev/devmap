@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Tables behind /admin/affiliates: what each affiliate program reports
  * back to us. Filled by `php artisan affiliates:sync` (GoAffPro today).
  *
+ *   affiliate_connections  the API key for each program, encrypted
  *   affiliate_stores   one row per store our affiliate account is enrolled in
  *   affiliate_orders   orders the store credited to us
  *   affiliate_visits   visits the store logged from our links
@@ -20,6 +21,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::create('affiliate_connections', function (Blueprint $table) {
+            $table->id();
+            $table->string('platform', 32)->unique();
+            // Encrypted by the model's cast. Never store a raw key.
+            $table->text('token');
+            $table->foreignId('saved_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+        });
+
         Schema::create('affiliate_stores', function (Blueprint $table) {
             $table->id();
             $table->string('platform', 32);
@@ -93,5 +103,6 @@ return new class extends Migration
         Schema::dropIfExists('affiliate_visits');
         Schema::dropIfExists('affiliate_orders');
         Schema::dropIfExists('affiliate_stores');
+        Schema::dropIfExists('affiliate_connections');
     }
 };

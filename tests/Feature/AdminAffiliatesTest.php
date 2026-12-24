@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SyncAffiliatesJob;
+use App\Models\AffiliateConnection;
 use App\Models\AffiliateOrder;
 use App\Models\AffiliatePayout;
 use App\Models\AffiliateStore;
@@ -13,6 +14,7 @@ use App\Models\VendorSetting;
 use App\Services\Affiliates\GoAffProSync;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
@@ -67,8 +69,8 @@ class AdminAffiliatesTest extends TestCase
 
             $this->actingAs($user)->get('/admin/affiliates')->assertForbidden();
 
-            foreach (['sync', "stores/{$store->id}/sync", "stores/{$store->id}/link"] as $path) {
-                $response = $this->actingAs($user)->post("/admin/affiliates/{$path}", ['brand_id' => $brand->id]);
+            foreach (['sync', 'key', "stores/{$store->id}/sync", "stores/{$store->id}/link"] as $path) {
+                $response = $this->actingAs($user)->post("/admin/affiliates/{$path}", ['brand_id' => $brand->id, 'api_key' => 'someone-elses-key']);
 
                 // The view-only rule turns a viewer's writes away first,
                 // with a redirect and an error. Everyone else gets a 403.
@@ -81,6 +83,7 @@ class AdminAffiliatesTest extends TestCase
         Http::assertNothingSent();
         Queue::assertNothingPushed();
         $this->assertNull($store->fresh()->brand_id);
+        $this->assertSame(0, AffiliateConnection::count());
     }
 
     public function test_other_admins_do_not_see_the_sidebar_link(): void
@@ -89,6 +92,29 @@ class AdminAffiliatesTest extends TestCase
             ->get('/admin/users')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->where('can_see_affiliates', false));
+    }
+
+    public function test_the_built_in_login_is_the_default(): void
+    {
+        // Read the config as a server with nothing set in .env would.
+        $name = 'AFFILIATES_OWNER_EMAIL';
+        $saved = [$_ENV[$name] ?? null, $_SERVER[$name] ?? null, getenv($name)];
+        unset($_ENV[$name], $_SERVER[$name]);
+        putenv($name);
+
+        try {
+            $this->assertSame('info@peptidemap.com', (require config_path('affiliates.php'))['owner_email']);
+        } finally {
+            if ($saved[0] !== null) {
+                $_ENV[$name] = $saved[0];
+            }
+            if ($saved[1] !== null) {
+                $_SERVER[$name] = $saved[1];
+            }
+            if ($saved[2] !== false) {
+                putenv("{$name}={$saved[2]}");
+            }
+        }
     }
 
     public function test_nobody_gets_in_when_no_owner_is_set(): void
@@ -155,6 +181,85 @@ class AdminAffiliatesTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('Renamed', $other->fresh()->name);
+    }
+
+    // ── The key ────────────────────────────────────────────────────
+
+    public function test_the_owner_saves_the_key_on_the_page(): void
+    {
+        config(['affiliates.goaffpro.token' => null]);
+        Queue::fake();
+        $this->fakeGoAffPro();
+        $owner = $this->owner();
+
+        $this->actingAs($owner)->get('/admin/affiliates')
+            ->assertInertia(fn ($page) => $page->where('configured', false)->where('key_source', null));
+
+        $this->actingAs($owner)
+            ->post('/admin/affiliates/key', ['api_key' => ' pasted-key-123 '])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        // Tried against GoAffPro, then used for the first sync.
+        Http::assertSent(fn (Request $r) => $r->hasHeader('x-goaffpro-affiliate-token', 'pasted-key-123'));
+        $this->assertSame(2, AffiliateStore::count());
+        Queue::assertPushed(SyncAffiliatesJob::class);
+
+        // Encrypted at rest, and read back only by the client.
+        $stored = DB::table('affiliate_connections')->where('platform', 'goaffpro')->value('token');
+        $this->assertStringNotContainsString('pasted-key-123', $stored);
+        $this->assertSame('pasted-key-123', AffiliateConnection::tokenFor('goaffpro'));
+        $this->assertSame($owner->id, AffiliateConnection::first()->saved_by);
+
+        // The page learns that a key exists, and nothing more.
+        $response = $this->actingAs($owner)->get('/admin/affiliates');
+        $response->assertInertia(fn ($page) => $page->where('configured', true)->where('key_source', 'page'));
+        $this->assertStringNotContainsString('pasted-key-123', $response->getContent());
+    }
+
+    public function test_a_key_goaffpro_refuses_is_not_saved(): void
+    {
+        config(['affiliates.goaffpro.token' => null]);
+        Queue::fake();
+        $this->fakeGoAffPro(['user/sites' => Http::response(['error' => 'Unauthorized'], 401)]);
+
+        $this->actingAs($this->owner())
+            ->post('/admin/affiliates/key', ['api_key' => 'wrong-key'])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Key not saved. GoAffPro answered 401 for user/sites.')
+            ->assertSessionMissing('_old_input.api_key');
+
+        $this->assertSame(0, AffiliateConnection::count());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_a_key_is_not_saved_when_goaffpro_cannot_be_reached(): void
+    {
+        config(['affiliates.goaffpro.token' => null]);
+        Http::fake(['*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 60 for https://api.goaffpro.com/v1/user/sites?fields=id')]);
+
+        $this->actingAs($this->owner())
+            ->post('/admin/affiliates/key', ['api_key' => 'some-key'])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Key not saved. Could not reach GoAffPro.');
+
+        $this->assertSame(0, AffiliateConnection::count());
+    }
+
+    public function test_the_saved_key_wins_over_the_env_fallback_and_can_be_removed(): void
+    {
+        AffiliateConnection::create(['platform' => 'goaffpro', 'token' => 'saved-on-the-page']);
+        $this->fakeGoAffPro();
+
+        app(GoAffProSync::class)->syncStores();
+        Http::assertSent(fn (Request $r) => $r->hasHeader('x-goaffpro-affiliate-token', 'saved-on-the-page'));
+
+        $this->actingAs($this->owner())->delete('/admin/affiliates/key')->assertRedirect();
+
+        $this->assertSame(0, AffiliateConnection::count());
+        $this->assertSame(2, AffiliateStore::count(), 'synced data is kept');
+        $this->actingAs($this->owner())->get('/admin/affiliates')
+            ->assertInertia(fn ($page) => $page->where('key_source', 'server'));
     }
 
     // ── Sync ───────────────────────────────────────────────────────

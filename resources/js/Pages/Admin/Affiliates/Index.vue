@@ -19,15 +19,25 @@
           <select v-model="days" @change="go({ days, page: null })" class="text-[12px] border border-gray-200 rounded px-2 py-1.5">
             <option v-for="d in windows" :key="d" :value="d">Last {{ d }} days</option>
           </select>
+          <button v-if="configured" @click="keyOpen = true" class="text-[12px] font-semibold text-gray-600 hover:text-gray-900 border border-gray-200 px-3 py-1.5 rounded">
+            Key
+          </button>
           <button v-if="configured" @click="syncAll" :disabled="busy" class="text-[12px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-3 py-1.5 rounded">
             Sync all
           </button>
         </div>
       </div>
 
-      <div v-if="!configured" class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-3 text-[13px] text-amber-900">
-        Set <span class="ui-mono">GOAFFPRO_AFFILIATE_TOKEN</span> on the server to pull orders, traffic and payouts.
-      </div>
+      <form v-if="!configured" @submit.prevent="saveKey" class="bg-white border border-gray-200 rounded-lg p-4 space-y-3 max-w-xl">
+        <div>
+          <label for="goaffpro-key" class="block text-[13px] font-semibold text-gray-900">GoAffPro API key</label>
+          <p class="text-[12px] text-gray-500 mt-0.5">Create one in your GoAffPro affiliate dashboard under Settings.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="goaffpro-key" v-model="apiKey" type="password" autocomplete="off" placeholder="Paste API key" class="flex-1 h-9 text-[13px] border border-gray-200 rounded px-2 ui-mono" />
+          <button type="submit" :disabled="busy || !apiKey" class="text-[12px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-4 rounded">Connect</button>
+        </div>
+      </form>
 
       <nav class="flex gap-1 border-b border-gray-200">
         <button
@@ -214,6 +224,30 @@
       </div>
     </div>
 
+    <!-- GoAffPro key: replace or remove -->
+    <div v-if="keyOpen" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" @click.self="keyOpen = false">
+      <form @submit.prevent="saveKey" class="bg-white rounded-lg shadow-xl max-w-md w-full p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900">GoAffPro API key</h2>
+          <p class="text-[12px] text-gray-500">
+            {{ key_source === 'page' ? 'A key is saved. It is never shown again.' : 'A key is set on the server.' }}
+          </p>
+        </div>
+        <div>
+          <label for="goaffpro-key-new" class="block text-[11px] font-semibold text-gray-700 mb-1">New key</label>
+          <input id="goaffpro-key-new" v-model="apiKey" type="password" autocomplete="off" placeholder="Paste API key" class="w-full h-9 text-[13px] border border-gray-200 rounded px-2 ui-mono" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button v-if="key_source === 'page'" type="button" @click="removeKey" :disabled="busy" class="text-[12px] font-semibold text-red-700 hover:text-red-900 disabled:opacity-50">Remove key</button>
+          <span v-else></span>
+          <div class="flex gap-2">
+            <button type="button" @click="keyOpen = false" class="text-[12px] px-3 py-1.5 text-gray-600 hover:text-gray-900">Cancel</button>
+            <button type="submit" :disabled="busy || !apiKey" class="text-[12px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 px-4 py-1.5 rounded">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
     <!-- Store: which vendor it belongs to -->
     <div v-if="storeRow" class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" @click.self="storeRow = null">
       <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-5 space-y-4">
@@ -269,6 +303,7 @@ const props = defineProps({
   windows: Array,
   store_filter: Number,
   configured: Boolean,
+  key_source: String,
   last_synced: String,
   platforms: Array,
   store_options: Array,
@@ -314,6 +349,24 @@ function post(url, data = {}, done = () => {}) {
   router.post(url, { ...data, _token: usePage().props.csrf_token }, {
     preserveScroll: true,
     onSuccess: done,
+    onFinish: () => { busy.value = false },
+  })
+}
+
+// The key leaves this page once, on save, and is wiped from the field.
+const apiKey = ref('')
+const keyOpen = ref(false)
+function saveKey() {
+  const key = apiKey.value
+  apiKey.value = ''
+  post('/admin/affiliates/key', { api_key: key }, () => { keyOpen.value = false })
+}
+function removeKey() {
+  busy.value = true
+  router.delete('/admin/affiliates/key', {
+    data: { _token: usePage().props.csrf_token },
+    preserveScroll: true,
+    onSuccess: () => { keyOpen.value = false },
     onFinish: () => { busy.value = false },
   })
 }

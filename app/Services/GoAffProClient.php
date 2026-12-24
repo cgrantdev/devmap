@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AffiliateConnection;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\ConnectionException;
@@ -13,7 +14,8 @@ use RuntimeException;
  * GoAffPro, affiliate side. One API key (made in the GoAffPro affiliate
  * dashboard under Settings, API Keys) reads every store our affiliate
  * account is enrolled in. It goes in the x-goaffpro-affiliate-token
- * header on the /user endpoints.
+ * header on the /user endpoints. The key is saved on /admin/affiliates
+ * (AffiliateConnection).
  *
  * Read only. Spec: https://api.goaffpro.com/docs/swagger.json
  *
@@ -50,7 +52,8 @@ class GoAffProClient
         private ?string $token = null,
         private ?string $baseUrl = null,
     ) {
-        $this->token ??= config('affiliates.goaffpro.token');
+        // The key saved on /admin/affiliates, else the .env fallback.
+        $this->token ??= AffiliateConnection::tokenFor('goaffpro') ?? config('affiliates.goaffpro.token');
         $this->baseUrl ??= config('affiliates.goaffpro.base_url');
     }
 
@@ -166,7 +169,13 @@ class GoAffProClient
 
         for ($attempt = 0; ; $attempt++) {
             $this->pace();
-            $response = $this->http()->get($path, $query);
+            try {
+                $response = $this->http()->get($path, $query);
+            } catch (ConnectionException) {
+                // The raw error carries the whole request address. Keep
+                // it short for the page and the sync notes.
+                throw new RuntimeException('Could not reach GoAffPro.');
+            }
 
             if ($response->status() !== 429 || !$this->patient || $attempt >= self::LIMIT_RETRIES) {
                 break;

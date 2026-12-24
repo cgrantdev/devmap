@@ -191,8 +191,8 @@ Schedule::command('mypeptides:sync')
 
 // Daily affiliate pull. Reads stores, orders, traffic and payouts from
 // our GoAffPro affiliate account into the affiliate_* tables, so
-// /admin/affiliates never waits on their API. Does nothing until
-// GOAFFPRO_AFFILIATE_TOKEN is set.
+// /admin/affiliates never waits on their API. Does nothing until a key
+// is saved on that page.
 // 04:00 UTC keeps it away from the scraper + digest windows.
 Schedule::command('affiliates:sync')
     ->dailyAt('04:00')

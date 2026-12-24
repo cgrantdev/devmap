@@ -26,7 +26,7 @@ class SyncAffiliateStats extends Command
     public function handle(GoAffProSync $sync): int
     {
         if (!$sync->configured()) {
-            $this->warn('GOAFFPRO_AFFILIATE_TOKEN is not set. Nothing to sync.');
+            $this->warn('No GoAffPro key saved yet. Nothing to sync.');
 
             return self::SUCCESS;
         }

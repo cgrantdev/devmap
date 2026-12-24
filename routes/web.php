@@ -708,12 +708,16 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
 
     // Affiliates: orders, traffic, commissions and payouts from every
     // affiliate program, in one place. affiliates.owner locks all of it
-    // to one login (AFFILIATES_OWNER_EMAIL). See docs/affiliate-management.md.
+    // to one login (config affiliates.owner_email). See docs/affiliate-management.md.
     Route::middleware('affiliates.owner')->prefix('affiliates')->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\AffiliatesController::class, 'index'])
             ->name('admin.affiliates');
         Route::post('/sync', [\App\Http\Controllers\Admin\AffiliatesController::class, 'syncAll'])
             ->name('admin.affiliates.sync');
+        Route::post('/key', [\App\Http\Controllers\Admin\AffiliatesController::class, 'saveKey'])
+            ->name('admin.affiliates.key');
+        Route::delete('/key', [\App\Http\Controllers\Admin\AffiliatesController::class, 'removeKey'])
+            ->name('admin.affiliates.key.remove');
         Route::post('/stores/{store}/sync', [\App\Http\Controllers\Admin\AffiliatesController::class, 'syncStore'])
             ->whereNumber('store')
             ->name('admin.affiliates.stores.sync');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SyncAffiliatesJob;
+use App\Models\AffiliateConnection;
 use App\Models\AffiliateOrder;
 use App\Models\AffiliatePayout;
 use App\Models\AffiliateStore;
@@ -11,6 +12,7 @@ use App\Models\AffiliateVisit;
 use App\Models\Brand;
 use App\Models\ProductClick;
 use App\Services\Affiliates\GoAffProSync;
+use App\Services\GoAffProClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -52,6 +54,10 @@ class AffiliatesController extends Controller
             'windows' => self::WINDOWS,
             'store_filter' => $storeId,
             'configured' => $sync->configured(),
+            // Where the key comes from. Never the key itself.
+            'key_source' => AffiliateConnection::has(GoAffProSync::PLATFORM)
+                ? 'page'
+                : (filled(config('affiliates.goaffpro.token')) ? 'server' : null),
             'last_synced' => $stores->max('synced_at')?->diffForHumans(),
             'platforms' => self::PLATFORMS,
             'store_options' => $stores->map(fn ($s) => [
@@ -63,6 +69,48 @@ class AffiliatesController extends Controller
             'traffic' => $tab === 'traffic' ? $this->traffic($since, $storeId) : null,
             'payouts' => $tab === 'payouts' ? $this->payouts($since, $storeId) : null,
         ]);
+    }
+
+    /**
+     * Save the GoAffPro key. It is tried against GoAffPro first, so a
+     * wrong key is never stored. Checked by hand, not with validate():
+     * a validation failure would flash the key into the session.
+     */
+    public function saveKey(Request $request)
+    {
+        $key = trim((string) $request->input('api_key'));
+        if ($key === '' || strlen($key) > 500) {
+            return back()->with('error', 'Paste the API key from GoAffPro.');
+        }
+
+        try {
+            (new GoAffProClient($key))->failFast()->stores();
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Key not saved. '.$e->getMessage());
+        }
+
+        AffiliateConnection::updateOrCreate(
+            ['platform' => GoAffProSync::PLATFORM],
+            ['token' => $key, 'saved_by' => $request->user()->id]
+        );
+
+        // A fresh sync picks up the key just saved.
+        try {
+            $count = app(GoAffProSync::class)->failFast()->syncStores();
+        } catch (\Throwable $e) {
+            return back()->with('success', 'Key saved. Press Sync all to pull the data.');
+        }
+
+        SyncAffiliatesJob::dispatch();
+
+        return back()->with('success', "Connected. {$count} stores found. Orders, traffic and payouts are syncing now.");
+    }
+
+    public function removeKey()
+    {
+        AffiliateConnection::query()->where('platform', GoAffProSync::PLATFORM)->delete();
+
+        return back()->with('success', 'Key removed. Data already synced is kept.');
     }
 
     /** Vendor label and commission rate. Used for programs with no feed. */

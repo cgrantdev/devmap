@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
  * answer, how many rows, and the field names of the first row.
  *
  * It prints names only, never values, so the output is safe to paste.
- * Run it once after setting GOAFFPRO_AFFILIATE_TOKEN, and again if the
+ * Run it once after saving the key on /admin/affiliates, and again if the
  * sync starts reading blanks: GoAffPro does not document every field.
  */
 class CheckAffiliateApi extends Command
@@ -22,7 +22,7 @@ class CheckAffiliateApi extends Command
     public function handle(GoAffProClient $client): int
     {
         if (!$client->configured()) {
-            $this->error('GOAFFPRO_AFFILIATE_TOKEN is not set.');
+            $this->error('No GoAffPro key saved yet. Save one on /admin/affiliates.');
 
             return self::FAILURE;
         }
