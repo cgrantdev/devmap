@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 /**
@@ -32,6 +33,8 @@ class AdminAffiliatesTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        // The client waits when GoAffPro says slow down. Not in tests.
+        Sleep::fake();
         config([
             'affiliates.owner_email' => self::OWNER,
             'affiliates.goaffpro.token' => self::KEY,
@@ -163,7 +166,7 @@ class AdminAffiliatesTest extends TestCase
 
         $totals = app(GoAffProSync::class)->syncAll();
 
-        $this->assertSame(['stores' => 2, 'orders' => 2, 'visits' => 1, 'payouts' => 1, 'failed' => 0], $totals);
+        $this->assertSame(['stores' => 2, 'orders' => 2, 'visits' => 2, 'payouts' => 1, 'failed' => 0], $totals);
 
         $alpha = AffiliateStore::where('external_id', '101')->firstOrFail();
         $this->assertSame($brand->id, $alpha->brand_id, 'matched to the vendor on the same domain');
@@ -181,8 +184,19 @@ class AdminAffiliatesTest extends TestCase
         $this->assertSame('homepage', $order->sub_id);
         $this->assertSame('2026-12-20 10:00:00', $order->ordered_at->format('Y-m-d H:i:s'));
 
-        $this->assertSame('https://alphapeptides.test/bpc-157', AffiliateVisit::firstOrFail()->landing_url);
-        $this->assertEquals(75.25, AffiliatePayout::firstOrFail()->amount);
+        $visit = AffiliateVisit::where('external_id', '501')->firstOrFail();
+        $this->assertSame('https://alphapeptides.test/bpc-157', $visit->landing_url);
+        $this->assertSame('9001', $visit->order_external_id);
+        $this->assertNull(AffiliateVisit::where('external_id', '601')->firstOrFail()->order_external_id);
+
+        $payout = AffiliatePayout::firstOrFail();
+        $this->assertEquals(75.25, $payout->amount);
+        $this->assertSame($alpha->id, $payout->affiliate_store_id);
+        $this->assertSame('2026-12-15', $payout->paid_at->toDateString());
+
+        // Orders, payouts and totals: one call each for every store.
+        // Traffic: one call per store.
+        Http::assertSentCount(6);
 
         // The key rides in the header GoAffPro asks for, on every call.
         Http::assertSent(fn (Request $r) => $r->hasHeader('x-goaffpro-affiliate-token', self::KEY));
@@ -198,7 +212,7 @@ class AdminAffiliatesTest extends TestCase
 
         $this->assertSame(2, AffiliateStore::count());
         $this->assertSame(2, AffiliateOrder::count());
-        $this->assertSame(1, AffiliateVisit::count());
+        $this->assertSame(2, AffiliateVisit::count());
         $this->assertSame(1, AffiliatePayout::count());
     }
 
@@ -230,6 +244,53 @@ class AdminAffiliatesTest extends TestCase
         $this->assertStringContainsString('traffic', $store->sync_error);
         $this->assertStringNotContainsString(self::KEY, $store->sync_error);
         $this->assertNull($store->synced_at);
+    }
+
+    public function test_one_store_can_be_synced_on_its_own(): void
+    {
+        $this->fakeGoAffPro();
+        app(GoAffProSync::class)->syncStores();
+        $store = AffiliateStore::where('external_id', '101')->firstOrFail();
+        Http::fake();
+
+        $this->fakeGoAffPro();
+        $result = app(GoAffProSync::class)->syncStore($store);
+
+        $this->assertSame(['orders' => 2, 'visits' => 1, 'payouts' => 1, 'errors' => []], $result);
+        $this->assertNotNull($store->fresh()->synced_at);
+        $this->assertNull(AffiliateStore::where('external_id', '102')->firstOrFail()->synced_at);
+    }
+
+    public function test_the_sync_waits_when_goaffpro_says_slow_down(): void
+    {
+        $calls = 0;
+        $this->fakeGoAffPro(['user/sites' => function () use (&$calls) {
+            return ++$calls === 1
+                ? Http::response('slow down', 429)
+                : Http::response(['sites' => [['id' => 101, 'name' => 'Alpha Peptides']]]);
+        }]);
+
+        $this->assertSame(1, app(GoAffProSync::class)->syncStores());
+        Sleep::assertSleptTimes(1);
+    }
+
+    public function test_a_page_request_fails_at_once_on_the_limit(): void
+    {
+        $store = $this->store();
+        $this->fakeGoAffPro([
+            'user/stats/aggregate' => Http::response('slow down', 429),
+            'user/feed/orders' => Http::response('slow down', 429),
+            'user/feed/payouts' => Http::response('slow down', 429),
+            'user/feed/traffic' => Http::response('slow down', 429),
+        ]);
+
+        $this->actingAs($this->owner())
+            ->post("/admin/affiliates/stores/{$store->id}/sync")
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        Sleep::assertNeverSlept();
+        Http::assertSentCount(4);
     }
 
     public function test_the_command_does_nothing_without_a_key(): void
@@ -270,7 +331,7 @@ class AdminAffiliatesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('overview.totals.orders', 2)
-                ->where('overview.totals.visits', 1)
+                ->where('overview.totals.visits', 2)
                 ->where('overview.totals.stores', 2)
                 ->where('overview.totals.stores_unlinked', 1)
                 ->where('overview.money.0.currency', 'USD')
@@ -281,6 +342,9 @@ class AdminAffiliatesTest extends TestCase
                 ->has('overview.rows', 3)
                 ->where('overview.rows.0.name', 'Alpha Peptides')
                 ->where('overview.rows.0.commission', 45)
+                // Their totals count the same two orders we hold.
+                ->where('overview.rows.0.orders_ever', 2)
+                ->where('overview.rows.0.orders_in_totals', 2)
                 ->missing('overview.rows.0.raw')
                 ->where('orders', null));
 
@@ -293,7 +357,9 @@ class AdminAffiliatesTest extends TestCase
                 ->where('overview', null));
 
         $this->actingAs($owner)->get('/admin/affiliates?tab=traffic')
-            ->assertInertia(fn ($page) => $page->has('traffic.data', 1));
+            ->assertInertia(fn ($page) => $page->has('traffic.data', 2)
+                ->where('traffic.data.0.order', null)
+                ->where('traffic.data.1.order', '#1001'));
         $this->actingAs($owner)->get('/admin/affiliates?tab=payouts')
             ->assertInertia(fn ($page) => $page->has('payouts.data', 1)->where('payouts.data.0.amount', 75.25));
     }
@@ -330,22 +396,31 @@ class AdminAffiliatesTest extends TestCase
                     'coupon' => ['code' => 'PMAP10']],
                 ['id' => 102, 'name' => 'Unknown Store', 'website' => 'https://nobody.test', 'status' => 'approved', 'currency' => 'USD'],
             ]]),
-            'user/stats/aggregate' => fn (Request $r) => Http::response(['data' => $r['site_ids'] === '101'
-                ? ['site_id' => 101, 'currency' => 'USD', 'sale_commission_earned' => 150.5, 'other_commission_earned' => 0, 'commission_paid' => 75.25]
-                : ['site_id' => 102, 'currency' => 'USD', 'sale_commission_earned' => 0, 'other_commission_earned' => 0, 'commission_paid' => 0]]),
-            'user/feed/orders' => fn (Request $r) => Http::response(['orders' => $r['site_ids'] === '101' ? [
-                ['id' => 9001, 'number' => '#1001', 'total' => '200.00', 'subtotal' => '180.00', 'commission' => 30,
+            // Totals: one row per store, only for stores with sales.
+            'user/stats/aggregate' => fn (Request $r) => Http::response(['data' => in_array('101', explode(',', $r['site_ids']), true) ? [
+                ['site_id' => 101, 'store_name' => 'Alpha Peptides', 'currency' => 'USD', 'total_sales' => 2,
+                    'revenue_generated' => 300, 'sale_commission_earned' => 150.5, 'commission_paid' => 75.25],
+            ] : []]),
+            // Order and payout rows say which store they belong to.
+            'user/feed/orders' => fn (Request $r) => Http::response(['orders' => in_array('101', explode(',', $r['site_ids']), true) ? [
+                ['id' => 9001, 'number' => '#1001', 'total' => '200.00', 'subtotal' => '180.00', 'commission' => '30.00',
                     'currency' => 'USD', 'site_id' => 101, 'sub_id' => 'homepage', 'created_at' => '2026-12-20T10:00:00.000Z'],
-                ['id' => 9002, 'number' => '#1002', 'total' => 100, 'commission' => 15,
-                    'site_id' => 101, 'created_at' => '2026-12-22T08:30:00.000Z'],
+                ['id' => 9002, 'number' => '#1002', 'total' => '100.00', 'subtotal' => '100.00', 'commission' => '15.00',
+                    'currency' => 'USD', 'site_id' => 101, 'sub_id' => null, 'created_at' => '2026-12-22T08:30:00.000Z'],
             ] : [], 'count' => 2]),
+            'user/feed/payouts' => fn (Request $r) => Http::response(['payouts' => in_array('101', explode(',', $r['site_ids']), true) ? [
+                ['id' => 77, 'site_id' => 101, 'store_name' => 'Alpha Peptides', 'amount' => 75.25, 'currency' => 'USD',
+                    'payment_method' => 'paypal', 'payout_date' => '2026-12-15T00:00:00.000Z'],
+            ] : []]),
+            // Traffic rows don't, so traffic is asked for store by store.
+            // order_id is 0 for a visit that did not end in an order.
             'user/feed/traffic' => fn (Request $r) => Http::response(['traffic' => $r['site_ids'] === '101' ? [
-                ['id' => 501, 'landing_page' => 'https://alphapeptides.test/bpc-157', 'referrer' => 'https://peptidemap.com/',
+                ['id' => 501, 'landing_page' => 'https://alphapeptides.test/bpc-157', 'order_id' => 9001,
                     'created_at' => '2026-12-21T09:00:00.000Z'],
-            ] : []]),
-            'user/feed/payouts' => fn (Request $r) => Http::response(['payouts' => $r['site_ids'] === '101' ? [
-                ['id' => 77, 'amount' => 75.25, 'currency' => 'USD', 'payment_method' => 'paypal', 'created_at' => '2026-12-15T00:00:00.000Z'],
-            ] : []]),
+            ] : [
+                ['id' => 601, 'landing_page' => 'https://nobody.test/', 'order_id' => 0,
+                    'created_at' => '2026-12-21T11:00:00.000Z'],
+            ]]),
         ];
 
         Http::fake(function (Request $request) use ($answers) {

@@ -52,7 +52,6 @@ class CheckAffiliateApi extends Command
         ]);
         $this->probe($client, 'user/feed/traffic', $site + ['limit' => 1]);
         $this->probe($client, 'user/feed/payouts', $site + ['limit' => 1]);
-        $this->probe($client, 'user/feed/rewards', $site + ['limit' => 1]);
 
         return self::SUCCESS;
     }

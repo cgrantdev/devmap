@@ -50,7 +50,6 @@ return new class extends Migration
             $table->decimal('subtotal', 12, 2)->nullable();
             $table->decimal('commission', 12, 2)->nullable();
             $table->string('currency', 8)->nullable();
-            $table->string('status', 32)->nullable();
             $table->string('sub_id')->nullable();
             $table->timestamp('ordered_at')->nullable()->index();
             $table->json('raw')->nullable();
@@ -64,8 +63,8 @@ return new class extends Migration
             $table->foreignId('affiliate_store_id')->constrained('affiliate_stores')->cascadeOnDelete();
             $table->string('external_id', 64);
             $table->text('landing_url')->nullable();
-            $table->text('referrer')->nullable();
-            $table->string('sub_id')->nullable();
+            // The order this visit ended in, when there was one.
+            $table->string('order_external_id', 64)->nullable();
             $table->timestamp('visited_at')->nullable()->index();
             $table->json('raw')->nullable();
             $table->timestamps();

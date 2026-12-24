@@ -35,6 +35,16 @@ A store is matched to a vendor when its website is on the same domain as the ven
 
 A vendor we joined under a different GoAffPro email is not covered by this key.
 
+### What the live API does
+
+Checked on 24 Dec 2026. GoAffPro's published spec leaves most of this out.
+
+- **60 calls a minute**, then it answers 429. The sync paces itself and waits when told to. A full run of about 30 stores is about 35 calls and takes under a minute.
+- **Orders, payouts and totals** come in one call each for every store. **Traffic** is one call per store, because a visit row does not say which store it belongs to.
+- **A visit** has the page it landed on and, when it ended in a sale, the order. It has no referrer and no sub ID.
+- **An order** has no status. Approved, pending and rejected orders look the same.
+- **Their totals can count fewer orders than their order list.** "Owed" comes from the totals (earned less paid), so a row says "Their totals count 3 of 5 orders" when the two disagree. We have not confirmed why. Check that store in the GoAffPro dashboard before chasing a payment.
+
 ## Other programs
 
 Vendors on a custom dashboard have no feed yet. They show our own clicks and an estimate from the commission rate. Set the program label and rate with **Edit** on the row.

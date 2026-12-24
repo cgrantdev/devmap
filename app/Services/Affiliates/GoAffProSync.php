@@ -10,6 +10,7 @@ use App\Models\VendorSetting;
 use App\Services\GoAffProClient;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -27,9 +28,10 @@ class GoAffProSync
 
     public const DEFAULT_DAYS = 90;
 
-    // 100 pages of 100 rows per feed, per store, per run.
+    // At most 100 pages of 500 rows per feed, per run.
     private const MAX_PAGES = 100;
 
+    // total_sales is a count of orders. revenue_generated is the money.
     private const STAT_KEYS = [
         'total_sales',
         'revenue_generated',
@@ -96,57 +98,7 @@ class GoAffProSync
      */
     public function syncStore(AffiliateStore $store, ?int $days = self::DEFAULT_DAYS): array
     {
-        $since = ($days === null || $store->synced_at === null) ? null : now()->subDays($days);
-        $siteId = $store->external_id;
-        $result = ['orders' => 0, 'visits' => 0, 'payouts' => 0, 'errors' => []];
-
-        $steps = [
-            'totals' => function () use ($store, $siteId) {
-                $stats = $this->client->stats($siteId);
-                $store->stats = array_intersect_key($stats, array_flip(self::STAT_KEYS));
-            },
-            'orders' => function () use ($store, $siteId, $since, &$result) {
-                $result['orders'] = $this->eachPage(
-                    fn (int $offset) => $this->client->orders($siteId, $since, $offset),
-                    fn (array $rows) => $this->saveOrders($store, $rows)
-                );
-            },
-            'traffic' => function () use ($store, $siteId, $since, &$result) {
-                $result['visits'] = $this->eachPage(
-                    fn (int $offset) => $this->client->traffic($siteId, $since, $offset),
-                    fn (array $rows) => $this->saveVisits($store, $rows)
-                );
-            },
-            'payouts' => function () use ($store, $siteId, $since, &$result) {
-                $result['payouts'] = $this->eachPage(
-                    fn (int $offset) => $this->client->payouts($siteId, $since, $offset),
-                    fn (array $rows) => $this->savePayouts($store, $rows)
-                );
-            },
-        ];
-
-        // One feed failing must not lose the others.
-        foreach ($steps as $name => $step) {
-            try {
-                $step();
-            } catch (Throwable $e) {
-                $result['errors'][] = "{$name}: {$e->getMessage()}";
-            }
-        }
-
-        if ($result['errors']) {
-            $store->sync_error = implode(' ', $result['errors']);
-            Log::warning('affiliates: store sync had errors', [
-                'store_id' => $store->id,
-                'errors' => $result['errors'],
-            ]);
-        } else {
-            $store->sync_error = null;
-            $store->synced_at = now();
-        }
-        $store->save();
-
-        return $result;
+        return $this->pull(collect([$store]), $days)[$store->id];
     }
 
     /** Stores first, then every approved store. Returns totals. */
@@ -154,22 +106,127 @@ class GoAffProSync
     {
         $totals = ['stores' => $this->syncStores(), 'orders' => 0, 'visits' => 0, 'payouts' => 0, 'failed' => 0];
 
-        foreach ($this->activeStores() as $store) {
-            $result = $this->syncStore($store, $days);
+        $stores = $this->activeStores();
+        foreach ($this->pull($stores, $days) as $storeId => $result) {
             $totals['orders'] += $result['orders'];
             $totals['visits'] += $result['visits'];
             $totals['payouts'] += $result['payouts'];
             $totals['failed'] += $result['errors'] ? 1 : 0;
 
             if ($onStore) {
-                $onStore($store, $result);
+                $onStore($stores->firstWhere('id', $storeId), $result);
             }
-
-            // Polite pacing between stores.
-            usleep(250_000);
         }
 
         return $totals;
+    }
+
+    /** A web request: fail at once on GoAffPro's limit, never wait. */
+    public function failFast(): static
+    {
+        $this->client->failFast();
+
+        return $this;
+    }
+
+    /**
+     * Totals, orders and payouts come in one call each for all the given
+     * stores, because those rows say which store they belong to. Traffic
+     * rows don't, so traffic is one call per store. That keeps a full
+     * run of 30 stores near 35 calls, under GoAffPro's 60 a minute.
+     *
+     * @return array<int, array{orders:int, visits:int, payouts:int, errors:array<int,string>}> keyed by store id
+     */
+    private function pull(Collection $stores, ?int $days): array
+    {
+        $results = [];
+        foreach ($stores as $store) {
+            $results[$store->id] = ['orders' => 0, 'visits' => 0, 'payouts' => 0, 'errors' => []];
+        }
+        if ($stores->isEmpty()) {
+            return $results;
+        }
+
+        $bySite = $stores->keyBy('external_id');
+        $siteIds = $stores->pluck('external_id')->implode(',');
+        // One never-synced store means the shared calls read everything.
+        $since = ($days === null || $stores->contains(fn ($s) => $s->synced_at === null)) ? null : now()->subDays($days);
+
+        // Save a page of rows under the store each row names.
+        $perStore = function (string $counter, callable $save) use ($bySite, &$results) {
+            return function (array $rows) use ($counter, $save, $bySite, &$results) {
+                $groups = collect($rows)->groupBy(fn ($row) => (string) ($row['site_id'] ?? ''));
+                foreach ($groups as $site => $group) {
+                    $store = $bySite->get($site) ?? ($bySite->count() === 1 ? $bySite->first() : null);
+                    if ($store) {
+                        $save($store, $group->all());
+                        $results[$store->id][$counter] += $group->count();
+                    }
+                }
+            };
+        };
+
+        $shared = [
+            'totals' => function () use ($stores, $siteIds) {
+                $rows = collect($this->client->stats($siteIds));
+                foreach ($stores as $store) {
+                    $row = $rows->first(fn ($r) => (string) ($r['site_id'] ?? '') === $store->external_id)
+                        ?? ($stores->count() === 1 && $rows->count() === 1 && !isset($rows[0]['site_id']) ? $rows[0] : []);
+                    $store->stats = array_intersect_key($row, array_flip(self::STAT_KEYS));
+                }
+            },
+            'orders' => fn () => $this->eachPage(
+                fn (int $offset) => $this->client->orders($siteIds, $since, $offset),
+                $perStore('orders', fn ($store, $rows) => $this->saveOrders($store, $rows))
+            ),
+            'payouts' => fn () => $this->eachPage(
+                fn (int $offset) => $this->client->payouts($siteIds, $since, $offset),
+                $perStore('payouts', fn ($store, $rows) => $this->savePayouts($store, $rows))
+            ),
+        ];
+
+        // One feed failing must not lose the others.
+        foreach ($shared as $name => $step) {
+            try {
+                $step();
+            } catch (Throwable $e) {
+                foreach ($results as $id => $unused) {
+                    $results[$id]['errors'][] = "{$name}: {$e->getMessage()}";
+                }
+            }
+        }
+
+        foreach ($stores as $store) {
+            $own = ($days === null || $store->synced_at === null) ? null : now()->subDays($days);
+
+            try {
+                $results[$store->id]['visits'] = $this->eachPage(
+                    fn (int $offset) => $this->client->traffic($store->external_id, $own, $offset),
+                    fn (array $rows) => $this->saveVisits($store, $rows)
+                );
+            } catch (Throwable $e) {
+                $results[$store->id]['errors'][] = "traffic: {$e->getMessage()}";
+            }
+
+            $errors = $results[$store->id]['errors'];
+            if ($errors) {
+                $store->sync_error = implode(' ', $errors);
+            } else {
+                $store->sync_error = null;
+                $store->synced_at = now();
+            }
+            $store->save();
+        }
+
+        $failed = array_filter($results, fn ($r) => $r['errors']);
+        if ($failed) {
+            Log::warning('affiliates: sync had errors', [
+                'stores' => count($failed),
+                'errors' => array_values(array_unique(array_merge(...array_values(array_column($failed, 'errors'))))),
+            ]);
+        }
+
+        return $results;
     }
 
     /** Stores worth asking about: not pending and not blocked. */
@@ -190,7 +247,6 @@ class GoAffProSync
             'subtotal' => $this->money($row['subtotal'] ?? null),
             'commission' => $this->money($row['commission'] ?? null),
             'currency' => $this->text($row['currency'] ?? $store->currency, 8),
-            'status' => $this->text($row['status'] ?? null, 32),
             'sub_id' => $this->text($row['sub_id'] ?? null),
             'ordered_at' => $this->time($row['created_at'] ?? $row['created'] ?? $row['date'] ?? null),
         ]);
@@ -199,9 +255,9 @@ class GoAffProSync
     private function saveVisits(AffiliateStore $store, array $rows): void
     {
         $this->upsert(AffiliateVisit::class, $store, $rows, fn (array $row) => [
-            'landing_url' => $this->text($row['landing_page'] ?? $row['location'] ?? $row['url'] ?? $row['page'] ?? null, 2000),
-            'referrer' => $this->text($row['referrer'] ?? $row['referer'] ?? null, 2000),
-            'sub_id' => $this->text($row['sub_id'] ?? null),
+            'landing_url' => $this->text($row['landing_page'] ?? $row['location'] ?? $row['url'] ?? null, 2000),
+            // Set when this visit ended in an order. GoAffPro sends 0 otherwise.
+            'order_external_id' => empty($row['order_id']) ? null : $this->text($row['order_id'], 64),
             'visited_at' => $this->time($row['created_at'] ?? $row['created'] ?? $row['timestamp'] ?? $row['date'] ?? null),
         ]);
     }
@@ -212,7 +268,7 @@ class GoAffProSync
             'amount' => $this->money($row['amount'] ?? $row['total'] ?? null),
             'currency' => $this->text($row['currency'] ?? $store->currency, 8),
             'payment_method' => $this->text($row['payment_method'] ?? $row['method'] ?? null),
-            'paid_at' => $this->time($row['created_at'] ?? $row['created'] ?? $row['paid_at'] ?? $row['date'] ?? null),
+            'paid_at' => $this->time($row['payout_date'] ?? $row['created_at'] ?? $row['paid_at'] ?? $row['date'] ?? null),
         ]);
     }
 

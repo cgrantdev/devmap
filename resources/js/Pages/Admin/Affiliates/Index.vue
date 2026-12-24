@@ -94,6 +94,9 @@
                   <span v-else class="font-semibold text-gray-900">{{ r.name }}</span>
                   <div v-if="r.store_id && !r.linked" class="text-[11px] text-amber-700">No vendor matched</div>
                   <div v-if="r.sync_error" class="text-[11px] text-red-700 max-w-[280px] truncate" :title="r.sync_error">{{ r.sync_error }}</div>
+                  <div v-if="r.orders_in_totals !== null && r.orders_in_totals !== undefined && r.orders_in_totals !== r.orders_ever" class="text-[11px] text-amber-700">
+                    Their totals count {{ r.orders_in_totals }} of {{ r.orders_ever }} orders
+                  </div>
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap">
                   <span :class="pill(r.platform)">{{ r.platform }}</span>
@@ -146,10 +149,7 @@
             <tr v-for="o in orders.data" :key="o.id" class="border-b border-gray-100 hover:bg-gray-50">
               <td class="px-3 py-2 whitespace-nowrap text-gray-600">{{ when(o.at) }}</td>
               <td class="px-3 py-2 font-semibold text-gray-900">{{ o.vendor }}</td>
-              <td class="px-3 py-2 ui-mono">
-                {{ o.number }}
-                <span v-if="o.status" class="ml-2 text-[10px] text-gray-500">{{ o.status }}</span>
-              </td>
+              <td class="px-3 py-2 ui-mono">{{ o.number }}</td>
               <td class="px-3 py-2 text-right ui-mono">{{ money(o.total, o.currency) }}</td>
               <td class="px-3 py-2 text-right ui-mono text-emerald-700">{{ money(o.commission, o.currency) }}</td>
               <td class="px-3 py-2 ui-mono text-gray-500">{{ o.sub_id }}</td>
@@ -167,19 +167,17 @@
               <th class="px-3 py-2.5">Date</th>
               <th class="px-3 py-2.5">Vendor</th>
               <th class="px-3 py-2.5">Landed on</th>
-              <th class="px-3 py-2.5">Came from</th>
-              <th class="px-3 py-2.5">Sub ID</th>
+              <th class="px-3 py-2.5">Order</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="v in traffic.data" :key="v.id" class="border-b border-gray-100 hover:bg-gray-50">
               <td class="px-3 py-2 whitespace-nowrap text-gray-600">{{ when(v.at) }}</td>
               <td class="px-3 py-2 font-semibold text-gray-900">{{ v.vendor }}</td>
-              <td class="px-3 py-2 text-gray-700 max-w-[320px] truncate" :title="v.landing_url">{{ v.landing_url }}</td>
-              <td class="px-3 py-2 text-gray-500 max-w-[320px] truncate" :title="v.referrer">{{ v.referrer }}</td>
-              <td class="px-3 py-2 ui-mono text-gray-500">{{ v.sub_id }}</td>
+              <td class="px-3 py-2 text-gray-700 max-w-[560px] truncate" :title="v.landing_url">{{ v.landing_url }}</td>
+              <td class="px-3 py-2 ui-mono text-emerald-700">{{ v.order }}</td>
             </tr>
-            <tr v-if="!traffic.data.length"><td colspan="5" :class="empty">No visits in this window.</td></tr>
+            <tr v-if="!traffic.data.length"><td colspan="4" :class="empty">No visits in this window.</td></tr>
           </tbody>
         </table>
       </div>

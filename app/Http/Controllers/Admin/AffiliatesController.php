@@ -105,7 +105,7 @@ class AffiliatesController extends Controller
             return back()->with('error', 'The GoAffPro key is not set.');
         }
 
-        $result = $sync->syncStore($store);
+        $result = $sync->failFast()->syncStore($store);
         $label = $store->name ?: 'Store';
 
         if ($result['errors']) {
@@ -126,7 +126,7 @@ class AffiliatesController extends Controller
         }
 
         try {
-            $count = $sync->syncStores();
+            $count = $sync->failFast()->syncStores();
         } catch (\Throwable $e) {
             return back()->with('error', 'GoAffPro did not answer. '.$e->getMessage());
         }
@@ -163,6 +163,12 @@ class AffiliatesController extends Controller
             ->get()
             ->keyBy('affiliate_store_id');
 
+        // Every order we hold, to set against GoAffPro's own all-time count.
+        $ordersEver = AffiliateOrder::query()
+            ->select('affiliate_store_id', DB::raw('COUNT(*) as orders'))
+            ->groupBy('affiliate_store_id')
+            ->pluck('orders', 'affiliate_store_id');
+
         $visits = AffiliateVisit::query()
             ->where('visited_at', '>=', $since)
             ->select('affiliate_store_id', DB::raw('COUNT(*) as visits'))
@@ -181,14 +187,16 @@ class AffiliatesController extends Controller
             ->orderBy('name')
             ->get();
 
-        $storeRows = $stores->map(function (AffiliateStore $s) use ($ourClicks, $orders, $visits, $paid) {
+        $storeRows = $stores->map(function (AffiliateStore $s) use ($ourClicks, $orders, $ordersEver, $visits, $paid) {
             $own = $s->brand_id ? $ourClicks->get($s->brand_id) : null;
             $o = $orders->get($s->id);
             $stats = $s->stats ?? [];
+            // GoAffPro sends totals only for a store with sales, and
+            // leaves commission_paid out until it has paid something.
             $earned = isset($stats['sale_commission_earned']) || isset($stats['other_commission_earned'])
                 ? (float) ($stats['sale_commission_earned'] ?? 0) + (float) ($stats['other_commission_earned'] ?? 0)
                 : null;
-            $paidAllTime = isset($stats['commission_paid']) ? (float) $stats['commission_paid'] : null;
+            $paidAllTime = $earned !== null ? (float) ($stats['commission_paid'] ?? 0) : null;
 
             return [
                 'key' => "store-{$s->id}",
@@ -212,7 +220,12 @@ class AffiliatesController extends Controller
                 'paid' => (float) ($paid[$s->id] ?? 0),
                 'earned_all_time' => $earned,
                 'paid_all_time' => $paidAllTime,
-                'owed' => $earned !== null && $paidAllTime !== null ? round($earned - $paidAllTime, 2) : null,
+                'owed' => $earned !== null ? round($earned - $paidAllTime, 2) : null,
+                // GoAffPro's totals can count fewer orders than its own
+                // order list (seen 24 Dec 2026). "Owed" comes from the
+                // totals, so the row says when the two disagree.
+                'orders_ever' => (int) ($ordersEver[$s->id] ?? 0),
+                'orders_in_totals' => $s->synced_at ? (int) ($stats['total_sales'] ?? 0) : null,
                 'synced' => $s->synced_at?->diffForHumans(),
                 'stale' => !$s->synced_at || $s->synced_at->lt(now()->subDays(2)),
                 'sync_error' => $s->sync_error,
@@ -284,7 +297,6 @@ class AffiliatesController extends Controller
                 'total' => $o->total !== null ? (float) $o->total : null,
                 'commission' => $o->commission !== null ? (float) $o->commission : null,
                 'currency' => $o->currency ?: 'USD',
-                'status' => $o->status,
                 'sub_id' => $o->sub_id,
                 'at' => $o->ordered_at?->toIso8601String(),
             ]);
@@ -292,21 +304,30 @@ class AffiliatesController extends Controller
 
     private function traffic($since, ?int $storeId)
     {
-        return AffiliateVisit::query()
+        $page = AffiliateVisit::query()
             ->with('store.brand:id,name')
             ->where('visited_at', '>=', $since)
             ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
             ->orderByDesc('visited_at')
             ->paginate(self::PER_PAGE)
-            ->withQueryString()
-            ->through(fn (AffiliateVisit $v) => [
-                'id' => $v->id,
-                'vendor' => $this->storeLabel($v->store),
-                'landing_url' => $v->landing_url,
-                'referrer' => $v->referrer,
-                'sub_id' => $v->sub_id,
-                'at' => $v->visited_at?->toIso8601String(),
-            ]);
+            ->withQueryString();
+
+        // The order number for each visit on this page that ended in one.
+        $ids = $page->getCollection()->pluck('order_external_id')->filter()->unique();
+        $orders = $ids->isEmpty() ? collect() : AffiliateOrder::query()
+            ->whereIn('external_id', $ids)
+            ->get(['affiliate_store_id', 'external_id', 'number'])
+            ->keyBy(fn ($o) => "{$o->affiliate_store_id}:{$o->external_id}");
+
+        return $page->through(fn (AffiliateVisit $v) => [
+            'id' => $v->id,
+            'vendor' => $this->storeLabel($v->store),
+            'landing_url' => $v->landing_url,
+            'order' => $v->order_external_id
+                ? ($orders->get("{$v->affiliate_store_id}:{$v->order_external_id}")?->number ?? $v->order_external_id)
+                : null,
+            'at' => $v->visited_at?->toIso8601String(),
+        ]);
     }
 
     private function payouts($since, ?int $storeId)

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 
 /**
@@ -15,13 +17,28 @@ use RuntimeException;
  *
  * Read only. Spec: https://api.goaffpro.com/docs/swagger.json
  *
- * The spec names the wrapper key for orders and traffic but not for the
- * other lists, so rows() accepts the likely ones. `php artisan
- * affiliates:check` prints what the live API really returns.
+ * The spec leaves a lot out. Checked against the live API on 24 Dec 2026:
+ *   - 60 calls a minute (x-ratelimit-limit), then 429s. get() paces itself.
+ *   - Every feed takes a comma list of site_ids. Order, payout and total
+ *     rows carry a site_id, so one call covers every store. Traffic rows
+ *     do not, so traffic is asked for one store at a time.
+ *   - A page can hold at least 1,000 rows.
+ * `php artisan affiliates:check` prints what the API returns today.
  */
 class GoAffProClient
 {
-    public const PAGE_SIZE = 100;
+    public const PAGE_SIZE = 500;
+
+    // GoAffPro allows 60 a minute. Stay under it.
+    private const CALLS_PER_MINUTE = 50;
+
+    // How many times to wait out a 429 before giving up.
+    private const LIMIT_RETRIES = 3;
+
+    /** When each recent call was sent, to pace the next one. */
+    private array $sent = [];
+
+    private bool $patient = true;
 
     private const STORE_FIELDS = 'id,name,logo,website,status,currency,affiliate_portal,ref_code,referral_link,coupon';
 
@@ -54,32 +71,41 @@ class GoAffProClient
         return $this->rows($body, ['sites', 'stores']);
     }
 
-    /** Totals for one store. With no dates, the totals are all-time. */
-    public function stats(string $siteId, ?CarbonInterface $from = null, ?CarbonInterface $to = null): array
+    /**
+     * A web request must not sit waiting on GoAffPro's limit. Call this
+     * there and a 429 fails at once. Commands and jobs wait it out.
+     */
+    public function failFast(): static
     {
-        $body = $this->get('user/stats/aggregate', array_filter([
-            'site_ids' => $siteId,
-            'fields' => self::STAT_FIELDS,
-            'start_time' => $from?->toIso8601String(),
-            'end_time' => $to?->toIso8601String(),
-        ]));
+        $this->patient = false;
 
-        $data = $body['data'] ?? $body;
-        if (is_array($data) && array_is_list($data)) {
-            // A list means one entry per store. Take ours.
-            $data = collect($data)->first(
-                fn ($row) => is_array($row) && (string) ($row['site_id'] ?? '') === $siteId,
-                $data[0] ?? []
-            );
-        }
-
-        return is_array($data) ? $data : [];
+        return $this;
     }
 
-    public function orders(string $siteId, ?CarbonInterface $since = null, int $offset = 0): array
+    /**
+     * All-time totals, one row per store, each with its site_id. A store
+     * with no sales has no row. total_sales is a count of orders;
+     * revenue_generated is the money.
+     */
+    public function stats(string $siteIds): array
+    {
+        $body = $this->get('user/stats/aggregate', [
+            'site_ids' => $siteIds,
+            'fields' => self::STAT_FIELDS,
+        ]);
+
+        $data = $body['data'] ?? [];
+        if (is_array($data) && !array_is_list($data)) {
+            $data = [$data];
+        }
+
+        return is_array($data) ? array_values(array_filter($data, 'is_array')) : [];
+    }
+
+    public function orders(string $siteIds, ?CarbonInterface $since = null, int $offset = 0): array
     {
         $body = $this->get('user/feed/orders', array_filter([
-            'site_ids' => $siteId,
+            'site_ids' => $siteIds,
             'fields' => self::ORDER_FIELDS,
             'created_at_min' => $since?->toIso8601String(),
             'limit' => self::PAGE_SIZE,
@@ -94,9 +120,9 @@ class GoAffProClient
         return $this->rows($this->feed('traffic', $siteId, $since, $offset), ['traffic', 'visits']);
     }
 
-    public function payouts(string $siteId, ?CarbonInterface $since = null, int $offset = 0): array
+    public function payouts(string $siteIds, ?CarbonInterface $since = null, int $offset = 0): array
     {
-        return $this->rows($this->feed('payouts', $siteId, $since, $offset), ['payouts', 'payments']);
+        return $this->rows($this->feed('payouts', $siteIds, $since, $offset), ['payouts', 'payments']);
     }
 
     /** The raw answer of any /user endpoint. For affiliates:check only. */
@@ -105,10 +131,10 @@ class GoAffProClient
         return $this->get($path, $query);
     }
 
-    private function feed(string $name, string $siteId, ?CarbonInterface $since, int $offset): array
+    private function feed(string $name, string $siteIds, ?CarbonInterface $since, int $offset): array
     {
         return $this->get("user/feed/{$name}", array_filter([
-            'site_ids' => $siteId,
+            'site_ids' => $siteIds,
             'start_time' => $since?->toIso8601String(),
             'limit' => self::PAGE_SIZE,
             'offset' => $offset,
@@ -138,7 +164,18 @@ class GoAffProClient
             throw new RuntimeException('GoAffPro key is not set.');
         }
 
-        $response = $this->http()->get($path, $query);
+        for ($attempt = 0; ; $attempt++) {
+            $this->pace();
+            $response = $this->http()->get($path, $query);
+
+            if ($response->status() !== 429 || !$this->patient || $attempt >= self::LIMIT_RETRIES) {
+                break;
+            }
+
+            // Over the limit. Wait as long as they ask, or 20 seconds.
+            $wait = (int) $response->header('Retry-After');
+            Sleep::for(min(max($wait, 20), 90))->seconds();
+        }
 
         if (!$response->successful()) {
             // Status only. The answer body and the key stay out of logs
@@ -151,12 +188,27 @@ class GoAffProClient
         return is_array($json) ? $json : [];
     }
 
+    /** Hold the next call back when the last minute is nearly full. */
+    private function pace(): void
+    {
+        $now = microtime(true);
+        $this->sent = array_values(array_filter($this->sent, fn (float $t) => $t > $now - 60));
+
+        if ($this->patient && count($this->sent) >= self::CALLS_PER_MINUTE) {
+            Sleep::for((int) ceil(60 - ($now - $this->sent[0])) + 1)->seconds();
+        }
+
+        $this->sent[] = microtime(true);
+    }
+
     private function http(): PendingRequest
     {
         return Http::baseUrl(rtrim((string) $this->baseUrl, '/'))
             ->withHeaders(['x-goaffpro-affiliate-token' => $this->token])
             ->acceptJson()
-            ->timeout(20)
-            ->retry(2, 1000, throw: false);
+            ->timeout(30)
+            // One more try when the connection drops. Not for a 429:
+            // get() handles that with a proper wait.
+            ->retry(2, 1000, fn ($e) => $e instanceof ConnectionException, throw: false);
     }
 }
