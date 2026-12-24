@@ -706,14 +706,28 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
         ->whereNumber('subscriber')
         ->name('admin.subscribers.destroy');
 
-    // Affiliate management — unified dashboard for every vendor's affiliate
-    // program stats. See docs/affiliate-management.md.
-    Route::get('/affiliates', [\App\Http\Controllers\Admin\AffiliatesController::class, 'index'])
-        ->name('admin.affiliates');
-    Route::post('/affiliates/{brandId}/credentials', [\App\Http\Controllers\Admin\AffiliatesController::class, 'saveCredentials'])
-        ->name('admin.affiliates.credentials');
-    Route::post('/affiliates/{brandId}/sync', [\App\Http\Controllers\Admin\AffiliatesController::class, 'syncOne'])
-        ->name('admin.affiliates.sync');
+    // Affiliates: orders, traffic, commissions and payouts from every
+    // affiliate program, in one place. affiliates.owner locks all of it
+    // to one login (config affiliates.owner_email). See docs/affiliate-management.md.
+    Route::middleware('affiliates.owner')->prefix('affiliates')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AffiliatesController::class, 'index'])
+            ->name('admin.affiliates');
+        Route::post('/sync', [\App\Http\Controllers\Admin\AffiliatesController::class, 'syncAll'])
+            ->name('admin.affiliates.sync');
+        Route::post('/key', [\App\Http\Controllers\Admin\AffiliatesController::class, 'saveKey'])
+            ->name('admin.affiliates.key');
+        Route::delete('/key', [\App\Http\Controllers\Admin\AffiliatesController::class, 'removeKey'])
+            ->name('admin.affiliates.key.remove');
+        Route::post('/stores/{store}/sync', [\App\Http\Controllers\Admin\AffiliatesController::class, 'syncStore'])
+            ->whereNumber('store')
+            ->name('admin.affiliates.stores.sync');
+        Route::post('/stores/{store}/link', [\App\Http\Controllers\Admin\AffiliatesController::class, 'linkStore'])
+            ->whereNumber('store')
+            ->name('admin.affiliates.stores.link');
+        Route::post('/vendors/{brandId}/config', [\App\Http\Controllers\Admin\AffiliatesController::class, 'saveConfig'])
+            ->whereNumber('brandId')
+            ->name('admin.affiliates.config');
+    });
     Route::post('/vendors/{id}/toggle-status', [VendorsController::class, 'toggleStatus'])->name('admin.vendors.toggle-status');
     Route::post('/vendors/{id}/toggle-demo', [VendorsController::class, 'toggleDemo'])->name('admin.vendors.toggle-demo');
     Route::post('/vendors/{id}/approve', [VendorsController::class, 'approve'])->name('admin.vendors.approve');
@@ -731,6 +745,8 @@ Route::middleware(['auth', 'role:admin,admin_viewer,seo_agency', 'email.verified
         $admin = auth()->user();
         if (!$admin || $admin->role !== 'admin') abort(403);
         $target = \App\Models\User::findOrFail($userId);
+        // The affiliates login can't be borrowed this way.
+        if (\App\Support\AffiliatesAccess::isOwner($target)) abort(403);
         session(['impersonating_from' => $admin->id]);
         auth()->login($target);
         return redirect('/vendor/dashboard');

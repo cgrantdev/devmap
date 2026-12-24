@@ -80,6 +80,7 @@ The repo is public, so the CI logs are public too. CI has no secrets and the tes
 | `database/migrations/` | The schema **and content**: many migrations update encyclopedia, guide, blog and SEO changelog rows |
 | `discord-bot/` | The Discord bot, a separate Node app ([README](discord-bot/README.md)) |
 | `docs/vendor-certifications.md` | How vendor badges are checked |
+| `docs/affiliate-management.md` | The affiliates dashboard: who can see it, and where the GoAffPro key goes |
 
 ## House rules
 

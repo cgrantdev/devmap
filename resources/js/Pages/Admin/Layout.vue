@@ -29,7 +29,7 @@
           <NavItem href="/admin/products" icon="package" label="Products" />
           <NavItem href="/admin/categories" icon="folder" label="Categories" />
           <NavItem href="/admin/deals" icon="tag" label="Deals & Coupons" />
-          <NavItem href="/admin/affiliates" icon="dollar" label="Affiliates" />
+          <NavItem v-if="$page.props.can_see_affiliates" href="/admin/affiliates" icon="dollar" label="Affiliates" />
         </div>
 
         <!-- SEO Tools — only shown to the agency (and in agency preview) -->

@@ -2,80 +2,75 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Brand;
-use App\Services\GoAffProClient;
+use App\Models\AffiliateStore;
+use App\Services\Affiliates\GoAffProSync;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Log;
 
 /**
- * Pulls fresh affiliate-side stats from each vendor's affiliate program
- * (clicks / sales / commission earned / pending) and caches the snapshot
- * on vendor_settings.affiliate_stats_json. The /admin/affiliates page
- * renders directly from these cached values so page loads stay fast.
+ * Copies what our GoAffPro affiliate account reports (stores, totals,
+ * orders, traffic, payouts) into the affiliate_* tables that
+ * /admin/affiliates reads.
  *
- * Scheduled daily in routes/console.php. Idempotent — safe to run
- * manually with php artisan affiliates:sync.
+ * Scheduled daily in routes/console.php. Safe to run by hand.
+ * It prints counts only, never money, because scheduler output is logged.
  */
 class SyncAffiliateStats extends Command
 {
     protected $signature = 'affiliates:sync
-                            {--brand= : Only sync one brand slug (skips the rest)}';
+                            {--days=90 : How many days back to re-read}
+                            {--full : Re-read everything, not just the recent window}
+                            {--store= : Only this store (our affiliate_stores id)}';
 
-    protected $description = 'Pull fresh clicks / sales / commission per vendor from their affiliate program.';
+    protected $description = 'Pull stores, orders, traffic and payouts from our GoAffPro affiliate account.';
 
-    public function handle(GoAffProClient $goaffpro): int
+    public function handle(GoAffProSync $sync): int
     {
-        $query = Brand::query()
-            ->where('is_active', true)
-            ->whereHas('vendorSetting', fn ($q) => $q
-                ->whereNotNull('affiliate_platform')
-                ->whereIn('affiliate_platform', ['goaffpro'])
-                ->whereNotNull('affiliate_credentials')
-            );
+        if (!$sync->configured()) {
+            $this->warn('No GoAffPro key saved yet. Nothing to sync.');
 
-        if ($slug = $this->option('brand')) {
-            $query->where('slug', $slug);
+            return self::SUCCESS;
         }
 
-        $brands = $query->with('vendorSetting')->get();
-        $this->info("Syncing {$brands->count()} vendor(s)…");
+        $days = $this->option('full') ? null : max(1, (int) $this->option('days'));
 
-        $ok = 0;
-        $failed = 0;
+        if ($id = $this->option('store')) {
+            $store = AffiliateStore::find($id);
+            if (!$store) {
+                $this->error("No store with id {$id}.");
 
-        foreach ($brands as $brand) {
-            $vs = $brand->vendorSetting;
-            $creds = $vs->affiliate_credentials ?? [];
-            $token = is_array($creds) ? ($creds['token'] ?? null) : null;
-
-            if (!$token) {
-                $this->warn("  skip {$brand->name} — no token");
-                continue;
+                return self::FAILURE;
             }
 
-            $stats = null;
-            if ($vs->affiliate_platform === 'goaffpro') {
-                $stats = $goaffpro->fetchStats($token);
-            }
+            $this->report($store, $sync->syncStore($store, $days));
 
-            if ($stats) {
-                $vs->affiliate_stats_json = $stats;
-                $vs->affiliate_stats_updated_at = now();
-                $vs->save();
-                $ok++;
-                $this->line("  ✓ {$brand->name}: {$stats['orders_total']} orders / \${$stats['commission_earned']} earned");
-            } else {
-                $failed++;
-                $this->warn("  ✗ {$brand->name}: API returned nothing (check token)");
-                Log::info('affiliates:sync failed for brand', ['brand_id' => $brand->id, 'platform' => $vs->affiliate_platform]);
-            }
+            return self::SUCCESS;
+        }
 
-            // Polite pacing between calls.
-            usleep(500_000);
+        try {
+            $totals = $sync->syncAll($days, fn ($store, $result) => $this->report($store, $result));
+        } catch (\Throwable $e) {
+            // The store list itself failed: a bad key, or GoAffPro is down.
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
         }
 
         $this->newLine();
-        $this->info("Done. {$ok} synced, {$failed} failed.");
+        $this->info("Done. {$totals['stores']} stores, {$totals['orders']} orders, {$totals['visits']} visits, {$totals['payouts']} payouts read. {$totals['failed']} stores had errors.");
+
         return self::SUCCESS;
+    }
+
+    private function report(AffiliateStore $store, array $result): void
+    {
+        $label = $store->name ?: "store {$store->external_id}";
+
+        if ($result['errors']) {
+            $this->warn("  ! {$label}: ".implode(' ', $result['errors']));
+
+            return;
+        }
+
+        $this->line("  ok {$label}: {$result['orders']} orders, {$result['visits']} visits, {$result['payouts']} payouts");
     }
 }
