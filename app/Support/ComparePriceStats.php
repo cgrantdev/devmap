@@ -50,6 +50,16 @@ class ComparePriceStats
     private const MULTI_UNIT_PATTERN = '#(pack|kit|vials|bundle|box|×|\bx\s*\d|\d\s*x\s*\d|mgx|pen\b|blend|/|mix|tablet|bulk)#iu';
 
     /**
+     * A name that ends in "/ 1 vial" or "/vial" ("FOXO4-DRI — 10mg / 1 vial",
+     * "MOTS-C 40 mg/vial") is priced per vial. That ending is removed before
+     * MULTI_UNIT_PATTERN runs, so its slash is not read as a blend. Every
+     * other slash still counts: sizes ("5mg/10mg/15mg"), blends
+     * ("BPC-157/TB-500"), and a vial count ("10mg / 2 vials"). "per vial"
+     * has no slash, so it already passed.
+     */
+    private const PER_VIAL_SUFFIX_PATTERN = '#\s*/\s*(?:1\s*)?vial\s*$#iu';
+
+    /**
      * Whole-word blend markers. Boundaries keep these from matching
      * inside "cagrilintide" or "glucagon". Separators cover Cagri-Sema,
      * Cagri Sema, and Cagrilintide Semaglutide, not only CagriSema.
@@ -350,7 +360,9 @@ class ComparePriceStats
 
     private static function isMultiUnitOrBlend(string $name): bool
     {
-        return preg_match(self::MULTI_UNIT_PATTERN, $name) === 1
+        $packName = preg_replace(self::PER_VIAL_SUFFIX_PATTERN, '', $name) ?? $name;
+
+        return preg_match(self::MULTI_UNIT_PATTERN, $packName) === 1
             || preg_match(self::BLEND_TOKEN_PATTERN, $name) === 1
             || preg_match(self::CAG_BESIDE_COMPOUND_PATTERN, $name) === 1
             || preg_match(self::COMPOUND_JOIN_PATTERN, $name) === 1
