@@ -23,6 +23,7 @@ use Database\Seeders\EncyclopediaRetatrutideOsaLitigationSeeder;
 use Database\Seeders\EncyclopediaRetatrutideS505Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Log\Events\MessageLogged;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
@@ -339,6 +340,10 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
 
     public function test_no_other_post_guide_blog_or_legacy_row_is_touched(): void
     {
+        // Fixed clock, and the seeder runs one second after the snapshot, so
+        // its write always lands in a later second. CI hit that by chance on
+        // 7 Dec 2026 (blog updated_at 21:56:24 before, 21:56:25 after).
+        $this->travelTo(Carbon::parse('2026-12-07 21:56:24', 'UTC'));
         $ids = $this->seedLive(fn ($v) => self::mysqlKeyOrder($v));
         $otherCategory = ProductCategory::create(['name' => 'Tirzepatide', 'slug' => 'tirzepatide', 'is_active' => true, 'description' => 'T']);
         $other = EducationPost::create([
@@ -358,13 +363,17 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
             'categories' => ProductCategory::orderBy('id')->get()->map->getAttributes()->all(),
             'guides' => EducationalGuide::whereNotIn('slug', array_keys(Fresh::GUIDES))->orderBy('id')->get()->map->getAttributes()->all(),
             'blogs' => Blog::where('slug', '!=', self::BLOG)->orderBy('id')->get()->map->getAttributes()->all(),
-            // The target blog: every column except content stays put.
-            'blog' => collect(Blog::where('slug', self::BLOG)->firstOrFail()->getAttributes())->except(['content'])->all(),
+            // The target blog: every column except content and updated_at
+            // stays put. Writing content saves the row, which moves
+            // updated_at (the page's dateModified and sitemap lastmod), as
+            // in the other freshness seeders and their tests.
+            'blog' => collect(Blog::where('slug', self::BLOG)->firstOrFail()->getAttributes())->except(['content', 'updated_at'])->all(),
         ];
         $before = $keep();
         $this->assertNotEmpty($before['guides']);
         $this->assertNotEmpty($before['blogs']);
 
+        $this->travel(1)->seconds();
         $seeder = new Fresh;
         $seeder->run();
 
@@ -378,6 +387,7 @@ class EncyclopediaFreshnessOctober31Test extends TestCase
         $legality = EducationalGuide::where('slug', self::LEGALITY)->firstOrFail();
         $this->assertSame('KEEP-seo', $legality->seo_description);
         $this->assertSame($this->blogTarget(), Blog::where('slug', self::BLOG)->firstOrFail()->content);
+        $this->assertSame('2026-12-07 21:56:25', Blog::where('slug', self::BLOG)->firstOrFail()->getAttributes()['updated_at']);
     }
 
     public function test_full_chain_from_main_reaches_targets_with_no_warnings(): void
