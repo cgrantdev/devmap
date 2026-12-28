@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Support\ComparePriceStats;
+use App\Support\VendorPage\PriceRanks;
 use PHPUnit\Framework\TestCase;
 
 class ComparePriceStatsTest extends TestCase
@@ -378,6 +379,65 @@ class ComparePriceStatsTest extends TestCase
 
         $this->assertSame(1, $stats['per_mg']['eligible_count']);
         $this->assertSame(0, $stats['per_mg']['excluded_reasons']['multi_unit_or_blend']);
+    }
+
+    public function test_a_name_ending_in_a_slash_vial_is_one_vial(): void
+    {
+        // Azure Synthetics and Nura Peptides end names with "N mg / 1 vial",
+        // East Coast 'Tides with "N mg/vial". The display name either drops
+        // it ("MOTS-c (40mg)") or is the vendor's name ("Semaglutide 30 mg/vial").
+        $rows = array_map(fn (array $row) => $this->row($row), [
+            ['id' => 1, 'name' => 'FOXO4-DRI (10mg)', 'raw_name' => 'FOXO4-DRI — 10mg / 1 vial', 'slug' => 'foxo4-dri-10mg-1-vial', 'size_mg' => '10mg', 'effective_price' => 60],
+            ['id' => 2, 'name' => 'TB-500 (10mg)', 'raw_name' => 'AZ-TB500 — 10 mg / 1 vial', 'slug' => 'az-tb500-10-mg-1-vial', 'size_mg' => '10mg', 'effective_price' => 55],
+            ['id' => 3, 'name' => 'AZ-GLP3-RT — 30mg / 1 vial', 'raw_name' => 'AZ-GLP3-RT — 30mg / 1 vial', 'slug' => 'az-glp3-rt-30mg-1-vial', 'size_mg' => '30mg', 'effective_price' => 180],
+            ['id' => 4, 'name' => 'Tesamorelin (10mg)', 'raw_name' => 'Tesamorelin — 10MG / 1 Vial', 'slug' => 'tesamorelin-10mg-1-vial', 'size_mg' => '10mg', 'effective_price' => 80],
+            ['id' => 5, 'name' => 'MOTS-c (40mg)', 'raw_name' => 'MOTS-C 40 mg/vial', 'slug' => 'mots-c-40-mgvial', 'size_mg' => '40mg', 'effective_price' => 200],
+            ['id' => 6, 'name' => 'Semaglutide 30 mg/vial', 'raw_name' => 'Semaglutide 30 mg/vial', 'slug' => 'semaglutide-30-mgvial', 'size_mg' => '30mg', 'effective_price' => 150],
+            ['id' => 7, 'name' => 'Retatrutide 10mg per vial', 'raw_name' => 'Retatrutide 10mg per vial', 'slug' => 'retatrutide-10mg-per-vial', 'size_mg' => '10mg', 'effective_price' => 70],
+        ]);
+        $sizes = [1 => 10.0, 2 => 10.0, 3 => 30.0, 4 => 10.0, 5 => 40.0, 6 => 30.0, 7 => 10.0];
+
+        $stats = ComparePriceStats::fromProducts($rows);
+
+        $this->assertEqualsCanonicalizing([1, 2, 3, 4, 5, 6, 7], array_column($stats['per_mg']['rows'], 'id'));
+        $this->assertSame(0, $stats['per_mg']['excluded_reasons']['multi_unit_or_blend']);
+
+        // The vendor page and the per-mg on listing rows use the same rule.
+        foreach ($rows as $row) {
+            $this->assertFalse(ComparePriceStats::isMultiUnitListing($row), $row['raw_name']);
+            $this->assertSame($sizes[$row['id']], PriceRanks::singleVialSize($row), $row['raw_name']);
+        }
+    }
+
+    public function test_other_slashes_still_mark_sizes_blends_and_packs(): void
+    {
+        $names = [
+            'Retatrutide 5mg/10mg/15mg',
+            'Retatrutide 5mg/10mg/15mg / 1 vial',
+            'GLP-1/GIP 10mg',
+            'GLP-1/GIP 10mg/vial',
+            'BPC-157/TB-500 10mg',
+            'BPC-157/TB-500 — 10mg / 1 vial',
+            'Retatrutide 10mg 10 vials',
+            'Retatrutide 10mg / 10 vials',
+            'Retatrutide 10mg / 2 vial',
+            'Retatrutide 2 x 5mg',
+            'Wolverine Blend — 10mg + 10mg / 1 vial',
+        ];
+
+        foreach ($names as $i => $name) {
+            // The name as the display name, then only as the vendor's name.
+            $placements = [['name' => $name], ['name' => 'Example (10mg)', 'raw_name' => $name]];
+            foreach ($placements as $j => $fields) {
+                $row = $this->row(['id' => $i * 2 + $j + 1, 'size_mg' => '10mg', 'effective_price' => 60] + $fields);
+                $stats = ComparePriceStats::fromProducts([$row]);
+
+                $this->assertSame(0, $stats['per_mg']['eligible_count'], $name);
+                $this->assertSame(1, $stats['per_mg']['excluded_reasons']['multi_unit_or_blend'], $name);
+                $this->assertTrue(ComparePriceStats::isMultiUnitListing($row), $name);
+                $this->assertNull(PriceRanks::singleVialSize($row), $name);
+            }
+        }
     }
 
     public function test_footnotes_use_the_confirmed_size_wording(): void
