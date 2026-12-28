@@ -81,24 +81,33 @@
           </div>
         </div>
 
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <input v-model="search" type="search" aria-label="Find a vendor" placeholder="Find a vendor" class="h-8 w-full sm:w-64 text-[12px] border border-gray-200 rounded px-2" />
+          <label class="inline-flex items-center gap-2 text-[12px] text-gray-700">
+            <input v-model="withOrders" type="checkbox" class="rounded border-gray-300" />
+            With orders only
+          </label>
+          <span v-if="rows.length !== overview.rows.length" class="text-[12px] text-gray-500">{{ rows.length }} of {{ overview.rows.length }}</span>
+        </div>
+
         <div class="bg-white border border-gray-200 rounded-lg overflow-x-auto">
           <table class="w-full text-[13px] min-w-[1000px]">
             <thead class="bg-gray-50 border-b border-gray-200">
               <tr :class="headRow">
-                <th class="px-3 py-2.5">Vendor</th>
+                <SortHead label="Vendor" column="name" :sort="sort" :dir="dir" @sort="sortBy" />
                 <th class="px-3 py-2.5">Program</th>
-                <th class="px-3 py-2.5 text-right">Our clicks</th>
-                <th class="px-3 py-2.5 text-right">Their visits</th>
-                <th class="px-3 py-2.5 text-right">Orders</th>
-                <th class="px-3 py-2.5 text-right">Sales</th>
-                <th class="px-3 py-2.5 text-right">Commission</th>
-                <th class="px-3 py-2.5 text-right">Owed</th>
+                <SortHead label="Our clicks" column="our_clicks" right :sort="sort" :dir="dir" @sort="sortBy" />
+                <SortHead label="Their visits" column="visits" right :sort="sort" :dir="dir" @sort="sortBy" />
+                <SortHead label="Orders" column="orders" right :sort="sort" :dir="dir" @sort="sortBy" />
+                <SortHead label="Sales" column="sales" right :sort="sort" :dir="dir" @sort="sortBy" />
+                <SortHead label="Commission" column="commission" right :sort="sort" :dir="dir" @sort="sortBy" />
+                <SortHead label="Owed" column="owed" right :sort="sort" :dir="dir" @sort="sortBy" />
                 <th class="px-3 py-2.5">Synced</th>
                 <th class="px-3 py-2.5"></th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="r in overview.rows" :key="r.key" class="border-b border-gray-100 hover:bg-gray-50">
+              <tr v-for="r in rows" :key="r.key" class="border-b border-gray-100 hover:bg-gray-50">
                 <td class="px-3 py-2">
                   <a v-if="r.slug" :href="`/brand/${r.slug}`" target="_blank" class="font-semibold text-gray-900 hover:text-indigo-700 hover:underline">{{ r.name }}</a>
                   <span v-else class="font-semibold text-gray-900">{{ r.name }}</span>
@@ -134,8 +143,8 @@
                   <button v-else-if="r.has_settings" @click="openVendor(r)" :class="action">Edit</button>
                 </td>
               </tr>
-              <tr v-if="!overview.rows.length">
-                <td colspan="10" class="px-3 py-8 text-center text-[13px] text-gray-500">Nothing here yet.</td>
+              <tr v-if="!rows.length">
+                <td colspan="10" class="px-3 py-8 text-center text-[13px] text-gray-500">{{ overview.rows.length ? 'No vendors match.' : 'Nothing here yet.' }}</td>
               </tr>
             </tbody>
           </table>
@@ -147,11 +156,11 @@
         <table class="w-full text-[13px] min-w-[760px]">
           <thead class="bg-gray-50 border-b border-gray-200">
             <tr :class="headRow">
-              <th class="px-3 py-2.5">Date</th>
+              <SortHead label="Date" column="date" :sort="sort" :dir="dir" @sort="sortBy" />
               <th class="px-3 py-2.5">Vendor</th>
               <th class="px-3 py-2.5">Order</th>
-              <th class="px-3 py-2.5 text-right">Total</th>
-              <th class="px-3 py-2.5 text-right">Commission</th>
+              <SortHead label="Total" column="total" right :sort="sort" :dir="dir" @sort="sortBy" />
+              <SortHead label="Commission" column="commission" right :sort="sort" :dir="dir" @sort="sortBy" />
               <th class="px-3 py-2.5">Sub ID</th>
             </tr>
           </thead>
@@ -174,7 +183,7 @@
         <table class="w-full text-[13px] min-w-[760px]">
           <thead class="bg-gray-50 border-b border-gray-200">
             <tr :class="headRow">
-              <th class="px-3 py-2.5">Date</th>
+              <SortHead label="Date" column="date" :sort="sort" :dir="dir" @sort="sortBy" />
               <th class="px-3 py-2.5">Vendor</th>
               <th class="px-3 py-2.5">Landed on</th>
               <th class="px-3 py-2.5">Order</th>
@@ -197,9 +206,9 @@
         <table class="w-full text-[13px] min-w-[560px]">
           <thead class="bg-gray-50 border-b border-gray-200">
             <tr :class="headRow">
-              <th class="px-3 py-2.5">Date</th>
+              <SortHead label="Date" column="date" :sort="sort" :dir="dir" @sort="sortBy" />
               <th class="px-3 py-2.5">Vendor</th>
-              <th class="px-3 py-2.5 text-right">Amount</th>
+              <SortHead label="Amount" column="amount" right :sort="sort" :dir="dir" @sort="sortBy" />
               <th class="px-3 py-2.5">Paid by</th>
             </tr>
           </thead>
@@ -296,12 +305,15 @@
 import { computed, reactive, ref } from 'vue'
 import { Head, router, usePage } from '@inertiajs/vue3'
 import Layout from '../Layout.vue'
+import SortHead from './SortHead.vue'
 
 const props = defineProps({
   tab: String,
   window_days: Number,
   windows: Array,
   store_filter: Number,
+  sort: String,
+  dir: String,
   configured: Boolean,
   key_source: String,
   last_synced: String,
@@ -337,11 +349,35 @@ const blank = { currency: 'USD', sales: 0, commission: 0, paid: 0, owed: 0 }
 const main = computed(() => props.overview?.money?.[0] || blank)
 const others = computed(() => (props.overview?.money || []).slice(1))
 
+// Overview filters. They narrow the rows already on the page.
+const search = ref('')
+const withOrders = ref(false)
+const rows = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  return (props.overview?.rows || []).filter((r) => {
+    if (withOrders.value && !(r.orders > 0)) return false
+    return !q || `${r.name} ${r.store_name || ''}`.toLowerCase().includes(q)
+  })
+})
+
 function go(change) {
-  const query = { tab: props.tab, days: days.value, store: storeFilter.value, ...change }
+  const query = { tab: props.tab, days: days.value, store: storeFilter.value, sort: props.sort, dir: props.dir, ...change }
   if (query.tab === 'overview') query.store = null
+  // Each tab has its own columns, so a sort does not carry across tabs.
+  if (query.tab !== props.tab) {
+    query.sort = null
+    query.dir = null
+  }
+  storeFilter.value = query.store ?? null
   Object.keys(query).forEach((k) => (query[k] === null || query[k] === undefined) && delete query[k])
-  router.get('/admin/affiliates', query, { preserveScroll: true })
+  router.get('/admin/affiliates', query, { preserveScroll: true, preserveState: true })
+}
+
+// First click: biggest first (A to Z for names). Second click flips it.
+function sortBy(column) {
+  const first = column === 'name' ? 'asc' : 'desc'
+  const dir = props.sort === column ? (props.dir === 'asc' ? 'desc' : 'asc') : first
+  go({ sort: column, dir, page: null })
 }
 
 function post(url, data = {}, done = () => {}) {

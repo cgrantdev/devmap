@@ -44,6 +44,12 @@ Checked on 24 Dec 2026. GoAffPro's published spec leaves most of this out.
 
 Vendors on a custom dashboard have no feed yet. They show our own clicks and an estimate from the commission rate. Set the program label and rate with **Edit** on the row.
 
+## Sorting and filtering
+
+- Click a column heading to sort by it. Click again to flip the order. The choice sits in the page address, so a link keeps it.
+- Sales, commission and owed sort by the number alone. A store paid in AUD is not converted to USD first.
+- **Find a vendor** and **With orders only** narrow the Overview rows already on the page.
+
 ## Where the code is
 
 | Path | What it does |

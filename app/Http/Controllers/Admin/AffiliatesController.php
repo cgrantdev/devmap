@@ -39,12 +39,24 @@ class AffiliatesController extends Controller
 
     private const PER_PAGE = 50;
 
+    /** What each tab can be sorted by. The first is the default. */
+    private const SORTS = [
+        'overview' => ['commission', 'name', 'our_clicks', 'visits', 'orders', 'sales', 'owed'],
+        'orders' => ['date', 'total', 'commission'],
+        'traffic' => ['date'],
+        'payouts' => ['date', 'amount'],
+    ];
+
     public function index(Request $request, GoAffProSync $sync)
     {
         $days = in_array((int) $request->get('days'), self::WINDOWS, true) ? (int) $request->get('days') : 30;
         $tab = in_array($request->get('tab'), self::TABS, true) ? $request->get('tab') : 'overview';
         $storeId = $request->integer('store') ?: null;
         $since = now()->subDays($days);
+
+        // Sorting comes from the address, checked against a fixed list.
+        $sort = in_array($request->get('sort'), self::SORTS[$tab], true) ? $request->get('sort') : self::SORTS[$tab][0];
+        $dir = in_array($request->get('dir'), ['asc', 'desc'], true) ? $request->get('dir') : ($sort === 'name' ? 'asc' : 'desc');
 
         $stores = AffiliateStore::query()->with('brand:id,name,slug')->orderBy('name')->get();
 
@@ -53,6 +65,8 @@ class AffiliatesController extends Controller
             'window_days' => $days,
             'windows' => self::WINDOWS,
             'store_filter' => $storeId,
+            'sort' => $sort,
+            'dir' => $dir,
             'configured' => $sync->configured(),
             // Where the key comes from. Never the key itself.
             'key_source' => AffiliateConnection::has(GoAffProSync::PLATFORM)
@@ -64,10 +78,10 @@ class AffiliatesController extends Controller
                 'id' => $s->id,
                 'label' => $s->brand?->name ?? $s->name ?? "Store {$s->external_id}",
             ])->values(),
-            'overview' => $tab === 'overview' ? $this->overview($stores, $since) : null,
-            'orders' => $tab === 'orders' ? $this->orders($since, $storeId) : null,
-            'traffic' => $tab === 'traffic' ? $this->traffic($since, $storeId) : null,
-            'payouts' => $tab === 'payouts' ? $this->payouts($since, $storeId) : null,
+            'overview' => $tab === 'overview' ? $this->overview($stores, $since, $sort, $dir) : null,
+            'orders' => $tab === 'orders' ? $this->orders($since, $storeId, $sort, $dir) : null,
+            'traffic' => $tab === 'traffic' ? $this->traffic($since, $storeId, $dir) : null,
+            'payouts' => $tab === 'payouts' ? $this->payouts($since, $storeId, $sort, $dir) : null,
         ]);
     }
 
@@ -184,7 +198,7 @@ class AffiliatesController extends Controller
         return back()->with('success', "{$count} stores found. Orders, traffic and payouts are syncing now.");
     }
 
-    private function overview($stores, $since): array
+    private function overview($stores, $since, string $sort, string $dir): array
     {
         // Clicks we logged ourselves, per vendor.
         $ourClicks = ProductClick::query()
@@ -301,8 +315,20 @@ class AffiliatesController extends Controller
             ];
         });
 
+        // A row with no figure for the chosen column counts as zero.
+        // Ties fall back to commission, then our clicks, then name.
         $rows = $storeRows->concat($brandRows)
-            ->sortBy([['commission', 'desc'], ['our_clicks', 'desc'], ['name', 'asc']])
+            ->sort(function (array $a, array $b) use ($sort, $dir) {
+                $order = $sort === 'name'
+                    ? strcasecmp($a['name'], $b['name'])
+                    : ($a[$sort] ?? 0) <=> ($b[$sort] ?? 0);
+                if ($order !== 0) {
+                    return $dir === 'asc' ? $order : -$order;
+                }
+
+                return [$b['commission'] ?? 0, $b['our_clicks'], $a['name']]
+                    <=> [$a['commission'] ?? 0, $a['our_clicks'], $b['name']];
+            })
             ->values();
 
         // Money is never added across currencies.
@@ -329,13 +355,16 @@ class AffiliatesController extends Controller
         ];
     }
 
-    private function orders($since, ?int $storeId)
+    private function orders($since, ?int $storeId, string $sort, string $dir)
     {
+        $column = ['date' => 'ordered_at', 'total' => 'total', 'commission' => 'commission'][$sort];
+
         return AffiliateOrder::query()
             ->with('store.brand:id,name')
             ->where('ordered_at', '>=', $since)
             ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
-            ->orderByDesc('ordered_at')
+            ->orderBy($column, $dir)
+            ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString()
             ->through(fn (AffiliateOrder $o) => [
@@ -350,13 +379,14 @@ class AffiliatesController extends Controller
             ]);
     }
 
-    private function traffic($since, ?int $storeId)
+    private function traffic($since, ?int $storeId, string $dir)
     {
         $page = AffiliateVisit::query()
             ->with('store.brand:id,name')
             ->where('visited_at', '>=', $since)
             ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
-            ->orderByDesc('visited_at')
+            ->orderBy('visited_at', $dir)
+            ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -378,13 +408,16 @@ class AffiliatesController extends Controller
         ]);
     }
 
-    private function payouts($since, ?int $storeId)
+    private function payouts($since, ?int $storeId, string $sort, string $dir)
     {
+        $column = ['date' => 'paid_at', 'amount' => 'amount'][$sort];
+
         return AffiliatePayout::query()
             ->with('store.brand:id,name')
             ->where('paid_at', '>=', $since)
             ->when($storeId, fn ($q) => $q->where('affiliate_store_id', $storeId))
-            ->orderByDesc('paid_at')
+            ->orderBy($column, $dir)
+            ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString()
             ->through(fn (AffiliatePayout $p) => [
