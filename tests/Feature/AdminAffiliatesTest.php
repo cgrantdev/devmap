@@ -469,6 +469,45 @@ class AdminAffiliatesTest extends TestCase
             ->assertInertia(fn ($page) => $page->has('payouts.data', 1)->where('payouts.data.0.amount', 75.25));
     }
 
+    public function test_the_rows_can_be_sorted_by_a_column(): void
+    {
+        $this->travelTo('2026-12-24 12:00:00');
+        $this->vendor('Mid Vendor', 'mid-vendor', 'https://mid.test');
+        // Few orders, big ones.
+        $few = AffiliateStore::create(['platform' => 'goaffpro', 'external_id' => '1', 'name' => 'Few Big Orders']);
+        // Many orders, small ones.
+        $many = AffiliateStore::create(['platform' => 'goaffpro', 'external_id' => '2', 'name' => 'Many Small Orders']);
+        $this->order($few, 'a', 500, 50, '2026-12-20 10:00:00');
+        $this->order($many, 'b', 100, 20, '2026-12-21 10:00:00');
+        $this->order($many, 'c', 80, 5, '2026-12-22 10:00:00');
+        $owner = $this->owner();
+        $names = fn (string $query) => collect(
+            $this->actingAs($owner)->get("/admin/affiliates?{$query}")->assertOk()->viewData('page')['props']['overview']['rows']
+        )->pluck('name')->all();
+
+        // Commission, biggest first, unless a column is picked.
+        $this->assertSame(['Few Big Orders', 'Many Small Orders', 'Mid Vendor'], $names('days=30'));
+        $this->assertSame(['Many Small Orders', 'Few Big Orders', 'Mid Vendor'], $names('days=30&sort=orders'));
+        $this->assertSame(['Few Big Orders', 'Many Small Orders', 'Mid Vendor'], $names('days=30&sort=sales&dir=desc'));
+        $this->assertSame(['Many Small Orders', 'Few Big Orders'], array_slice($names('days=30&sort=sales&dir=asc'), 1));
+        $this->assertSame(['Few Big Orders', 'Many Small Orders', 'Mid Vendor'], $names('days=30&sort=name'));
+        $this->assertSame(['Mid Vendor', 'Many Small Orders', 'Few Big Orders'], $names('days=30&sort=name&dir=desc'));
+        // Anything not on the list falls back to the default.
+        $this->assertSame(['Few Big Orders', 'Many Small Orders', 'Mid Vendor'], $names('days=30&sort=raw&dir=sideways'));
+
+        $numbers = fn (string $query) => collect(
+            $this->actingAs($owner)->get("/admin/affiliates?tab=orders&days=30&{$query}")->assertOk()->viewData('page')['props']['orders']['data']
+        )->pluck('number')->all();
+
+        $this->assertSame(['c', 'b', 'a'], $numbers(''));
+        $this->assertSame(['a', 'b', 'c'], $numbers('sort=total'));
+        $this->assertSame(['c', 'b', 'a'], $numbers('sort=commission&dir=asc'));
+        $this->assertSame(['a', 'b', 'c'], $numbers('sort=date&dir=asc'));
+
+        $this->actingAs($owner)->get('/admin/affiliates?tab=orders&sort=total&dir=asc')
+            ->assertInertia(fn ($page) => $page->where('sort', 'total')->where('dir', 'asc'));
+    }
+
     public function test_saving_a_vendor_program_and_rate_works(): void
     {
         $brand = $this->vendor('Gamma Research', 'gamma-research', 'https://gamma.test');
@@ -534,6 +573,19 @@ class AdminAffiliatesTest extends TestCase
 
             return is_callable($answer) ? $answer($request) : $answer;
         });
+    }
+
+    private function order(AffiliateStore $store, string $number, float $total, float $commission, string $at): AffiliateOrder
+    {
+        return AffiliateOrder::create([
+            'affiliate_store_id' => $store->id,
+            'external_id' => $number,
+            'number' => $number,
+            'total' => $total,
+            'commission' => $commission,
+            'currency' => 'USD',
+            'ordered_at' => $at,
+        ]);
     }
 
     private function store(): AffiliateStore
